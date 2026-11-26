@@ -1,6 +1,6 @@
 # Batch 3 lessons (2026-11-26)
 
-The therapists' files from 2026-11-26 (`lessons/incoming/batch-2026-11-26/`), compared with the platform and turned into lessons. Every new lesson is in `api.speechomania/seeds/lessons.js` as a draft. Each is published once its pictures from `images-to-generate-batch-3.md` are in.
+The therapists' files from 2026-11-26 (`lessons/incoming/batch-2026-11-26/`), compared with the platform and turned into lessons. Every new lesson is in `api.speechomania/seeds/lessons.js` as a draft. Each is published once its pictures from `images-batch-3.md` are in.
 
 ## What each file became
 
