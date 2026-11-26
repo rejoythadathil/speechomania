@@ -19,7 +19,17 @@ export const LESSON_PLAYERS = [
 
 export const LESSON_LEVELS = ['violet', 'indigo', 'blue', 'green', 'yellow', 'orange', 'red']
 
-export const CARD_LAYOUTS = ['row', 'in', 'on', 'under', 'beside', 'behind', 'in front of']
+export const CARD_LAYOUTS = [
+  'row',
+  'in',
+  'on',
+  'under',
+  'beside',
+  'behind',
+  'in front of',
+  'near',
+  'far'
+]
 
 export const CARD_COLOURS = ['blue', 'orange', 'pink', 'green', 'red', 'yellow', 'brown', 'grey']
 
