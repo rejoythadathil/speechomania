@@ -486,6 +486,23 @@
   left: 36%;
 }
 
+.at-near,
+.at-here {
+  top: 62%;
+  left: 112%;
+}
+
+.at-far,
+.at-there {
+  top: -20%;
+  left: -30%;
+}
+
+.thing.placed.at-far,
+.thing.placed.at-there {
+  width: 24%;
+}
+
 .thing.placed {
   width: 40%;
 }
@@ -1043,6 +1060,14 @@
 
 .learnPlace .thing.at-beside {
   left: 118%;
+}
+
+.learnPlace .thing.at-near {
+  width: 42%;
+}
+
+.learnPlace .thing.at-far {
+  width: 24%;
 }
 
 [data-spot='chair'] .thing.at-under {

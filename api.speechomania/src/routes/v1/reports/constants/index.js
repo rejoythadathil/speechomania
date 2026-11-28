@@ -28,7 +28,9 @@ export const PLACE_SPOTS = {
   under: { left: 0.5, top: 0.94, width: 0.46 },
   beside: { left: 1.18, top: 0.6, width: 0.46 },
   behind: { left: 0.84, top: 0.2, width: 0.46 },
-  'in front of': { left: 0.36, top: 0.86, width: 0.46 }
+  'in front of': { left: 0.36, top: 0.86, width: 0.46 },
+  near: { left: 1.12, top: 0.62, width: 0.42 },
+  far: { left: -0.3, top: -0.2, width: 0.24 }
 }
 export const SPOT_OVERRIDES = {
   chair: { under: { top: 0.8, width: 0.34 }, on: { top: 0.3 } }

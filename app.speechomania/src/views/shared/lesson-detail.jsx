@@ -544,7 +544,7 @@ export function LessonDetailView() {
                 <GamePanel lesson={data} />
                 {isAdmin && data.status === 'draft' ? (
                   <StepEditor
-                    key={data.id}
+                    key={`editor-${data.id}`}
                     lesson={data}
                     onSaved={(saved) => {
                       setData(saved)
@@ -555,7 +555,7 @@ export function LessonDetailView() {
                 {isAdmin &&
                 data.status === 'draft' &&
                 (data.content.player ?? 'story') === 'story' ? null : (
-                  <StepsPanel key={data.id} lesson={data} />
+                  <StepsPanel key={`steps-${data.id}`} lesson={data} />
                 )}
               </div>
               <div className="flex min-w-0 flex-col gap-2.5">
