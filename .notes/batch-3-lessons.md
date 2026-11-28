@@ -1,6 +1,6 @@
 # Batch 3 lessons (2026-11-26)
 
-The therapists' files from 2026-11-26 (`lessons/incoming/batch-2026-11-26/`), compared with the platform and turned into lessons. Every new lesson is in `api.speechomania/seeds/lessons.js` as a draft. Each is published once its pictures from `images-batch-3.md` are in.
+The therapists' files from 2026-11-26 (`lessons/incoming/batch-2026-11-26/`), compared with the platform and turned into lessons. Every new lesson is in `api.speechomania/seeds/lessons.js`. On 2026-11-28, 70 of the 77 picture sheets came in and 19 topics (38 lessons) were published: clothes, food, kitchen things, school things, vehicles, indoor and outdoor games, which is not, when questions, if questions, don't, me/you/him/her, mine/his/hers, myself, more opposites, both tense lessons, first/next/last, and the F and V sounds. The other 19 topics stay drafts until the sheets in `images-batch-3-remaining.md` are in.
 
 ## What each file became
 

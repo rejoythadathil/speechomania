@@ -1065,7 +1065,7 @@ const bodyParts = [
   ['ears', 'ear', true],
   ['nose'],
   ['mouth'],
-  ['lips', 'lips', true],
+  ['lips', 'lip', true],
   ['neck'],
   ['shoulder'],
   ['chest'],
@@ -3025,6 +3025,7 @@ const soundGame = ([, , groups]) => ({
     praise: line(`${word}! Now you say it: ${word.toLowerCase()}.`)
   }))
 })
+const READY_SOUNDS = new Set([])
 const soundLessons = SOUNDS.flatMap((sound) =>
   parts(
     `sound-${sound[0]}`,
@@ -3032,7 +3033,7 @@ const soundLessons = SOUNDS.flatMap((sound) =>
     soundCards(sound),
     soundGame(sound),
     'Say and pop',
-    'draft'
+    READY_SOUNDS.has(sound[0]) ? 'published' : 'draft'
   )
 )
 
@@ -3144,24 +3145,31 @@ const LESSON_LIST = [
   ...parts('they', 'He, she and they', pronounCards(they), they, 'Word bubbles'),
   ...parts('colours', 'Colours', coloursCards, findColour, 'Find the colour'),
   ...parts('body-parts', 'Body parts', bodyCards, bodyGame, 'Balloon pop', 'draft'),
-  ...parts('clothes', 'Clothes', clothesCards, clothesGame, 'Word bubbles', 'draft'),
+  ...parts('clothes', 'Clothes', clothesCards, clothesGame, 'Word bubbles', 'published'),
   ...parts(
     'food',
     'Food',
     foodCards,
     { ...foodGame, tag: 'Find the food' },
     'Find the food',
-    'draft'
+    'published'
   ),
-  ...parts('kitchen-things', 'Kitchen things', kitchenCards, kitchenGame, 'Balloon pop', 'draft'),
-  ...parts('school-things', 'School things', schoolCards, schoolGame, 'Word bubbles', 'draft'),
+  ...parts(
+    'kitchen-things',
+    'Kitchen things',
+    kitchenCards,
+    kitchenGame,
+    'Balloon pop',
+    'published'
+  ),
+  ...parts('school-things', 'School things', schoolCards, schoolGame, 'Word bubbles', 'published'),
   ...parts(
     'vehicles',
     'Vehicles',
     vehicleCards,
     { ...vehicleGame, tag: 'Where does it go?' },
     'Where does it go?',
-    'draft'
+    'published'
   ),
   ...parts(
     'indoor-outdoor-games',
@@ -3169,7 +3177,7 @@ const LESSON_LIST = [
     sportsCards,
     { ...sportsGame, tag: 'Inside or outside?' },
     'Inside or outside?',
-    'draft'
+    'published'
   ),
   ...parts(
     'which-questions',
@@ -3185,7 +3193,7 @@ const LESSON_LIST = [
     whichIsNotCards,
     { ...whichIsNot, tag: 'Find the odd one' },
     'Find the odd one',
-    'draft'
+    'published'
   ),
   ...parts(
     'when-questions',

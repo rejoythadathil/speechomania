@@ -1,0 +1,982 @@
+[
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_1202vk1202vk1202.png",
+  "names": [
+   "chest",
+   "stomach",
+   "arm",
+   "hand",
+   "fingers",
+   "thumb",
+   "nails"
+  ],
+  "unring": 7,
+  "sheet": "b3-02"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_3g4pvb3g4pvb3g4p.png",
+  "names": [
+   "wrist",
+   "leg",
+   "knee",
+   "foot",
+   "eyebrows",
+   "eyelashes"
+  ],
+  "unring": 7,
+  "sheet": "b3-03"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_cc910acc910acc91.png",
+  "names": [
+   "shirt",
+   "pants",
+   "jeans",
+   "skirt",
+   "frock",
+   "jacket"
+  ],
+  "unring": 7,
+  "sheet": "b3-04"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_fizkbefizkbefizk.png",
+  "names": [
+   "sweater",
+   "raincoat",
+   "uniform",
+   "cap",
+   "scarf",
+   "gloves"
+  ],
+  "unring": 7,
+  "sheet": "b3-05"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_yltt82yltt82yltt.png",
+  "names": [
+   "dosa",
+   "idli",
+   "vada",
+   "chapati",
+   "rice",
+   "sambar",
+   "upma",
+   "chicken-curry"
+  ],
+  "unring": 7,
+  "sheet": "b3-06"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_i1xbeii1xbeii1xb.png",
+  "names": [
+   "curd-rice",
+   "poori",
+   "pani-poori",
+   "pav-bhaji",
+   "gulab-jamun",
+   "jalebi",
+   "paneer-curry",
+   "biryani"
+  ],
+  "unring": 7,
+  "sheet": "b3-07",
+  "largest": true
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_467d3j467d3j467d.png",
+  "names": [
+   "fork",
+   "bowl",
+   "gas-stove",
+   "gas-cylinder",
+   "pressure-cooker",
+   "frying-pan",
+   "mixie"
+  ],
+  "unring": 7,
+  "sheet": "b3-08"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_631vnb631vnb631v.png",
+  "names": [
+   "fridge",
+   "strainer",
+   "peeler",
+   "grater",
+   "cutting-board",
+   "sponge"
+  ],
+  "unring": 7,
+  "sheet": "b3-09"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_7s09q7s09q7s09q7.png",
+  "names": [
+   "school-bag",
+   "eraser",
+   "sharpener",
+   "ruler",
+   "crayons",
+   "colour-pencils"
+  ],
+  "unring": 7,
+  "sheet": "b3-10"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_nrb3phnrb3phnrb3.png",
+  "names": [
+   "pencil-box",
+   "notebook",
+   "glue-stick",
+   "lunch-box",
+   "blackboard"
+  ],
+  "unring": 7,
+  "sheet": "b3-11"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_46aqfb46aqfb46aq.png",
+  "names": [
+   "bus",
+   "jeep",
+   "van",
+   "truck",
+   "ambulance",
+   "auto-rickshaw",
+   "scooter"
+  ],
+  "unring": 7,
+  "sheet": "b3-12"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_y0bud9y0bud9y0bu.png",
+  "names": [
+   "aeroplane",
+   "hot-air-balloon",
+   "helicopter",
+   "boat",
+   "ship",
+   "submarine"
+  ],
+  "unring": 7,
+  "sheet": "b3-13"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_d8rmshd8rmshd8rm.png",
+  "names": [
+   "cricket-game",
+   "football-game",
+   "badminton",
+   "volleyball",
+   "tug-of-war",
+   "skipping",
+   "skating",
+   "running-race"
+  ],
+  "unring": 7,
+  "sheet": "b3-14"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_22osh522osh522os.png",
+  "names": [
+   "chess",
+   "carrom",
+   "ludo",
+   "snakes-and-ladders",
+   "puzzle",
+   "building-blocks",
+   "table-tennis",
+   "musical-chairs"
+  ],
+  "unring": 7,
+  "sheet": "b3-15"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_ra4oglra4oglra4o.png",
+  "names": [
+   "winter",
+   "cheetah",
+   "kangaroo",
+   "train",
+   "summer"
+  ],
+  "unring": 7,
+  "sheet": "b3-16"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_9wzbf39wzbf39wzb.png",
+  "names": [
+   "thirsty",
+   "helping",
+   "dry-plant",
+   "blunt-pencil",
+   "sneezing",
+   "helmet",
+   "hungry",
+   "tv"
+  ],
+  "unring": 7,
+  "sheet": "b3-18"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_1i5z8k1i5z8k1i5z.png",
+  "names": [
+   "hitting",
+   "kicking",
+   "biting",
+   "pushing",
+   "pulling-hair",
+   "scratching"
+  ],
+  "unring": 7,
+  "sheet": "b3-19"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_jjgpjhjjgpjhjjgp.png",
+  "names": [
+   "spitting",
+   "screaming",
+   "throwing-rubbish",
+   "breaking-toy",
+   "sharing",
+   "saying-sorry"
+  ],
+  "unring": 7,
+  "sheet": "b3-20"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_7lx0957lx0957lx0.png",
+  "names": [
+   "give-to-me",
+   "i-see-you",
+   "call-him",
+   "help-her",
+   "take-it",
+   "come-with-us",
+   "look-at-them",
+   "children"
+  ],
+  "unring": 7,
+  "sheet": "b3-22"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_np70kwnp70kwnp70.png",
+  "names": [
+   "boy-holding-plane",
+   "plane-yours",
+   "plane-ours",
+   "kite",
+   "boy-holding-car"
+  ],
+  "unring": 7,
+  "sheet": "b3-23"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_ow6qpdow6qpdow6q.png",
+  "names": [
+   "dress-myself",
+   "mirror-myself",
+   "girl-combing",
+   "boy-towel",
+   "children-washing",
+   "children-cake",
+   "children-cleaning"
+  ],
+  "unring": 7,
+  "sheet": "b3-24"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_kwbnuvkwbnuvkwbn.png",
+  "names": [
+   "sharp-pencil",
+   "long-pencil",
+   "short-pencil",
+   "long-hair",
+   "short-hair",
+   "long-rope",
+   "short-rope"
+  ],
+  "unring": 7,
+  "sheet": "b3-25"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_ltvixpltvixpltvi.png",
+  "names": [
+   "long-train",
+   "short-train",
+   "paper",
+   "brick",
+   "dumbbell",
+   "many-apples",
+   "few-apples"
+  ],
+  "unring": 7,
+  "sheet": "b3-26"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_gd42qhgd42qhgd42.png",
+  "names": [
+   "many-crayons",
+   "few-crayons",
+   "many-pencils",
+   "few-pencils",
+   "more-water",
+   "less-water"
+  ],
+  "unring": 7,
+  "sheet": "b3-27"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_9uoia19uoia19uoi.png",
+  "names": [
+   "butter",
+   "table",
+   "mango",
+   "pillow",
+   "soup"
+  ],
+  "unring": 7,
+  "sheet": "b3-29"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_kaza12kaza12kaza.png",
+  "names": [
+   "cat-will",
+   "cat-now",
+   "cat-done",
+   "monkey-will",
+   "monkey-now",
+   "monkey-done",
+   "girl-draw-will"
+  ],
+  "unring": 7,
+  "sheet": "b3-30"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_t74f5vt74f5vt74f.png",
+  "names": [
+   "girl-draw-now",
+   "girl-draw-done",
+   "bird-will",
+   "bird-now",
+   "bird-done",
+   "girl-water-will",
+   "girl-water-now"
+  ],
+  "unring": 7,
+  "sheet": "b3-31"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_xx9bsexx9bsexx9b.png",
+  "names": [
+   "girl-water-done",
+   "boy-cycle-will",
+   "boy-cycle-now",
+   "boy-cycle-done",
+   "duck-will",
+   "duck-now",
+   "duck-done"
+  ],
+  "unring": 7,
+  "sheet": "b3-32"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_516xpb516xpb516x.png",
+  "names": [
+   "door-will",
+   "door-now",
+   "door-done",
+   "kite-will",
+   "kite-now",
+   "kite-done",
+   "brush-will"
+  ],
+  "unring": 7,
+  "sheet": "b3-33"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_ca3gg1ca3gg1ca3g.png",
+  "names": [
+   "brush-now",
+   "brush-done",
+   "toys-will",
+   "toys-now",
+   "toys-done",
+   "catch-will",
+   "catch-now"
+  ],
+  "unring": 7,
+  "sheet": "b3-34"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_h4nx61h4nx61h4nx.png",
+  "names": [
+   "catch-done",
+   "wash-will",
+   "wash-now",
+   "wash-done",
+   "cook-will",
+   "cook-now",
+   "cook-done"
+  ],
+  "unring": 7,
+  "sheet": "b3-35"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_mymuo9mymuo9mymu.png",
+  "names": [
+   "story-apple-2",
+   "story-ball-1",
+   "story-ball-2",
+   "story-carrot-1",
+   "story-carrot-2",
+   "story-toy-1",
+   "story-toy-2"
+  ],
+  "unring": 7,
+  "sheet": "b3-37"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_9qdw0y9qdw0y9qdw.png",
+  "names": [
+   "story-dog-1",
+   "story-dog-2",
+   "story-dog-3",
+   "story-school-1",
+   "story-school-2",
+   "story-school-3",
+   "story-dentist-1",
+   "story-dentist-2"
+  ],
+  "unring": 7,
+  "sheet": "b3-38"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_aa5hnhaa5hnhaa5h.png",
+  "names": [
+   "story-dentist-3",
+   "story-butterfly-1",
+   "story-butterfly-2",
+   "story-butterfly-3",
+   "story-rain-1",
+   "story-rain-2",
+   "story-rain-3"
+  ],
+  "unring": 7,
+  "sheet": "b3-39"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_docoqndocoqndoco.png",
+  "names": [
+   "teacher",
+   "football-boy",
+   "boy-red-bag",
+   "rattle",
+   "girl-bag",
+   "doctor",
+   "boy-hat",
+   "farmer",
+   "grapes"
+  ],
+  "unring": 7,
+  "sheet": "b3-40"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_rrhmlprrhmlprrhm.png",
+  "names": [
+   "cabbage",
+   "tub",
+   "tube",
+   "robe",
+   "web",
+   "cube",
+   "cab",
+   "cub"
+  ],
+  "unring": 7,
+  "sheet": "b3-42"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_eg2xk3eg2xk3eg2x.png",
+  "names": [
+   "chopsticks",
+   "lunchtime",
+   "ketchup",
+   "peaches",
+   "achar",
+   "catch",
+   "witch"
+  ],
+  "unring": 7,
+  "sheet": "b3-44"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_4dgb5q4dgb5q4dgb.png",
+  "names": [
+   "stretch",
+   "bench",
+   "switch",
+   "cockroach",
+   "march",
+   "lunch",
+   "watch"
+  ],
+  "unring": 7,
+  "sheet": "b3-45"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_urwxyxurwxyxurwx.png",
+  "names": [
+   "father",
+   "dinner",
+   "donut",
+   "radio",
+   "woman",
+   "spider",
+   "shadow"
+  ],
+  "unring": 7,
+  "sheet": "b3-46"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_guq8ldguq8ldguq8.png",
+  "names": [
+   "food",
+   "sand",
+   "hide",
+   "wood",
+   "red",
+   "salad",
+   null
+  ],
+  "unring": 7,
+  "sheet": "b3-47"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_bkgol5bkgol5bkgo.png",
+  "names": [
+   "face",
+   "feet",
+   "fan",
+   "finger",
+   "fireman",
+   "forehead",
+   "family",
+   "waffle"
+  ],
+  "unring": 7,
+  "sheet": "b3-48"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_3fsx4k3fsx4k3fsx.png",
+  "names": [
+   "office",
+   "breakfast",
+   "muffin",
+   "traffic",
+   "goldfish",
+   "buffalo",
+   "catfish"
+  ],
+  "unring": 7,
+  "sheet": "b3-49"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_r2lp5er2lp5er2lp.png",
+  "names": [
+   "calf",
+   "loaf",
+   "roof",
+   "thief",
+   "wolf",
+   "chef",
+   "shelf"
+  ],
+  "unring": 7,
+  "sheet": "b3-50"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_gesg1qgesg1qgesg.png",
+  "names": [
+   "guitar",
+   "goat",
+   "game",
+   "gum",
+   "luggage",
+   "tiger",
+   "eagle",
+   "sugar",
+   "foggy"
+  ],
+  "unring": 7,
+  "sheet": "b3-51"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_i0jv3zi0jv3zi0jv.png",
+  "names": [
+   "burger",
+   "jungle",
+   "yoga",
+   null,
+   null,
+   "fog",
+   "bug",
+   "flag"
+  ],
+  "unring": 7,
+  "sheet": "b3-52"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_w79dhbw79dhbw79d.png",
+  "names": [
+   "hair",
+   "hut",
+   "hill",
+   "hop",
+   null,
+   "hammer",
+   null,
+   "birdhouse",
+   null
+  ],
+  "unring": 7,
+  "sheet": "b3-53"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_h3ai0ph3ai0ph3ai.png",
+  "names": [
+   "behind",
+   "vehicle",
+   "grasshopper",
+   "playhouse",
+   "fish-hook",
+   "lighthouse",
+   "seahorse",
+   "doghouse"
+  ],
+  "unring": 7,
+  "sheet": "b3-54"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_7ls26q7ls26q7ls2.png",
+  "names": [
+   "jam",
+   "jar",
+   "jaw",
+   "jet",
+   "jog",
+   "jelly",
+   "jaguar",
+   "jewel"
+  ],
+  "unring": 7,
+  "sheet": "b3-55"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_1kgk751kgk751kgk.png",
+  "names": [
+   "jackfruit",
+   "high-jump",
+   "injection",
+   "pyjama",
+   "life-jacket",
+   "injury",
+   "taj-mahal",
+   null,
+   null
+  ],
+  "unring": 7,
+  "sheet": "b3-56"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_ee1s5wee1s5wee1s.png",
+  "names": [
+   "soldier",
+   "angel",
+   "fire-engine",
+   "magician",
+   "pages",
+   "vegetables",
+   "package"
+  ],
+  "unring": 7,
+  "sheet": "b3-57"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_cjfd8zcjfd8zcjfd.png",
+  "names": [
+   "marriage",
+   "sausage",
+   "garage",
+   "bird-cage",
+   "stage",
+   "page",
+   "bridge"
+  ],
+  "unring": 7,
+  "sheet": "b3-58"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_gdrw2wgdrw2wgdrw.png",
+  "names": [
+   "lamp",
+   "lock",
+   "lamb",
+   "lip",
+   "light",
+   "land",
+   "alarm",
+   "police"
+  ],
+  "unring": 7,
+  "sheet": "b3-59"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_b5q1ibb5q1ibb5q1.png",
+  "names": [
+   "calendar",
+   "shoelace",
+   "pilot",
+   "olive",
+   "nail",
+   "pool",
+   "tail"
+  ],
+  "unring": 7,
+  "sheet": "b3-60"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_q8wmu6q8wmu6q8wm.png",
+  "names": [
+   "man",
+   "map",
+   "mice",
+   "mother",
+   "mud",
+   "meat",
+   "mop"
+  ],
+  "unring": 7,
+  "sheet": "b3-62"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_eaj0hyeaj0hyeaj0.png",
+  "names": [
+   "tall",
+   "heel",
+   "bell",
+   "towel",
+   "wheel",
+   "wall",
+   "hole"
+  ],
+  "unring": 7,
+  "sheet": "b3-61"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_6zx0xa6zx0xa6zx0.png",
+  "names": [
+   "nap",
+   "night",
+   "net",
+   "nuts",
+   "sunny",
+   "honey"
+  ],
+  "unring": 7,
+  "sheet": "b3-64"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_e8ct2se8ct2se8ct.png",
+  "names": [
+   "camera",
+   "tomato",
+   "animals",
+   "gym",
+   "room",
+   "slime"
+  ],
+  "unring": 7,
+  "sheet": "b3-63"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_6bkq9a6bkq9a6bkq.png",
+  "names": [
+   "bunny",
+   "pan",
+   "phone",
+   "can",
+   "melon",
+   "green"
+  ],
+  "unring": 7,
+  "sheet": "b3-65"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_ew788tew788tew78.png",
+  "names": [
+   "rose",
+   "rope",
+   "rat",
+   "rainbow",
+   "earring",
+   "lizard",
+   "fairy"
+  ],
+  "unring": 7,
+  "sheet": "b3-66"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_kjqnbwkjqnbwkjqn.png",
+  "names": [
+   "arrow",
+   "forest",
+   "parrot",
+   "deer",
+   "pear",
+   "tyre"
+  ],
+  "unring": 7,
+  "sheet": "b3-67"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_pn3q6upn3q6upn3q.png",
+  "names": [
+   "tongue",
+   "toys",
+   "tape",
+   "kitten",
+   "hotel"
+  ],
+  "unring": 7,
+  "sheet": "b3-68"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_uiyninuiyninuiyn.png",
+  "names": [
+   "button",
+   "potato",
+   "toast",
+   "bucket",
+   "fruits"
+  ],
+  "unring": 7,
+  "sheet": "b3-69"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_cps05qcps05qcps0.png",
+  "names": [
+   "thin",
+   "think",
+   "thunder",
+   "thermometer",
+   "thick",
+   "thank-you",
+   "bathtub",
+   "marathon"
+  ],
+  "unring": 7,
+  "sheet": "b3-70"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_7es9wd7es9wd7es9.png",
+  "names": [
+   "vest",
+   "vine",
+   "vase",
+   "vacuum",
+   "valley",
+   "village",
+   "violet"
+  ],
+  "unring": 7,
+  "sheet": "b3-72"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_t8zlg8t8zlg8t8zl.png",
+  "names": [
+   "bathrobe",
+   "athlete",
+   "toothpaste",
+   "birthday",
+   "toothpick",
+   "tooth",
+   "path",
+   "earth"
+  ],
+  "unring": 7,
+  "sheet": "b3-71"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_4s56dq4s56dq4s56.png",
+  "names": [
+   "volcano",
+   "violin",
+   "driveway",
+   "shaving",
+   "carnival",
+   "envelope",
+   "driver"
+  ],
+  "unring": 7,
+  "sheet": "b3-73"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_h8bvigh8bvigh8bv.png",
+  "names": [
+   "shiver",
+   "river",
+   "gravy",
+   "november",
+   "screwdriver",
+   "avocado",
+   "glove"
+  ],
+  "unring": 7,
+  "sheet": "b3-74"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_i2ts6qi2ts6qi2ts.png",
+  "names": [
+   "sleeve",
+   "dove",
+   "cave",
+   "beehive",
+   "stove",
+   "wave",
+   "microwave"
+  ],
+  "unring": 7,
+  "sheet": "b3-75"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_yqsj5iyqsj5iyqsj.png",
+  "names": [
+   "thirteen",
+   "thirty",
+   "seventy",
+   "thousand",
+   "numbers",
+   "north",
+   "south"
+  ],
+  "unring": 7,
+  "sheet": "b3-77"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_mg2a2umg2a2umg2a.png",
+  "names": [
+   "zero",
+   "two",
+   "three",
+   "four",
+   "five",
+   "seven",
+   "nine",
+   "ten"
+  ],
+  "unring": 7,
+  "sheet": "b3-76"
+ }
+]
