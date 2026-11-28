@@ -20,7 +20,8 @@
     "postinstall": "bun --bun prisma generate",
     "lessons:sync": "bun scripts/lessons-sync.js",
     "audio:export": "bun scripts/audio-export.js",
-    "audio:import": "bun scripts/audio-import.js"
+    "audio:import": "bun scripts/audio-import.js",
+    "voice:budget": "bun scripts/voice-budget.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
