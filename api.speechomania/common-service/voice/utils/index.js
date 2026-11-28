@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { AUDIO_FOLDER, VOICE_SETTINGS } from '../constants/index.js'
+import { AUDIO_FOLDER, CREDITS_PER_CHARACTER, VOICE_SETTINGS } from '../constants/index.js'
 
 export function audioBase(text, { voiceId, model }) {
   const hash = createHash('sha256')
@@ -40,3 +40,10 @@ export function lessonLines(content) {
   }
   return lines
 }
+
+export const estimateCredits = (text) => Math.ceil(text.length * CREDITS_PER_CHARACTER)
+
+export const monthStart = (now = new Date()) =>
+  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
+
+export const creditsOf = (rows) => rows.reduce((sum, row) => sum + (row.diff?.credits ?? 0), 0)

@@ -1,8 +1,22 @@
 import { config } from '../../../config/index.js'
+import { audit } from '../../audit/service/index.js'
+import { db } from '../../db/service/index.js'
 import { media, mediaUrl } from '../../storage/service/index.js'
-import { ELEVENLABS_URL, OUTPUT_FORMAT, VOICE_SETTINGS } from '../constants/index.js'
-import { voiceFailed, voiceNotConfigured } from '../exception/index.js'
-import { audioBase, lessonLines, wordTimings } from '../utils/index.js'
+import {
+  ELEVENLABS_URL,
+  GENERATED_ACTION,
+  OUTPUT_FORMAT,
+  VOICE_SETTINGS
+} from '../constants/index.js'
+import { voiceBudgetSpent, voiceFailed, voiceNotConfigured } from '../exception/index.js'
+import {
+  audioBase,
+  creditsOf,
+  estimateCredits,
+  lessonLines,
+  monthStart,
+  wordTimings
+} from '../utils/index.js'
 
 export const voiceReady = Boolean(config.ELEVENLABS_API_KEY && media)
 
@@ -17,11 +31,27 @@ export async function storedSpeech(text) {
   return { key: `${base}.mp3`, ...(await timings.json()) }
 }
 
+export async function creditsUsed(now = new Date()) {
+  const rows = await db.audit_logs.findMany({
+    where: { action: GENERATED_ACTION, created_at: { gte: monthStart(now) } },
+    select: { diff: true }
+  })
+  return creditsOf(rows)
+}
+
+export async function checkBudget(text, limit = config.VOICE_MONTHLY_CREDITS) {
+  const needed = estimateCredits(text)
+  const used = await creditsUsed()
+  if (used + needed > limit) throw voiceBudgetSpent(used, limit, needed)
+  return needed
+}
+
 export async function speechFor(text) {
   if (!voiceReady) throw voiceNotConfigured()
   const stored = await storedSpeech(text)
   if (stored) return { ...stored, generated: false }
   const base = audioKey(text).replace(/\.mp3$/, '')
+  const needed = await checkBudget(text)
   const response = await fetch(
     `${ELEVENLABS_URL}/${config.ELEVENLABS_VOICE_ID}/with-timestamps?output_format=${OUTPUT_FORMAT}`,
     {
@@ -43,6 +73,15 @@ export async function speechFor(text) {
   }
   await media.write(`${base}.mp3`, Buffer.from(body.audio_base64, 'base64'), { type: 'audio/mpeg' })
   await media.write(`${base}.json`, JSON.stringify(result), { type: 'application/json' })
+  await audit(db, {
+    action: GENERATED_ACTION,
+    entityType: 'voice',
+    entityId: base,
+    diff: {
+      credits: Number(response.headers.get('character-cost')) || needed,
+      characters: text.length
+    }
+  })
   return { key: `${base}.mp3`, ...result, generated: true }
 }
 

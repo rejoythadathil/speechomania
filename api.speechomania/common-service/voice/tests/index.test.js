@@ -1,7 +1,23 @@
 import { describe, expect, test } from 'bun:test'
+import { config } from '../../../config/index.js'
+import { db } from '../../db/service/index.js'
 import { media } from '../../storage/service/index.js'
-import { audioKey, speechFor, storedSpeech, voiceReady } from '../service/index.js'
-import { audioBase, lessonLines, wordTimings } from '../utils/index.js'
+import {
+  audioKey,
+  checkBudget,
+  creditsUsed,
+  speechFor,
+  storedSpeech,
+  voiceReady
+} from '../service/index.js'
+import {
+  audioBase,
+  creditsOf,
+  estimateCredits,
+  lessonLines,
+  monthStart,
+  wordTimings
+} from '../utils/index.js'
 
 const alignment = (text, step = 0.1) => ({
   characters: [...text],
@@ -35,6 +51,50 @@ describe('voice utils', () => {
       steps: [{ text: 'b', praise: { text: 'c' }, teach: { text: 'd' } }, { text: 'e' }]
     }
     expect(lessonLines(content).map((line) => line.text)).toEqual(['a', 'b', 'c', 'd', 'e'])
+  })
+})
+
+describe('voice budget', () => {
+  test('estimates round up at half a credit a character and months start in UTC', () => {
+    expect(estimateCredits('This is a shirt.')).toBe(8)
+    expect(monthStart(new Date('2026-11-28T23:00:00Z')).toISOString()).toBe(
+      '2026-11-01T00:00:00.000Z'
+    )
+    expect(creditsOf([{ diff: { credits: 6 } }, { diff: {} }, { diff: { credits: 10 } }])).toBe(16)
+  })
+
+  test('the monthly cap defaults to 25,000 credits', () => {
+    expect(config.VOICE_MONTHLY_CREDITS).toBeLessThanOrEqual(25000)
+  })
+
+  test('credits used count only this month', async () => {
+    const before = await creditsUsed()
+    await Promise.all([
+      db.audit_logs.create({
+        data: {
+          action: 'voice.generated',
+          entity_type: 'voice',
+          entity_id: 'test',
+          diff: { credits: 7 }
+        }
+      }),
+      db.audit_logs.create({
+        data: {
+          action: 'voice.generated',
+          entity_type: 'voice',
+          entity_id: 'test',
+          diff: { credits: 900 },
+          created_at: new Date(Date.now() - 40 * 86400000)
+        }
+      })
+    ])
+    expect(await creditsUsed()).toBe(before + 7)
+  })
+
+  test('a line that would pass the cap is refused before any request', async () => {
+    const used = await creditsUsed()
+    await expect(checkBudget('This is a shirt.', used + 8)).resolves.toBe(8)
+    await expect(checkBudget('This is a shirt.', used + 7)).rejects.toThrow(/budget/)
   })
 })
 

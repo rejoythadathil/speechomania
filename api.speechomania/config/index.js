@@ -26,7 +26,8 @@ const schema = Joi.object({
   MEDIA_URL_TTL_SECONDS: Joi.number().integer().min(60).max(86400).default(3600),
   ELEVENLABS_API_KEY: Joi.string().allow(''),
   ELEVENLABS_VOICE_ID: Joi.string().default('cgSgspJ2msm6clMCkdW9'),
-  ELEVENLABS_MODEL: Joi.string().default('eleven_multilingual_v2')
+  ELEVENLABS_MODEL: Joi.string().default('eleven_multilingual_v2'),
+  VOICE_MONTHLY_CREDITS: Joi.number().integer().min(0).default(25000)
 }).unknown(true)
 
 export function loadConfig(env) {

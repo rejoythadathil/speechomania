@@ -3,3 +3,8 @@ export const voiceNotConfigured = () =>
 
 export const voiceFailed = (status, text) =>
   new Error(`ElevenLabs returned ${status} for "${text}"`)
+
+export const voiceBudgetSpent = (used, limit, needed) =>
+  new Error(
+    `Voice budget for this month is spent: ${used} of ${limit} credits used, this line needs about ${needed}`
+  )

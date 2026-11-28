@@ -3025,7 +3025,7 @@ const soundGame = ([, , groups]) => ({
     praise: line(`${word}! Now you say it: ${word.toLowerCase()}.`)
   }))
 })
-const READY_SOUNDS = new Set([])
+const READY_SOUNDS = new Set(['f', 'v'])
 const soundLessons = SOUNDS.flatMap((sound) =>
   parts(
     `sound-${sound[0]}`,
@@ -3201,7 +3201,7 @@ const LESSON_LIST = [
     chooseCards(whenQuestions),
     { ...whenQuestions, tag: 'When?' },
     'When?',
-    'draft'
+    'published'
   ),
   ...parts(
     'if-questions',
@@ -3209,9 +3209,16 @@ const LESSON_LIST = [
     ifCards,
     { ...ifQuestions, labels: false, tag: 'How will you feel?' },
     'How will you feel?',
-    'draft'
+    'published'
   ),
-  ...parts('dont', 'Don’t', dontCards, { ...dontGame, tag: 'Is it okay?' }, 'Is it okay?', 'draft'),
+  ...parts(
+    'dont',
+    'Don’t',
+    dontCards,
+    { ...dontGame, tag: 'Is it okay?' },
+    'Is it okay?',
+    'published'
+  ),
   ...parts('here-there', 'Here and there', hereCards, hereGame, 'Put it there', 'draft'),
   ...parts('near-far', 'Near and far', nearFarCards, nearFarGame, 'Put it there', 'draft'),
   ...parts(
@@ -3220,7 +3227,7 @@ const LESSON_LIST = [
     objectPronounCards,
     { ...objectPronouns, tag: 'Who is it?' },
     'Who is it?',
-    'draft'
+    'published'
   ),
   ...parts(
     'his-hers',
@@ -3228,16 +3235,23 @@ const LESSON_LIST = [
     ownershipCards,
     ownershipGame,
     'Word bubbles',
-    'draft'
+    'published'
   ),
-  ...parts('myself', 'Myself, himself and herself', selfCards, selfGame, 'Word bubbles', 'draft'),
+  ...parts(
+    'myself',
+    'Myself, himself and herself',
+    selfCards,
+    selfGame,
+    'Word bubbles',
+    'published'
+  ),
   ...parts(
     'more-opposites',
     'More opposites',
     moreOppositesCards,
     moreOpposites,
     'Word bubbles',
-    'draft'
+    'published'
   ),
   ...parts('and-but', 'And and but', andButCards, andBut, 'Word train', 'draft'),
   ...parts(
@@ -3246,7 +3260,7 @@ const LESSON_LIST = [
     tenseCards,
     { ...tenseGame, tag: 'When is it?' },
     'When is it?',
-    'draft'
+    'published'
   ),
   ...parts(
     'will-is-did',
@@ -3254,7 +3268,7 @@ const LESSON_LIST = [
     dailyCards,
     { ...dailyGame, tag: 'When is it?' },
     'When is it?',
-    'draft'
+    'published'
   ),
   ...parts(
     'first-then',
@@ -3270,7 +3284,7 @@ const LESSON_LIST = [
     firstNextLastCards,
     { ...firstNextLast, tag: 'What happened first?' },
     'What happened first?',
-    'draft'
+    'published'
   ),
   ...parts(
     'question-words',

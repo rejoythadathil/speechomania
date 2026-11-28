@@ -11,3 +11,7 @@ export const ELEVENLABS_URL = 'https://api.elevenlabs.io/v1/text-to-speech'
 export const OUTPUT_FORMAT = 'mp3_44100_128'
 
 export const AUDIO_FOLDER = 'audio'
+
+export const CREDITS_PER_CHARACTER = 0.5
+
+export const GENERATED_ACTION = 'voice.generated'
