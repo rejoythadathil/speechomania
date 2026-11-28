@@ -164,7 +164,7 @@ function LessonsModal({ child, published, isOpen, onOpenChange, onSaved }) {
             >
               {lesson.title}{' '}
               <span className="text-text-tertiary">
-                · {sceneFor(lesson.player).tag} · {lesson.step_count} steps
+                · {lesson.tag ?? sceneFor(lesson.player).tag} · {lesson.step_count} steps
               </span>
             </Checkbox>
           ))}
@@ -397,7 +397,10 @@ export function ChildDetailView() {
                                 className="flex min-w-0 flex-1 items-center justify-between gap-2 text-body-regular text-text-primary hover:text-accent-700"
                               >
                                 <span className="min-w-0 truncate">{titleFor(slug)}</span>
-                                <GameTag player={lessonFor(slug).player} />
+                                <GameTag
+                                  player={lessonFor(slug).player}
+                                  tag={lessonFor(slug).tag}
+                                />
                               </Link>
                             ) : (
                               <span className="text-body-regular text-text-primary">
