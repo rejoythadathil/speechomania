@@ -978,5 +978,116 @@
   ],
   "unring": 7,
   "sheet": "b3-76"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_ififl5ififl5ifif.png",
+  "names": [
+   "alligator",
+   "eggs",
+   "home",
+   "handshake",
+   "pothole"
+  ],
+  "unring": 7,
+  "sheet": "b3-78",
+  "keep": [
+   "eggs"
+  ]
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_nwywh9nwywh9nwyw.png",
+  "names": [
+   "chicken",
+   "cherry",
+   "cheese",
+   "chalk",
+   "chocolate",
+   "chips",
+   "chilli"
+  ],
+  "unring": 7,
+  "sheet": "b3-43"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_mvkv10mvkv10mvkv.png",
+  "names": [
+   "bee",
+   "bin",
+   "bun",
+   "bubble",
+   "robot",
+   "ribbon",
+   "elbow",
+   "zebra"
+  ],
+  "unring": 7,
+  "sheet": "b3-41"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_gym5p2gym5p2gym5.png",
+  "names": [
+   "story-orange-juice-1",
+   "story-orange-juice-2",
+   "story-hungry-cat-1",
+   "story-hungry-cat-2",
+   "story-thirsty-bird-1",
+   "story-thirsty-bird-2",
+   "story-apple-1"
+  ],
+  "unring": 7,
+  "sheet": "b3-36"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_nvqgt9nvqgt9nvqg.png",
+  "names": [
+   "bottle",
+   "butterfly",
+   "fish-bowl",
+   "doll",
+   "carrot"
+  ],
+  "unring": 7,
+  "sheet": "b3-21",
+  "keep": [
+   "fish-bowl"
+  ]
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_og6xfoog6xfoog6x.png",
+  "names": [
+   "orange",
+   "milk",
+   "juice",
+   "window",
+   null,
+   "bread"
+  ],
+  "unring": 7,
+  "sheet": "b3-28"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_4sw23y4sw23y4sw2.png",
+  "names": [
+   "tortoise",
+   "hippo",
+   "stapler",
+   "bedroom",
+   "pizza"
+  ],
+  "unring": 7,
+  "sheet": "b3-17"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_tx53uxtx53uxtx53.png",
+  "names": [
+   "head",
+   "eye",
+   "ear",
+   "mouth",
+   "neck",
+   "shoulder"
+  ],
+  "unring": 7,
+  "sheet": "b3-01"
  }
 ]
