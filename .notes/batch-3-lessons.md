@@ -31,8 +31,8 @@ The therapists' files from 2026-11-26 (`lessons/incoming/batch-2026-11-26/`), co
 | 2 step story sequence | No | `first-then`: 7 stories, What happened first? | Green |
 | 3 step story sequence | No | `first-next-last`: 5 stories, What happened first? | Green |
 | Interrogative and relative pronouns | No | `question-words`: who, which, what, whose and the relative forms, Answer me | Orange |
-| Is and are | Yes: This and these ("This is a cat." / "These are cats.") | Not a new lesson. Its 15 pairs go into the This and these pool once the pictures are in | |
-| Descriptive picture | Yes: Describing words | Not a new lesson. Its phrases (soft pillow, hot tea, wet towel...) go into the Describing words pool once the pictures are in | |
+| Is and are | Yes: This and these ("This is a cat." / "These are cats.") | Added 2026-11-29: the This and these pool now has all 15 items, in both forms | |
+| Descriptive picture | Yes: Describing words | Added 2026-11-29: 9 new phrases in Describing words (heavy rock became hard rock, as the file says; big elephant was already there); hot tea, wet towel, dirty clothes and broken plate wait for sheet b3-79 | |
 | ALD, ALD (1) | No | Not built. It is not "activities of daily living": it is synonyms, antonyms, fact or opinion, compare and contrast, a 6-step story and number questions. Most items are text only with no pictures, and the platform has no word-only game yet | |
 | B, CH, D, F, G, H, J, L, M, N, R, T, TH, V words | No | `sound-<letter>` for each: flashcards with initial, medial and final words and the phrases in the therapists' order (15 a play), then Say and pop (pop the picture, then say the word) | Violet |
 | SH words | No | Not built: the file has 50 slides that all show the same logo, with no words. Needs a new copy | |
