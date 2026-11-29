@@ -121,28 +121,45 @@ const feelings = {
 
 const things = [
   ['hot', 'fire', 'The fire is hot.'],
-  ['cold', 'ice', 'The ice is cold.'],
+  ['cold', 'ice', 'The ice is cold.', ['wet']],
   ['soft', 'teddy', 'The teddy is soft.'],
   ['wet', 'umbrella', 'The umbrella is wet.'],
   ['sharp', 'scissors', 'The scissors are sharp.'],
-  ['sweet', 'candy', 'The toffee is sweet.'],
+  ['sweet', 'candy', 'The toffee is sweet.', ['tiny']],
   ['sour', 'lemon', 'The lemon is sour.'],
   ['loud', 'loud', 'The speaker is loud.'],
-  ['fast', 'rocket', 'The rocket is fast.'],
+  ['fast', 'rocket', 'The rocket is fast.', ['tall', 'big']],
   ['slow', 'snail', 'The snail is slow.'],
   ['tiny', 'ant', 'The ant is tiny.'],
   ['shiny', 'glowing-star', 'The star is shiny.'],
   ['big', 'elephant', 'The elephant is big.'],
-  ['tall', 'giraffe', 'The giraffe is tall.'],
-  ['heavy', 'rock', 'The rock is heavy.']
+  ['tall', 'giraffe', 'The giraffe is tall.', ['long', 'big']],
+  ['hard', 'rock', 'The rock is hard.'],
+  ['tall', 'tree', 'The tree is tall.', ['big']],
+  ['soft', 'pillow', 'The pillow is soft.'],
+  ['happy', 'happy', 'The boy is happy.'],
+  ['cold', 'ice-cream', 'The ice cream is cold.'],
+  ['clean', 'wash-done', 'Their hands are clean.', ['wet', 'happy']],
+  ['empty', 'basket', 'The basket is empty.'],
+  ['long', 'road', 'The road is long.'],
+  ['short', 'short-pencil', 'The pencil is short.'],
+  ['sad', 'sad', 'The boy is sad.']
 ]
+const thingWords = [...new Set(things.map(([word]) => word))]
 const describingWords = {
   player: 'bubbles',
   lines: { ...play, intro: line('Look at the picture. Pop the word that fits.') },
-  steps: things.map(([word, art, sentence], index) => ({
+  steps: things.map(([word, art, sentence, alsoTrue = []], index) => ({
     text: 'Which word fits the picture?',
     art: [art],
-    choices: [word, ...others(things, index, 2).map((item) => item[0])],
+    choices: [
+      word,
+      ...others(
+        thingWords.filter((other) => other !== word && !alsoTrue.includes(other)),
+        index,
+        2
+      )
+    ],
     answer: word,
     sentence: line(sentence)
   }))
@@ -724,7 +741,14 @@ const story = (...pages) => ({
   steps: pages.map(([text, art]) => ({ text, art: [art] }))
 })
 
-const plural = { football: 'balls', 'ice-cream': 'ice creams', fish: 'fish' }
+const plural = {
+  football: 'balls',
+  'ice-cream': 'ice creams',
+  fish: 'fish',
+  teddy: 'teddies',
+  butterfly: 'butterflies',
+  sandwich: 'sandwiches'
+}
 const singular = { football: 'ball', 'ice-cream': 'ice cream', bike: 'cycle' }
 const thisOrThese = {
   player: 'bubbles',
@@ -744,7 +768,32 @@ const thisOrThese = {
     ['star', 3],
     ['balloon', 1],
     ['cookie', 3],
-    ['bird', 1]
+    ['bird', 1],
+    ['cat', 3],
+    ['orange', 1],
+    ['orange', 3],
+    ['carrot', 1],
+    ['carrot', 3],
+    ['pencil', 1],
+    ['pencil', 3],
+    ['flower', 1],
+    ['flower', 3],
+    ['girl', 1],
+    ['girl', 3],
+    ['spoon', 1],
+    ['spoon', 3],
+    ['teddy', 1],
+    ['teddy', 3],
+    ['shirt', 1],
+    ['shirt', 3],
+    ['butterfly', 1],
+    ['butterfly', 3],
+    ['drum', 1],
+    ['drum', 3],
+    ['sandwich', 1],
+    ['sandwich', 3],
+    ['balloon', 3],
+    ['bird', 3]
   ].map(([art, count]) => {
     const one = singular[art] ?? art
     const many = plural[art] ?? `${one}s`

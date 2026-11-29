@@ -147,3 +147,19 @@ Cute 2D cartoon sticker illustrations for a calm learning app for young autistic
 |---|---|---|
 | 1. alligator | 2. eggs | 3. home |
 | 4. handshake | 5. pothole | |
+
+## b3-79: Describing words and two Is-and-are pictures (added 2026-11-29)
+Save as `b3-79.png`. 6 pictures. Until it comes in, Describing words leaves out hot tea, wet towel, dirty clothes and broken plate, and This and these uses the plainer OpenMoji drum and sandwich.
+
+```text
+A sprite sheet of exactly 6 items: 1) a cup of hot tea with steam rising from it, 2) a wet towel with water drops dripping from it, 3) a small pile of dirty clothes with mud stains, 4) a white plate broken into two pieces, 5) a red toy drum with two drumsticks, 6) a sandwich cut in half showing the filling.
+
+Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 3 columns and 2 rows, in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
+```
+
+**You should see:**
+
+| | | |
+|---|---|---|
+| 1. hot-tea | 2. wet-towel | 3. dirty-clothes |
+| 4. broken-plate | 5. drum | 6. sandwich |
