@@ -3025,7 +3025,6 @@ const soundGame = ([, , groups]) => ({
     praise: line(`${word}! Now you say it: ${word.toLowerCase()}.`)
   }))
 })
-const READY_SOUNDS = new Set(['f', 'v'])
 const soundLessons = SOUNDS.flatMap((sound) =>
   parts(
     `sound-${sound[0]}`,
@@ -3033,7 +3032,7 @@ const soundLessons = SOUNDS.flatMap((sound) =>
     soundCards(sound),
     soundGame(sound),
     'Say and pop',
-    READY_SOUNDS.has(sound[0]) ? 'published' : 'draft'
+    'published'
   )
 )
 
@@ -3144,7 +3143,7 @@ const LESSON_LIST = [
   ...parts('he-she', 'He and she', pronounCards(heOrShe), heOrShe, 'Word bubbles'),
   ...parts('they', 'He, she and they', pronounCards(they), they, 'Word bubbles'),
   ...parts('colours', 'Colours', coloursCards, findColour, 'Find the colour'),
-  ...parts('body-parts', 'Body parts', bodyCards, bodyGame, 'Balloon pop', 'draft'),
+  ...parts('body-parts', 'Body parts', bodyCards, bodyGame, 'Balloon pop', 'published'),
   ...parts('clothes', 'Clothes', clothesCards, clothesGame, 'Word bubbles', 'published'),
   ...parts(
     'food',
@@ -3185,7 +3184,7 @@ const LESSON_LIST = [
     chooseCards(whichQuestions),
     { ...whichQuestions, tag: 'Which one?' },
     'Which one?',
-    'draft'
+    'published'
   ),
   ...parts(
     'which-is-not',
@@ -3219,8 +3218,8 @@ const LESSON_LIST = [
     'Is it okay?',
     'published'
   ),
-  ...parts('here-there', 'Here and there', hereCards, hereGame, 'Put it there', 'draft'),
-  ...parts('near-far', 'Near and far', nearFarCards, nearFarGame, 'Put it there', 'draft'),
+  ...parts('here-there', 'Here and there', hereCards, hereGame, 'Put it there', 'published'),
+  ...parts('near-far', 'Near and far', nearFarCards, nearFarGame, 'Put it there', 'published'),
   ...parts(
     'object-pronouns',
     'Me, you, him and her',
@@ -3253,7 +3252,7 @@ const LESSON_LIST = [
     'Word bubbles',
     'published'
   ),
-  ...parts('and-but', 'And and but', andButCards, andBut, 'Word train', 'draft'),
+  ...parts('and-but', 'And and but', andButCards, andBut, 'Word train', 'published'),
   ...parts(
     'will-is-has',
     'Will, is and has',
@@ -3276,7 +3275,7 @@ const LESSON_LIST = [
     firstThenCards,
     { ...firstThen, tag: 'What happened first?' },
     'What happened first?',
-    'draft'
+    'published'
   ),
   ...parts(
     'first-next-last',
@@ -3292,7 +3291,7 @@ const LESSON_LIST = [
     chooseCards(questionWords),
     { ...questionWords, tag: 'Answer me' },
     'Answer me',
-    'draft'
+    'published'
   ),
   ...soundLessons,
   [
