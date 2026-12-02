@@ -46,6 +46,9 @@ The therapists' files from 2026-11-26 (`lessons/incoming/batch-2026-11-26/`), co
 - Two new card layouts, `near` and `far`, serve both Near and far and Here and there; the Put it there game has matching spots.
 - Text taken from the therapists' photos is described for new illustrations; no photos are used.
 
+## Feedback fixes
+- 2026-12-02 (Christina): the legs picture had one foot missing; it now shows both legs with shoes and the body parts card says "These are my legs." The cracker reason in Why? showed a boy who was not covering his ears; it is left out until the covering-ears picture on sheet b3-79 arrives.
+
 ## Questions for the therapists
 - Send a working SH words file.
 - ALD: should it become lessons? If yes, which parts (synonyms, antonyms, fact or opinion), and what should the child see for text-only items?
