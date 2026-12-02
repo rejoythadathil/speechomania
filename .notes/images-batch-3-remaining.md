@@ -23,7 +23,7 @@ Save as `b3-01.png`. 6 pictures.
 ```text
 A sprite sheet of 6 items: 1) a child's head and shoulders, a soft arrow pointing at the top of the head, 2) one big friendly eye with eyelashes, 3) one ear on its own, 4) a smiling open mouth showing teeth, 5) a child's head and shoulders, a soft arrow pointing at the neck, 6) a child's upper body, a soft arrow pointing at one shoulder.
 
-Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 3 columns and 2 rows, in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
+Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 4 columns and 2 rows (the last cell empty), in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
 ```
 
 **You should see:**
@@ -39,7 +39,7 @@ Save as `b3-17.png`. 5 pictures.
 ```text
 A sprite sheet of 5 items: 1) a tortoise walking slowly on land, 2) a hippo standing near water, 3) a stapler, 4) a cosy bedroom with a bed, pillow and a window, 5) a round pizza with one slice pulled out.
 
-Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 3 columns and 2 rows, in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
+Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 4 columns and 2 rows (the last cell empty), in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
 ```
 
 **You should see:**
@@ -55,7 +55,7 @@ Save as `b3-21.png`. 5 pictures.
 ```text
 A sprite sheet of 5 items: 1) a blue water bottle, 2) a blue butterfly, 3) a round glass fish bowl with one orange fish, 4) a rag doll in a red frock, 5) an orange carrot with green leaves.
 
-Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 3 columns and 2 rows, in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
+Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 4 columns and 2 rows (the last cell empty), in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
 ```
 
 **You should see:**
@@ -71,7 +71,7 @@ Save as `b3-28.png`. 5 pictures.
 ```text
 A sprite sheet of 5 items: 1) an orange fruit with a leaf, 2) a glass of white milk, 3) a glass of orange juice with a straw, 4) a wooden window with two open panes, 5) a loaf of sliced bread.
 
-Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 3 columns and 2 rows, in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
+Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 4 columns and 2 rows (the last cell empty), in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
 ```
 
 **You should see:**
@@ -138,7 +138,7 @@ Save as `b3-78.png`. 5 pictures.
 ```text
 A sprite sheet of 5 items: 1) a friendly green alligator (cartoon, not scary), 2) three white eggs, 3) a small cosy house with a garden, 4) two people shaking hands, 5) a road with a big pothole full of water.
 
-Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 3 columns and 2 rows, in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
+Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 4 columns and 2 rows (the last cell empty), in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
 ```
 
 **You should see:**
@@ -149,17 +149,17 @@ Cute 2D cartoon sticker illustrations for a calm learning app for young autistic
 | 4. handshake | 5. pothole | |
 
 ## b3-79: Describing words and two Is-and-are pictures (added 2026-11-29)
-Save as `b3-79.png`. 6 pictures. Until it comes in, Describing words leaves out hot tea, wet towel, dirty clothes and broken plate, and This and these uses the plainer OpenMoji drum and sandwich.
+Save as `b3-79.png`. 7 pictures. Until it comes in, Describing words leaves out hot tea, wet towel, dirty clothes and broken plate, This and these uses the plainer OpenMoji drum and sandwich, and Why? leaves out "He is covering his ears because the cracker is loud." (the boy in the old card was not covering his ears; therapist feedback 2026-12-02).
 
 ```text
-A sprite sheet of exactly 6 items: 1) a cup of hot tea with steam rising from it, 2) a wet towel with water drops dripping from it, 3) a small pile of dirty clothes with mud stains, 4) a white plate broken into two pieces, 5) a red toy drum with two drumsticks, 6) a sandwich cut in half showing the filling.
+A sprite sheet of exactly 7 items: 1) a cup of hot tea with steam rising from it, 2) a wet towel with water drops dripping from it, 3) a small pile of dirty clothes with mud stains, 4) a white plate broken into two pieces, 5) a red toy drum with two drumsticks, 6) a sandwich cut in half showing the filling, 7) a boy from the waist up pressing both hands flat over both of his ears, eyes squeezed shut, as if a noise is too loud.
 
-Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 3 columns and 2 rows, in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
+Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 4 columns and 2 rows (the last cell empty), in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
 ```
 
 **You should see:**
 
-| | | |
-|---|---|---|
-| 1. hot-tea | 2. wet-towel | 3. dirty-clothes |
-| 4. broken-plate | 5. drum | 6. sandwich |
+| | | | |
+|---|---|---|---|
+| 1. hot-tea | 2. wet-towel | 3. dirty-clothes | 4. broken-plate |
+| 5. drum | 6. sandwich | 7. covering-ears | |

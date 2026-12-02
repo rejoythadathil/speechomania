@@ -441,13 +441,6 @@ const reasons = [
     'She is holding an umbrella because it is raining.'
   ],
   [
-    'Why is he covering his ears?',
-    ['firecracker'],
-    'the cracker is loud',
-    'he is hungry',
-    'He is covering his ears because the cracker is loud.'
-  ],
-  [
     'Why do we brush our teeth?',
     ['toothbrush'],
     'to keep them clean',
@@ -1125,7 +1118,7 @@ const bodyParts = [
   ['thumb'],
   ['nails', 'nails', true],
   ['wrist'],
-  ['leg'],
+  ['legs', 'legs', true],
   ['knee'],
   ['foot'],
   ['eyebrows', 'eyebrows', true],
@@ -1336,14 +1329,7 @@ const whichQuestions = choose('Listen to the question. Tap the right one.', [
     'The kangaroo carries its baby in a pouch.'
   ],
   ['Which room do we cook in?', [['kitchen'], ['bedroom']], 'We cook in the kitchen.'],
-  [
-    'Which body part do we walk with?',
-    [
-      ['legs', 'leg'],
-      ['hands', 'hand']
-    ],
-    'We walk with our legs.'
-  ],
+  ['Which body part do we walk with?', [['legs'], ['hands', 'hand']], 'We walk with our legs.'],
   [
     'Which one goes on a railway track?',
     [['train'], ['bus']],
