@@ -35,7 +35,7 @@ export function TopBar({ centre, onBack, onGrownUp, onBreak, muted, onMute }) {
   )
 }
 
-export function BottomBar({ onSayAgain, next }) {
+export function BottomBar({ onSayAgain, onBack, backLabel = 'Previous card', next }) {
   return (
     <footer className={cx(styles.chrome, styles.bottom)}>
       {onSayAgain ? (
@@ -51,6 +51,13 @@ export function BottomBar({ onSayAgain, next }) {
       ) : (
         <span />
       )}
+      <span className={styles.spacer} />
+      {onBack ? (
+        <button type="button" className={styles.pill} onClick={onBack} aria-label={backLabel}>
+          <BackIcon size={34} />
+          <span className={styles.label}>Previous</span>
+        </button>
+      ) : null}
       {next}
     </footer>
   )

@@ -53,8 +53,8 @@ function carryAudio(content, from) {
 async function attachVoice(content) {
   let attached = 0
   for (const line of lessonLines(content)) {
-    if (line.audio?.key === audioKey(line.text)) continue
-    const stored = await storedSpeech(line.text)
+    if (line.audio?.key === audioKey(line.text, content.voice)) continue
+    const stored = await storedSpeech(line.text, content.voice)
     if (!stored) continue
     line.audio = stored
     attached += 1

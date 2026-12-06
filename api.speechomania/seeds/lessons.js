@@ -85,7 +85,7 @@ const actionWords = {
     text: `Feed me ${word}!`,
     word,
     art: [art],
-    praise: line(`Yum! ${cap(word)}!`),
+    praise: line(`Yup! ${cap(word)}!`),
     sentence: line(`${doer[word] ?? 'The boy is'} ${word}.`)
   }))
 }
@@ -143,7 +143,11 @@ const things = [
   ['empty', 'basket', 'The basket is empty.'],
   ['long', 'road', 'The road is long.'],
   ['short', 'short-pencil', 'The pencil is short.'],
-  ['sad', 'sad', 'The boy is sad.']
+  ['sad', 'sad', 'The boy is sad.'],
+  ['hot', 'hot-tea', 'The tea is hot.', ['sweet']],
+  ['wet', 'wet-towel', 'The towel is wet.', ['soft']],
+  ['dirty', 'dirty-clothes', 'The clothes are dirty.'],
+  ['broken', 'broken-plate', 'The plate is broken.', ['empty']]
 ]
 const thingWords = [...new Set(things.map(([word]) => word))]
 const describingWords = {
@@ -439,6 +443,13 @@ const reasons = [
     'it is raining',
     'it is her birthday',
     'She is holding an umbrella because it is raining.'
+  ],
+  [
+    'Why is he covering his ears?',
+    ['covering-ears', 'firecracker'],
+    'the cracker is loud',
+    'he is hungry',
+    'He is covering his ears because the cracker is loud.'
   ],
   [
     'Why do we brush our teeth?',
@@ -920,14 +931,14 @@ const biggerCards = cards(
 )
 
 const placeCards = cards(
-  places.map(([thing, spot, answer]) =>
-    card(
-      `The ${thing} is ${answer} the ${spot}.`,
-      [placeArt[thing] ?? thing, placeArt[spot] ?? spot],
-      answer.split(' '),
-      { layout: answer }
-    )
-  )
+  places.map(([thing, spot, answer]) => {
+    const text = `The ${thing} is ${answer} the ${spot}.`
+    if (thing === 'cat' && spot === 'box' && answer === 'in') {
+      return card(text, ['cat-in-box'], [answer])
+    }
+    const place = spot === 'box' && answer !== 'in' ? 'box-closed' : (placeArt[spot] ?? spot)
+    return card(text, [placeArt[thing] ?? thing, place], answer.split(' '), { layout: answer })
+  })
 )
 
 const articleColour = { a: 'blue', an: 'orange', the: 'green' }
@@ -945,7 +956,7 @@ const askCards = cards(
   })
 )
 
-const PEOPLE = ['girl', 'boy', 'sleeping', 'running', 'walking', 'dancing']
+const PEOPLE = ['girl', 'boy', 'sleeping', 'running', 'walking', 'dancing', 'covering-ears']
 const whyCards = cards(
   reasons.map(([, art, , , sentence]) => {
     const person = sentence.startsWith('She ') ? 'girl' : sentence.startsWith('He ') ? 'boy' : null
@@ -1249,30 +1260,39 @@ const vehicles = [
   ['helicopter', 'helicopter', 'sky'],
   ['boat', 'boat', 'water'],
   ['ship', 'ship', 'water'],
-  ['submarine', 'submarine', 'water']
+  ['submarine', 'submarine', 'water'],
+  ['train', 'train', 'tracks']
 ]
-const goesOn = { road: 'on the road', sky: 'in the sky', water: 'on the water' }
+const goesOn = {
+  road: 'on the road',
+  sky: 'in the sky',
+  water: 'on the water',
+  tracks: 'on the tracks'
+}
+const placeArtOf = { road: 'road', sky: 'cloud', water: 'water', tracks: 'railway' }
+const goes = (name, where) =>
+  `The ${name} goes ${name === 'submarine' ? 'under the water' : goesOn[where]}.`
 const vehicleCards = cards(
-  vehicles.map(([name, art, where]) =>
-    card(
-      `The ${name} goes ${where === 'water' && name === 'submarine' ? 'under the water' : goesOn[where]}.`,
-      [art],
-      [name]
-    )
-  )
+  vehicles.map(([name, art, where]) => card(goes(name, where), [art], [name]))
 )
-const vehicleGame = choose(
-  'Listen. Tap the right one.',
-  vehicles.map(([name, art, where], index) => {
-    const wrong = vehicles.filter((row) => row[2] !== where)
-    const pickTwo = [wrong[index % wrong.length], wrong[(index + 5) % wrong.length]]
+const vehicleChoices = choose(
+  'Look at the picture. Where does it go?',
+  vehicles.map(([name, , where], index) => {
+    const others = Object.keys(placeArtOf).filter((place) => place !== where)
     return [
-      `Which one goes ${goesOn[where]}?`,
-      [[name, art], ...pickTwo.map(([other, otherArt]) => [other, otherArt])],
-      `The ${name} goes ${goesOn[where]}.`
+      `Where does the ${name} go?`,
+      [where, others[index % 3], others[(index + 1) % 3]].map((place) => [
+        place,
+        placeArtOf[place]
+      ]),
+      goes(name, where)
     ]
   })
 )
+const vehicleGame = {
+  ...vehicleChoices,
+  steps: vehicleChoices.steps.map((step, index) => ({ ...step, show: vehicles[index][1] }))
+}
 
 const sports = [
   ['cricket', 'cricket-game', 'outside'],
@@ -3049,15 +3069,16 @@ const soundCards = ([, , groups]) => ({
   rounds: 15
 })
 const soundGame = ([, , groups]) => ({
-  player: 'balloons',
+  player: 'say',
   rounds: 15,
-  tag: 'Say and pop',
-  lines: { ...play, intro: line(`Listen. Pop the right picture, then say the word.`) },
+  tag: 'Say it',
+  lines: { ...play, intro: line('Look at the picture. Say the word.') },
   steps: [...new Set(groups.flatMap(([words]) => words))].map((word) => ({
-    text: `Pop: ${word.toLowerCase()}!`,
+    text: `${word}.`,
     word: word.toLowerCase(),
     art: [soundArt(word)],
-    praise: line(`${word}! Now you say it: ${word.toLowerCase()}.`)
+    praise: line('Yes! Well said!'),
+    teach: line('Good trying!')
   }))
 })
 const soundLessons = SOUNDS.flatMap((sound) =>
@@ -3066,7 +3087,7 @@ const soundLessons = SOUNDS.flatMap((sound) =>
     `${sound[1]} sound`,
     soundCards(sound),
     soundGame(sound),
-    'Say and pop',
+    'Say it',
     'published'
   )
 )
@@ -3154,10 +3175,30 @@ const LESSON_LIST = [
     'published',
     'a-or-an'
   ),
-  ['ask-me-cards', 'Ask me, part 1: flashcards', { ...askCards, rounds: 15 }, 'published'],
-  ['ask-me-no', 'Ask me, part 2: Say no', { ...sayNo, after: 'ask-me-cards' }, 'published'],
-  ['ask-me-yes', 'Ask me, part 3: Say yes', { ...sayYes, after: 'ask-me-no' }, 'published'],
-  ['ask-me', 'Ask me, part 4: Yes or no', { ...askMe, after: 'ask-me-yes' }, 'published'],
+  [
+    'ask-me-cards',
+    'Ask me, part 1: flashcards',
+    { ...askCards, rounds: 15, voice: 'lively' },
+    'published'
+  ],
+  [
+    'ask-me-no',
+    'Ask me, part 2: Say no',
+    { ...sayNo, after: 'ask-me-cards', voice: 'lively' },
+    'published'
+  ],
+  [
+    'ask-me-yes',
+    'Ask me, part 3: Say yes',
+    { ...sayYes, after: 'ask-me-no', voice: 'lively' },
+    'published'
+  ],
+  [
+    'ask-me',
+    'Ask me, part 4: Yes or no',
+    { ...askMe, after: 'ask-me-yes', voice: 'lively' },
+    'published'
+  ],
   ...parts('why', 'Why?', whyCards, why, 'Find the reason'),
   ...parts('objects-by-use', 'Objects by use', usesCards, objectsByUse, 'Which one?'),
   ...parts(

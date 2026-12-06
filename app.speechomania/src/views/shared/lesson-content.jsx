@@ -144,6 +144,7 @@ function StepBody({ player, step }) {
   if (player === 'compare' || player === 'choose') {
     return (
       <div className="flex flex-wrap gap-1.5">
+        {step.show ? <Picture name={step.show} label="Shows" /> : null}
         {step.choices.map((choice, index) => (
           <Picture
             key={choice}

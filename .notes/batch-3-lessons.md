@@ -34,7 +34,7 @@ The therapists' files from 2026-11-26 (`lessons/incoming/batch-2026-11-26/`), co
 | Is and are | Yes: This and these ("This is a cat." / "These are cats.") | Added 2026-11-29: the This and these pool now has all 15 items, in both forms | |
 | Descriptive picture | Yes: Describing words | Added 2026-11-29: 9 new phrases in Describing words (heavy rock became hard rock, as the file says; big elephant was already there); hot tea, wet towel, dirty clothes and broken plate wait for sheet b3-79 | |
 | ALD, ALD (1) | No | Not built. It is not "activities of daily living": it is synonyms, antonyms, fact or opinion, compare and contrast, a 6-step story and number questions. Most items are text only with no pictures, and the platform has no word-only game yet | |
-| B, CH, D, F, G, H, J, L, M, N, R, T, TH, V words | No | `sound-<letter>` for each: flashcards with initial, medial and final words and the phrases in the therapists' order (15 a play), then Say and pop (pop the picture, then say the word) | Violet |
+| B, CH, D, F, G, H, J, L, M, N, R, T, TH, V words | No | `sound-<letter>` for each: flashcards with initial, medial and final words and the phrases in the therapists' order (15 a play), then Say it (say the word, a grown-up taps Said it or Try again; until 2026-12-05 this was Say and pop) | Violet |
 | SH words | No | Not built: the file has 50 slides that all show the same logo, with no words. Needs a new copy | |
 
 ## Calls made while building
@@ -48,6 +48,7 @@ The therapists' files from 2026-11-26 (`lessons/incoming/batch-2026-11-26/`), co
 
 ## Feedback fixes
 - 2026-12-02 (Christina): the legs picture had one foot missing; it now shows both legs with shoes and the body parts card says "These are my legs." The cracker reason in Why? showed a boy who was not covering his ears; it is left out until the covering-ears picture on sheet b3-79 arrives.
+- 2026-12-04 (Anne Maria, Ida Anna): trees taken out of the train, compare and pick scenes; "Yup!" instead of "Yum!" in Feed the shark; 2 bigger balloons; Vehicles asks "Where does the car go?" with place pictures (train and tracks added); flashcard Previous button, a pause before the voice, and all audio at 0.85× speed. Same day, sheets b3-79 and fb-01 came in: Describing words gained hot tea, wet towel, dirty clothes and broken plate; This and these uses the new drum and sandwich; Why? has the covering-ears reason back; the cat is in the box shows the cat half out of the box, and on, under and beside use the closed box. Waiting on: how Back and Next should score inside games, and a livelier voice for the yes/no lessons.
 
 ## Questions for the therapists
 - Send a working SH words file.

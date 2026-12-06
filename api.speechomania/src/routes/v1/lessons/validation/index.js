@@ -1,5 +1,6 @@
 import Joi from 'joi'
 import { pageQuery } from '../../../../../common-service/http/validation/index.js'
+import { VOICE_STYLES } from '../../../../../common-service/voice/constants/index.js'
 import {
   ART_NAME,
   CARD_COLOURS,
@@ -97,7 +98,8 @@ const compareStep = choiceStep
 
 const chooseStep = compareStep.keys({
   choices: Joi.array().items(word).min(2).max(6).unique().required(),
-  art: Joi.array().items(Joi.string().pattern(ART_NAME).max(40)).min(2).max(6).required()
+  art: Joi.array().items(Joi.string().pattern(ART_NAME).max(40)).min(2).max(6).required(),
+  show: Joi.string().pattern(ART_NAME).max(40)
 })
 
 const placeStep = choiceStep.keys({ art: art.length(2).required() })
@@ -107,6 +109,8 @@ const matchStep = gameStep.keys({
   second: word.required(),
   art: art.length(2).required()
 })
+
+const sayStep = pictureStep.keys({ teach: line.required() })
 
 const yesNoStep = gameStep.keys({ answer: Joi.boolean().required() }).or('art', 'image_key')
 
@@ -134,6 +138,7 @@ const stepsFor = (player) => {
   if (player === 'cards') return cardStep
   if (player === 'pick') return pickStep
   if (player === 'yesno') return yesNoStep
+  if (player === 'say') return sayStep
   if (player === 'match') return matchStep
   if (player === 'choose') return chooseStep
   if (player === 'compare') return compareStep
@@ -160,6 +165,7 @@ const content = Joi.object({
   rounds: Joi.number().integer().min(1).max(MAX_ROUNDS),
   ordered: Joi.boolean(),
   labels: Joi.boolean(),
+  voice: Joi.string().valid(...Object.keys(VOICE_STYLES)),
   lines: Joi.object(Object.fromEntries(LESSON_LINES.map((name) => [name, line]))),
   steps: Joi.alternatives().conditional('player', {
     switch: LESSON_PLAYERS.map((player) => ({

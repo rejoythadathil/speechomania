@@ -201,8 +201,9 @@ export async function voiceLesson(user, id, ctx) {
   const recorded = new Map()
   let generated = 0
   for (const line of lessonLines(current.content)) {
-    if (line.audio?.key === audioKey(line.text) || recorded.has(line.text)) continue
-    const { generated: fresh, ...audio } = await speechFor(line.text)
+    const style = current.content.voice
+    if (line.audio?.key === audioKey(line.text, style) || recorded.has(line.text)) continue
+    const { generated: fresh, ...audio } = await speechFor(line.text, style)
     recorded.set(line.text, audio)
     if (fresh) generated += 1
   }

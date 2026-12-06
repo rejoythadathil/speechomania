@@ -25,7 +25,7 @@ export const SCENES = {
     accent: '#4f9a3a',
     tag: 'Who can’t?',
     background: 'linear-gradient(#e3f6d6, #b5dd94)',
-    decor: [['tree', 1, 46, 170]],
+    decor: [],
     how: [
       ['sound-on', 'Listen'],
       ['lion', 'Look at both'],
@@ -106,7 +106,7 @@ export const SCENES = {
     accent: '#3f9a5b',
     tag: 'Weigh it up',
     background: 'linear-gradient(#e2f6e7, #a7dcb4)',
-    decor: [['tree', 1, 48, 170]],
+    decor: [],
     how: [
       ['sound-on', 'Listen'],
       ['scale', 'Look at both'],
@@ -131,10 +131,7 @@ export const SCENES = {
     accent: '#c8483d',
     tag: 'Word train',
     background: 'linear-gradient(#fdeedd, #f3c79a)',
-    decor: [
-      ['pine', 1, 56, 130],
-      ['pine', 9, 64, 96]
-    ],
+    decor: [],
     how: [
       ['sound-on', 'Listen'],
       ['wagon', 'Pick a wagon'],
@@ -150,6 +147,17 @@ export const SCENES = {
       ['sound-on', 'Listen'],
       ['thumbs-up', 'Yes'],
       ['thumbs-down', 'No']
+    ]
+  },
+  say: {
+    accent: '#2f8f6b',
+    tag: 'Say it',
+    background: 'linear-gradient(#e8f7ef, #bfe6d1)',
+    decor: [],
+    how: [
+      ['sound-on', 'Listen'],
+      ['mouth', 'Say the word'],
+      ['check-mark', 'Grown-up taps']
     ]
   },
   why: {

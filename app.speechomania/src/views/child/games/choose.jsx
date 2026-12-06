@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Art } from '@/components/child/art.jsx'
 import { cx } from '@/utils/cx'
-import { useShake } from './parts.jsx'
+import { Picture, useShake } from './parts.jsx'
 import { useRound } from './use-round.js'
 import styles from './games.module.css'
 
@@ -14,7 +14,14 @@ export function ChooseGame(props) {
   return (
     <div className={styles.stage}>
       <div className={styles.column}>
-        <div className={cx(styles.versus, step.choices.length > 3 && styles.many)}>
+        {step.show ? <Picture step={{ art: [step.show] }} className={styles.small} /> : null}
+        <div
+          className={cx(
+            styles.versus,
+            step.choices.length > 3 && styles.many,
+            step.show && styles.shown
+          )}
+        >
           {step.choices.map((choice, index) => (
             <button
               key={choice}

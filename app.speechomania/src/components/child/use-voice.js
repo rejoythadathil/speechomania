@@ -17,6 +17,7 @@ export function estimateWords(text) {
 }
 
 const SAFETY_SECONDS = 2
+const PLAYBACK_RATE = 0.85
 const FEMALE = /samantha|ava|allison|susan|zira|aria|jenny|female|google us english/i
 
 export function deviceVoice(voices) {
@@ -98,6 +99,7 @@ export function useVoice({ sound = 'normal', muted = false }) {
       if (!silent && audio?.url) {
         current.audio = new Audio(audio.url)
         current.audio.volume = VOLUME[level] ?? 1
+        current.audio.playbackRate = PLAYBACK_RATE
         current.audio.onended = end
         current.audio.onerror = runSilently
         current.audio.play().catch(runSilently)
@@ -105,13 +107,13 @@ export function useVoice({ sound = 'normal', muted = false }) {
         const utterance = new SpeechSynthesisUtterance(text)
         utterance.lang = 'en-US'
         utterance.voice = deviceVoice(window.speechSynthesis.getVoices())
-        utterance.rate = 0.95
+        utterance.rate = PLAYBACK_RATE
         utterance.pitch = 1.2
         utterance.volume = VOLUME[level] ?? 1
         window.speechSynthesis.speak(utterance)
       }
       current.frame = requestAnimationFrame(tick)
-      current.safety = setTimeout(end, (timing.duration + SAFETY_SECONDS) * 1000)
+      current.safety = setTimeout(end, (timing.duration / PLAYBACK_RATE + SAFETY_SECONDS) * 1000)
       return done
     },
     [stop]

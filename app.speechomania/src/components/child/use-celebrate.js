@@ -62,7 +62,7 @@ export function useCelebrate({ motion, sound, muted }) {
         })
       },
       nudge() {
-        play('soft', 0.4)
+        play('soft', 0.15)
       },
       finale(element, big = true) {
         play('win', big ? 1 : 0.6)

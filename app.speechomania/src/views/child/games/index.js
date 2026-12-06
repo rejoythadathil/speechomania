@@ -6,6 +6,7 @@ import { CompareGame } from './compare.jsx'
 import { MatchGame } from './match.jsx'
 import { PickGame } from './pick.jsx'
 import { PlaceGame } from './place.jsx'
+import { SayGame } from './say.jsx'
 import { SharkGame } from './shark.jsx'
 import { SquishGame } from './squish.jsx'
 import { StoryGame } from './story.jsx'
@@ -27,6 +28,7 @@ export const GAMES = {
   place: PlaceGame,
   train: TrainGame,
   yesno: YesNoGame,
+  say: SayGame,
   why: WhyGame
 }
 

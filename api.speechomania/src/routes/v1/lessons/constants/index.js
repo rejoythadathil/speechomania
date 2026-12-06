@@ -14,6 +14,7 @@ export const LESSON_PLAYERS = [
   'train',
   'yesno',
   'why',
+  'say',
   'cards'
 ]
 

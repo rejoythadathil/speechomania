@@ -16,7 +16,7 @@ The API behind child mode. Parent only: the child has no login and plays inside 
 ## Rules (`utils/index.js`, `constants/index.js`)
 - `stepsTotal`: a pick lesson has a Learn and a Show me page per step; a story lesson one page per step; a game plays `rounds` steps (a memory game plays `rounds` boards of three pairs), never more than it has.
 - `starsFor`: one star per Show me page or game round (`play`) answered right on the first try; a finished story earns one.
-- An attempt holds at most `MAX_EVENTS_PER_ATTEMPT` events. Event `step` is one of `EVENT_STEPS`.
+- An attempt holds at most `MAX_EVENTS_PER_ATTEMPT` events. Event `step` is one of `EVENT_STEPS`. A game round the child skipped with Skip comes as `correct: false, wrongs: 0, skipped: true`: it earns no star and is not shown as a miss.
 - Assessment events (`step: 'assess'`) get their `points` on arrival, then lose the data points the assessment does not collect (`keepCollected`). Assessment attempts never earn stars, so they never change stars or badges.
 - Starting and finishing an attempt are audited.
 
