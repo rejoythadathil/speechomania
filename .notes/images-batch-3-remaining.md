@@ -148,7 +148,7 @@ Cute 2D cartoon sticker illustrations for a calm learning app for young autistic
 | 1. alligator | 2. eggs | 3. home |
 | 4. handshake | 5. pothole | |
 
-## b3-79: Describing words and two Is-and-are pictures (added 2026-11-29)
+## b3-79: Describing words and two Is-and-are pictures (added 2026-11-29, in 2026-12-04)
 Save as `b3-79.png`. 7 pictures. Until it comes in, Describing words leaves out hot tea, wet towel, dirty clothes and broken plate, This and these uses the plainer OpenMoji drum and sandwich, and Why? leaves out "He is covering his ears because the cracker is loud." (the boy in the old card was not covering his ears; therapist feedback 2026-12-02).
 
 ```text
@@ -163,3 +163,12 @@ Cute 2D cartoon sticker illustrations for a calm learning app for young autistic
 |---|---|---|---|
 | 1. hot-tea | 2. wet-towel | 3. dirty-clothes | 4. broken-plate |
 | 5. drum | 6. sandwich | 7. covering-ears | |
+
+## Feedback sheet fb-01 (2026-12-04, Ida Anna, in 2026-12-04): the cat and the box
+Replaces the composed "The cat is in the box." and "The cat is on the box." cards. Cut names: `cat-in-box`, `box-closed`. When it is in, the in card becomes a row card with `cat-in-box`, and the on, under and beside cards use `box-closed` as the place.
+
+```text
+A sprite sheet of exactly 2 items: 1) an open brown cardboard box seen from the front at a slight angle, with a grey and white cat sitting inside it so that only the top half of the cat (head, shoulders and front paws resting on the front edge) sticks out above the box, the bottom half hidden inside, 2) the same brown cardboard box completely shut, all four top flaps folded flat and closed, with a flat top a cat could sit on, and nothing on it.
+
+Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in one row of 2 columns, in exactly the order listed, each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark.
+```

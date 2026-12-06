@@ -91,11 +91,18 @@
 }
 
 .shake {
-  animation: shake 450ms ease;
+  outline: 5px solid #e5484d;
+  outline-offset: 4px;
+  animation: shake 1200ms ease;
+}
+
+.balloon.shake,
+.fish.shake {
+  outline: none;
 }
 
 .hint {
-  outline: 5px solid var(--child-amber);
+  outline: 5px solid #2fb36b;
   outline-offset: 4px;
   animation: pulse 1s ease-in-out infinite;
 }
@@ -212,7 +219,7 @@
 
 .balloon {
   position: relative;
-  width: min(32vw, 300px, 46vh);
+  width: min(40vw, 360px, 52vh);
   animation: float 4s ease-in-out infinite;
 }
 
@@ -221,9 +228,9 @@
 }
 
 .balloon .badge {
-  left: 32%;
-  top: 9%;
-  width: 36%;
+  left: 27%;
+  top: 6%;
+  width: 46%;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -357,7 +364,8 @@
 
 .versus {
   display: flex;
-  gap: clamp(16px, 5vw, 56px);
+  max-width: calc(100vw - 24px);
+  gap: clamp(10px, 4vw, 56px);
 }
 
 .versusCard {
@@ -365,6 +373,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   width: min(38vw, 240px, 32vh);
   padding: 16px 14px 14px;
   border-radius: 34px;
@@ -377,6 +386,10 @@
 
 .versusArt {
   width: 80%;
+}
+
+.versus.shown .versusCard {
+  width: min(38vw, 200px, 24vh);
 }
 
 .versus.many {
@@ -606,7 +619,7 @@
 .train {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
+  gap: clamp(20px, 5vw, 56px);
   transition: transform 1.4s ease-in 900ms;
 }
 
@@ -615,12 +628,13 @@
 }
 
 .engine {
-  width: clamp(90px, 13vw, 140px);
+  width: clamp(110px, 17vw, 190px);
 }
 
 .wagon {
   position: relative;
-  width: clamp(100px, 15vw, 150px);
+  width: clamp(120px, 20vw, 210px);
+  border-radius: 20px;
 }
 
 .wagon img {
@@ -634,7 +648,7 @@
   left: 16%;
   border-radius: 14px;
   background: #fff;
-  font-size: clamp(22px, 3.4vw, 34px);
+  font-size: clamp(28px, 4.4vw, 46px);
   font-weight: 700;
 }
 
@@ -765,13 +779,16 @@
 }
 
 @keyframes shake {
-  20%,
-  60% {
+  8%,
+  24% {
     translate: -10px 0;
   }
-  40%,
-  80% {
+  16%,
+  32% {
     translate: 10px 0;
+  }
+  40% {
+    translate: 0 0;
   }
 }
 
@@ -863,7 +880,7 @@
     width: 28vw;
   }
   .balloon {
-    width: 34vw;
+    width: 44vw;
   }
   .swim0 {
     left: 4%;
@@ -1095,4 +1112,60 @@
     top: 128px;
     bottom: 96px;
   }
+}
+
+@media (max-width: 600px) {
+  .train {
+    gap: 3vw;
+  }
+
+  .engine {
+    width: 18vw;
+  }
+
+  .wagon {
+    width: 23vw;
+  }
+
+  .wagon span {
+    font-size: 6vw;
+  }
+}
+
+.sayWord {
+  margin: 0;
+  font-size: clamp(34px, 6vw, 60px);
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.grownUp {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.grownUp button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 2px solid #d6dde6;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--child-ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grownUp img {
+  width: 28px;
+  height: 28px;
+}
+
+.grownUp .saidIt {
+  border-color: #2fb36b;
+  background: #e3f6ea;
 }

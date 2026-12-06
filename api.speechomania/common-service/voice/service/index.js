@@ -2,12 +2,7 @@ import { config } from '../../../config/index.js'
 import { audit } from '../../audit/service/index.js'
 import { db } from '../../db/service/index.js'
 import { media, mediaUrl } from '../../storage/service/index.js'
-import {
-  ELEVENLABS_URL,
-  GENERATED_ACTION,
-  OUTPUT_FORMAT,
-  VOICE_SETTINGS
-} from '../constants/index.js'
+import { ELEVENLABS_URL, GENERATED_ACTION, OUTPUT_FORMAT, settingsFor } from '../constants/index.js'
 import { voiceBudgetSpent, voiceFailed, voiceNotConfigured } from '../exception/index.js'
 import {
   audioBase,
@@ -20,12 +15,12 @@ import {
 
 export const voiceReady = Boolean(config.ELEVENLABS_API_KEY && media)
 
-export const audioKey = (text) =>
-  `${audioBase(text, { voiceId: config.ELEVENLABS_VOICE_ID, model: config.ELEVENLABS_MODEL })}.mp3`
+export const audioKey = (text, style) =>
+  `${audioBase(text, { voiceId: config.ELEVENLABS_VOICE_ID, model: config.ELEVENLABS_MODEL, style })}.mp3`
 
-export async function storedSpeech(text) {
+export async function storedSpeech(text, style) {
   if (!media) throw voiceNotConfigured()
-  const base = audioKey(text).replace(/\.mp3$/, '')
+  const base = audioKey(text, style).replace(/\.mp3$/, '')
   const timings = media.file(`${base}.json`)
   if (!(await timings.exists())) return null
   return { key: `${base}.mp3`, ...(await timings.json()) }
@@ -46,11 +41,11 @@ export async function checkBudget(text, limit = config.VOICE_MONTHLY_CREDITS) {
   return needed
 }
 
-export async function speechFor(text) {
+export async function speechFor(text, style) {
   if (!voiceReady) throw voiceNotConfigured()
-  const stored = await storedSpeech(text)
+  const stored = await storedSpeech(text, style)
   if (stored) return { ...stored, generated: false }
-  const base = audioKey(text).replace(/\.mp3$/, '')
+  const base = audioKey(text, style).replace(/\.mp3$/, '')
   const needed = await checkBudget(text)
   const response = await fetch(
     `${ELEVENLABS_URL}/${config.ELEVENLABS_VOICE_ID}/with-timestamps?output_format=${OUTPUT_FORMAT}`,
@@ -60,7 +55,7 @@ export async function speechFor(text) {
       body: JSON.stringify({
         text,
         model_id: config.ELEVENLABS_MODEL,
-        voice_settings: VOICE_SETTINGS
+        voice_settings: settingsFor(style)
       })
     }
   )

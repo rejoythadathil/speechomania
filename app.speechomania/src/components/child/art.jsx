@@ -45,6 +45,7 @@ export const GAME_ART = {
   train: ['engine', 'wagon'],
   yesno: ['thumbs-up', 'thumbs-down'],
   why: ['detective', 'magnifier'],
+  say: ['mouth', 'check-mark'],
   cards: ['picture']
 }
 

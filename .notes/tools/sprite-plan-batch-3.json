@@ -1089,5 +1089,35 @@
   ],
   "unring": 7,
   "sheet": "b3-01"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_vbt264vbt264vbt2.png",
+  "names": [
+   "hot-tea",
+   "wet-towel",
+   "dirty-clothes",
+   "broken-plate",
+   "drum",
+   "sandwich",
+   null,
+   "covering-ears"
+  ],
+  "grid": [
+   4,
+   2
+  ],
+  "sheet": "b3-79"
+ },
+ {
+  "path": "images-generated/batch-3/raw/Gemini_Generated_Image_rniha0rniha0rnih.png",
+  "names": [
+   "cat-in-box",
+   "box-closed"
+  ],
+  "grid": [
+   2,
+   1
+  ],
+  "sheet": "fb-01"
  }
 ]

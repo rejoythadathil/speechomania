@@ -9,9 +9,10 @@ const rows = []
 for (const [slug, , content, status] of LESSONS) {
   let credits = 0
   for (const { text } of lessonLines(content)) {
-    if (!text || seen.has(text)) continue
-    seen.add(text)
-    if (!(await storedSpeech(text))) credits += estimateCredits(text)
+    const key = `${content.voice ?? ''}:${text}`
+    if (!text || seen.has(key)) continue
+    seen.add(key)
+    if (!(await storedSpeech(text, content.voice))) credits += estimateCredits(text)
   }
   if (credits) rows.push({ slug, status, credits })
 }

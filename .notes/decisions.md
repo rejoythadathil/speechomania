@@ -141,3 +141,20 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 ## 2026-12-02: Legs picture and the cracker reason (therapist feedback)
 - Gemini drew the batch-3 legs with one bare stump and no foot. The legs sprite is now the left leg (with its shoe) mirrored, saved as `legs.webp`; `leg.webp` is gone. Body parts says "These are my legs." because the picture shows two legs, and "Which body part do we walk with?" uses the same picture.
 - "He is covering his ears because the cracker is loud." showed a plain boy beside a cracker, so the picture did not match the sentence. It is out of Why? until the covering-ears picture on sheet b3-79 comes in, instead of showing a picture that says something else.
+
+## 2026-12-04: Second round of therapist feedback (Anne Maria, Ida Anna)
+- Trees are gone from the Word train, Weigh it up and Who can't? scenes. On phones they sat on top of the sentence and the choices and pulled the child's eye away.
+- Feed the shark praises with "Yup! Painting!" instead of "Yum!", as the therapists asked.
+- Balloon pop shows 2 balloons instead of 3, so each picture can be about 75% bigger. The pictures were too small to recognise on a phone.
+- Vehicles part 2 now asks "Where does the car go?". It shows the vehicle, and the choices are the places (road, sky, water, tracks). The game is still called "Where does it go?", and now the questions match that name. A train was added for the tracks. A `choose` step can carry a `show` picture above the choices.
+- Choose cards shrink to fit: 3 choices of 38vw each ran off a phone screen in every Which one? game.
+- Flashcards: a Previous button goes back one card inside a set. The voice now starts 1.4 s after the card turns, not at the same moment. Every recorded line plays at 0.85× speed (pitch kept), and the device voice falls back to the same rate. This slows all audio without recording anything again.
+- Not done yet: Back and Next inside games (it changes how rounds are scored), a livelier voice for the yes/no lessons (it needs those lines recorded again with different voice settings), and the cat in and on the box (it needs new pictures).
+
+## 2026-12-04: Christina's game feedback
+- The hint after two wrong taps outlines the right answer in green instead of amber, and a wrong tap gets a red outline for about a second (on the shake). Balloons and fish skip the outline because they are free-floating pictures.
+- The wrong-answer sound plays at 0.15 of the volume (was 0.4).
+- Word train: the sentence is no longer repeated in the caption at the top, since it sits under the picture; the engine, wagons and words are bigger and the wagons are spread apart, with a phone size so three wagons still fit.
+- Articulation: the sound lessons' part 2 is now "Say it" (player `say`) instead of Say and pop. The child sees the picture and the word; a grown-up taps Said it or Try again. Kept off the flashcards so they stay calm listening time with no judging. Try again never shows red or plays the wrong sound; it says the word again, and after two tries it says "Good trying!" and moves on (the round counts as missed), so a child is never stuck. The round speaks the same "Dog." line as the flashcard and the praise and "Good trying!" lines are shared, so it reused recorded voice (3 new lines instead of about 7,000 credits). No scene picture yet: the thumbnail falls back to the game's art.
+- Back and Next inside games (play rounds only, not quizzes or assessments): Skip records the round as `skipped` (no star, not shown as a miss, a plain dot in the progress row), because avoiding a round is often anxiety or overload, not a wrong answer. Previous round replays the round before as practice; its first result stays, so stars stay honest.
+- Yes/no (Ask me, 4 parts) uses a livelier voice: lessons may set `voice: 'lively'` (`VOICE_STYLES` in `common-service/voice/constants`), which is part of the audio key, so other lessons keep their recordings. The Is it okay? rules lesson keeps the calm voice on purpose.

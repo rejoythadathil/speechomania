@@ -10,7 +10,7 @@ export function BalloonsGame(props) {
   const round = useRound(props)
   const options = useMemo(
     () =>
-      shuffle([step, ...shuffle(steps.filter((other) => other.word !== step.word)).slice(0, 2)]),
+      shuffle([step, ...shuffle(steps.filter((other) => other.word !== step.word)).slice(0, 1)]),
     [step, steps]
   )
   const [popped, setPopped] = useState(null)

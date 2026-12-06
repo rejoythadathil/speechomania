@@ -3,6 +3,9 @@ import { ART, Art } from '@/components/child/art.jsx'
 import { cx } from '@/utils/cx'
 import styles from './games.module.css'
 
+const FLIP_MS = 600
+const PAUSE_MS = 1400
+
 const bare = (word) => word.toLowerCase().replace(/[^a-z’']/g, '')
 
 const spotClass = (layout) => styles[`at-${layout.replace(/\s+/g, '-')}`]
@@ -50,16 +53,17 @@ export function CardGame({ step, voice, onDone }) {
   useEffect(() => {
     let active = true
     const shownAt = performance.now()
-    const timer = setTimeout(async () => {
+    const flip = setTimeout(() => active && setOpen(true), FLIP_MS)
+    const talk = setTimeout(async () => {
       if (!active) return
-      setOpen(true)
       await speak(step)
       if (active)
         onDone({ correct: true, wrongs: 0, latency_ms: Math.round(performance.now() - shownAt) })
-    }, 600)
+    }, FLIP_MS + PAUSE_MS)
     return () => {
       active = false
-      clearTimeout(timer)
+      clearTimeout(flip)
+      clearTimeout(talk)
     }
   }, [onDone, speak, step])
 

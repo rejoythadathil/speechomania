@@ -5,8 +5,8 @@ Text to speech with ElevenLabs, with word timings for read-along. Each line beco
 | File | Exports |
 |---|---|
 | `service/index.js` | `voiceReady`, `audioKey(text)`, `storedSpeech(text)` → the stored recording or `null` (never calls ElevenLabs), `speechFor(text)` → `{ key, duration, words, generated }`, `creditsUsed()` (this month's credits from `voice.generated` audit entries), `checkBudget(text, limit)` |
-| `utils/index.js` | `audioBase(text, { voiceId, model })`, `wordTimings(text, alignment)`, `lessonLines(content)` (every spoken line in lesson content), `estimateCredits(text)` (half a credit a character, rounded up), `monthStart`, `creditsOf` |
-| `constants/index.js` | `VOICE_SETTINGS` (lively, 0.95× speed), ElevenLabs URL and output format, audio folder |
+| `utils/index.js` | `audioBase(text, { voiceId, model, style })`, `wordTimings(text, alignment)`, `lessonLines(content)` (every spoken line in lesson content), `estimateCredits(text)` (half a credit a character, rounded up), `monthStart`, `creditsOf` |
+| `constants/index.js` | `VOICE_SETTINGS` (lively, 0.95× speed), `VOICE_STYLES` and `settingsFor(style)` (a lesson's `voice`, e.g. `lively` for the yes/no lessons; the style is part of the audio key, so the default keeps every existing recording), ElevenLabs URL and output format, audio folder |
 | `exception/index.js` | `voiceNotConfigured()`, `voiceFailed(status, text)`, `voiceBudgetSpent(used, limit, needed)` |
 
 ## Monthly budget

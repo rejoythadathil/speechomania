@@ -45,6 +45,12 @@ describe('voice utils', () => {
     expect(audioBase('Hello', { voiceId: 'w', model: 'm' })).not.toBe(base)
   })
 
+  test('a lesson voice style gets its own key and the default keeps the old one', () => {
+    const base = audioBase('Hello', { voiceId: 'v', model: 'm' })
+    expect(audioBase('Hello', { voiceId: 'v', model: 'm', style: 'unknown' })).toBe(base)
+    expect(audioBase('Hello', { voiceId: 'v', model: 'm', style: 'lively' })).not.toBe(base)
+  })
+
   test('every spoken line of a lesson is collected', () => {
     const content = {
       lines: { intro: { text: 'a' } },

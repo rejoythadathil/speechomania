@@ -477,7 +477,7 @@ describe('attempts', () => {
     const done = await call(parent, 'PATCH', `/learning/attempts/${id}`, {
       events: [
         event('check', 0, true),
-        event('check', 1, false),
+        { ...event('check', 1, false), skipped: true },
         event('quiz', 1, true),
         event('quiz', 0, false)
       ],

@@ -158,8 +158,12 @@ function Progress({ pages: all, at: position, answers }) {
           <li
             key={index}
             className={cx(
-              index < at && styles.done,
-              index < at && result && (!result.correct || result.wrongs) && styles.missed,
+              index < at && !result?.skipped && styles.done,
+              index < at &&
+                result &&
+                !result.skipped &&
+                (!result.correct || result.wrongs) &&
+                styles.missed,
               index === at && styles.now,
               page.step === 'check' && styles.check
             )}
@@ -216,6 +220,7 @@ export function PlaySession({
   const [error, setError] = useState(null)
   const [leaving, setLeaving] = useState(false)
   const answers = useRef([])
+  const scored = useRef(new Set())
   const { speak, stop } = voice
 
   async function open() {
@@ -228,6 +233,7 @@ export function PlaySession({
       return
     }
     answers.current = []
+    scored.current = new Set()
     setResult(null)
     setWaiting(false)
     setAt(0)
@@ -248,18 +254,28 @@ export function PlaySession({
     [lines, send, speak, summarise]
   )
 
+  const record = useCallback(
+    (outcome) => {
+      const page = pages[at]
+      if (scored.current.has(at)) return
+      scored.current.add(at)
+      const event = { step: page.step, index: page.index, ...outcome }
+      answers.current = [...answers.current, event]
+      send({ events: [event], steps_completed: answers.current.length })
+    },
+    [at, pages, send]
+  )
+
   const done = useCallback(
     (outcome) => {
       const page = pages[at]
       if (page.step === 'card') return setWaiting(true)
-      const event = { step: page.step, index: page.index, ...outcome }
-      answers.current = [...answers.current, event]
-      send({ events: [event], steps_completed: answers.current.length })
+      record(outcome)
       if (page.step === 'story') return setWaiting(true)
       if (at + 1 < pages.length) return setAt(at + 1)
       finish(answered(pages))
     },
-    [at, finish, pages, send]
+    [at, finish, pages, record]
   )
 
   function next() {
@@ -267,6 +283,17 @@ export function PlaySession({
     setWaiting(false)
     if (at + 1 < pages.length) return setAt(at + 1)
     finish(answered(pages))
+  }
+
+  function skip() {
+    record({ correct: false, wrongs: 0, skipped: true, latency_ms: 0 })
+    next()
+  }
+
+  function back() {
+    stop()
+    setWaiting(false)
+    setAt(at - 1)
   }
 
   const page = pages?.[at]
@@ -314,7 +341,7 @@ export function PlaySession({
         }
       />
 
-      {page && page.step !== 'card' && !resting ? (
+      {page && page.step !== 'card' && !['train', 'say'].includes(page.player) && !resting ? (
         <section className={cx(child.card, child.caption)} aria-live="polite">
           <span className={child.kicker}>
             {page.step === 'learn'
@@ -390,8 +417,17 @@ export function PlaySession({
 
       <BottomBar
         onSayAgain={page && !resting ? voice.replay : null}
+        onBack={
+          ['card', 'play'].includes(page?.step) && pages[at - 1]?.step === page.step ? back : null
+        }
+        backLabel={page?.step === 'play' ? 'Previous round' : 'Previous card'}
         next={
-          page?.step === 'story' || page?.step === 'card' ? (
+          page?.step === 'play' ? (
+            <button type="button" className={child.pill} onClick={skip} aria-label="Skip this one">
+              <span className={child.label}>Skip</span>
+              <NextIcon size={34} />
+            </button>
+          ) : page?.step === 'story' || page?.step === 'card' ? (
             <button
               type="button"
               className={cx(child.go, !waiting && child.hidden)}

@@ -6,6 +6,18 @@ export const VOICE_SETTINGS = {
   speed: 0.95
 }
 
+export const VOICE_STYLES = {
+  lively: {
+    stability: 0.25,
+    similarity_boost: 0.75,
+    style: 0.8,
+    use_speaker_boost: true,
+    speed: 0.95
+  }
+}
+
+export const settingsFor = (style) => VOICE_STYLES[style] ?? VOICE_SETTINGS
+
 export const ELEVENLABS_URL = 'https://api.elevenlabs.io/v1/text-to-speech'
 
 export const OUTPUT_FORMAT = 'mp3_44100_128'

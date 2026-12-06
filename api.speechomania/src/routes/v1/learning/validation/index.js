@@ -43,6 +43,7 @@ export const progressBody = Joi.object({
         index: Joi.number().integer().min(0).max(100).required(),
         choice: Joi.string().max(60),
         correct: Joi.boolean().required(),
+        skipped: Joi.boolean(),
         wrongs: Joi.number().integer().min(0).max(20).default(0),
         latency_ms: Joi.number().integer().min(0).max(3600000).required()
       })
