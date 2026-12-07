@@ -11,6 +11,7 @@ Prisma Client and the mapping from Postgres errors to HTTP errors.
 ## Rules
 - No raw SQL in app code. Use the model APIs (`db.children.findMany`, `tx.lessons.update`, …).
 - Transactions: `db.$transaction(async (tx) => …)`. Pass `SERIAL` when the transaction reads a row and writes it back.
+- Sessions run in UTC: the `utc_timezone` migration sets it on the database and `test/setup.js` stops the tests if it is anything else. Store instants; turn them into dates and weeks in JavaScript.
 - jsonb columns take plain objects and arrays. Merge `metadata` in JavaScript.
 - The client is generated into `node_modules/.prisma-client` by `bun run generate` (also on install).
 - Postgres error codes are on `error.meta.driverAdapterError.cause.originalCode` (`23505` duplicate, `23503` still referenced, `23514` check, `22P02` bad format, `42501` not allowed, for example writing `audit_logs`). A `Serializable` clash (`P2034`) is 409.
