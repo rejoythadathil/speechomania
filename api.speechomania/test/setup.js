@@ -28,6 +28,11 @@ const migrate = Bun.spawnSync(['bun', '--bun', 'prisma', 'migrate', 'deploy'], {
 })
 if (migrate.exitCode !== 0) throw new Error(`migration failed: ${migrate.stderr}`)
 
+const app = new SQL({ url: appBase.toString(), prepare: false, max: 1 })
+const [{ TimeZone: zone }] = await app.unsafe('SHOW TimeZone')
+await app.close()
+if (zone !== 'UTC') throw new Error(`database sessions must run in UTC, got ${zone}`)
+
 process.env.DATABASE_URL = appBase.toString()
 process.env.DATABASE_OWNER_URL = ownerBase.toString()
 process.env.LOG_LEVEL = 'silent'
