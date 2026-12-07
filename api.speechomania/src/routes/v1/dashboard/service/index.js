@@ -1,48 +1,45 @@
 import { db } from '../../../../../common-service/db/service/index.js'
 import { pageArray } from '../../../../../common-service/http/utils/index.js'
 import { DELETION_REQUEST } from '../../account/constants/index.js'
-import { SERIES_LENGTH, STALE_DAYS } from '../constants/index.js'
-import {
-  caseload,
-  enrolmentSeries,
-  learningSeries,
-  monthKeys,
-  quietDays,
-  rank,
-  reasons,
-  remarkSeries,
-  weekKeys
-} from '../utils/index.js'
+import { ALL_LEVELS } from '../../../../../common-service/rollup/constants/index.js'
+import { STALE_DAYS } from '../constants/index.js'
+import { caseload, quietDays, rank, reasons, weekKey } from '../utils/index.js'
 
 const childScope = (user) => (user.role === 'mentor' ? { mentor_id: user.id } : {})
-const remarkScope = (user) => (user.role === 'mentor' ? { author_id: user.id } : {})
 const requestScope = (user) => (user.role === 'mentor' ? { requested_by: user.id } : {})
 
 async function careRows(user) {
-  const children = await db.children.findMany({
-    where: { deleted_at: null, status: 'active', ...childScope(user) },
-    select: {
-      id: true,
-      display_name: true,
-      mentor_id: true,
-      created_at: true,
-      assigned_lessons: true,
-      mentor: { select: { full_name: true } }
-    }
-  })
-  const latest = await db.remarks.groupBy({
-    by: ['child_id'],
-    where: { child_id: { in: children.map((child) => child.id) }, deleted_at: null },
-    _max: { created_at: true }
-  })
+  const where = { deleted_at: null, status: 'active', ...childScope(user) }
+  const [children, empty, latest] = await Promise.all([
+    db.children.findMany({
+      where,
+      select: {
+        id: true,
+        display_name: true,
+        mentor_id: true,
+        created_at: true,
+        mentor: { select: { full_name: true } }
+      }
+    }),
+    db.children.findMany({
+      where: { ...where, assigned_lessons: { equals: [] } },
+      select: { id: true }
+    }),
+    db.remarks.groupBy({
+      by: ['child_id'],
+      where: { deleted_at: null, child: where },
+      _max: { created_at: true }
+    })
+  ])
+  const noLessons = new Set(empty.map((child) => child.id))
   const lastAt = new Map(latest.map((row) => [row.child_id, row._max.created_at]))
   const now = new Date()
-  return children.map(({ mentor, assigned_lessons: lessons, ...child }) => {
+  return children.map(({ mentor, ...child }) => {
     const last = lastAt.get(child.id) ?? null
     return {
       ...child,
       mentor_name: mentor?.full_name ?? null,
-      lessons: lessons?.length ?? 0,
+      lessons: noLessons.has(child.id) ? 0 : 1,
       last_remark_at: last,
       quiet_days: quietDays(last ?? child.created_at, now)
     }
@@ -64,47 +61,14 @@ async function followUp(user) {
   return { rows, items }
 }
 
-async function enrolmentsByMonth(user) {
-  const keys = monthKeys(new Date(), SERIES_LENGTH)
-  const children = await db.children.findMany({
+async function learningThisWeek(user) {
+  return db.play_weeks.count({
     where: {
-      deleted_at: null,
-      created_at: { gte: new Date(`${keys[0]}-01T00:00:00Z`) },
-      ...childScope(user)
-    },
-    select: { created_at: true }
-  })
-  return enrolmentSeries(
-    keys,
-    children.map((child) => child.created_at)
-  )
-}
-
-async function remarksByWeek(user) {
-  const keys = weekKeys(new Date(), SERIES_LENGTH)
-  const remarks = await db.remarks.findMany({
-    where: {
-      deleted_at: null,
-      created_at: { gte: new Date(`${keys[0]}T00:00:00Z`) },
-      ...remarkScope(user)
-    },
-    select: { created_at: true, visibility: true }
-  })
-  return remarkSeries(keys, remarks)
-}
-
-async function learningByWeek(user) {
-  const keys = weekKeys(new Date(), SERIES_LENGTH)
-  const plays = await db.attempts.findMany({
-    where: {
-      status: 'completed',
-      lesson_id: { not: null },
-      completed_at: { gte: new Date(`${keys[0]}T00:00:00Z`) },
+      level: ALL_LEVELS,
+      week: new Date(weekKey(new Date())),
       child: { deleted_at: null, ...childScope(user) }
-    },
-    select: { child_id: true, completed_at: true }
+    }
   })
-  return learningSeries(keys, plays)
 }
 
 const pendingRequests = (user) =>
@@ -126,11 +90,9 @@ async function parentSummary(user) {
 
 export async function summary(user) {
   if (user.role === 'parent') return parentSummary(user)
-  const [care, enrolments, remarks, learning, pending, mentors] = await Promise.all([
+  const [care, learning, pending, mentors] = await Promise.all([
     followUp(user),
-    enrolmentsByMonth(user),
-    remarksByWeek(user),
-    learningByWeek(user),
+    learningThisWeek(user),
     pendingRequests(user),
     user.role === 'admin'
       ? db.users.findMany({
@@ -145,17 +107,14 @@ export async function summary(user) {
     stale_days: STALE_DAYS,
     kpis: {
       children: care.rows.length,
-      learning_this_week: learning.at(-1).children,
+      learning_this_week: learning,
       waiting_for_mentor: count('no_mentor'),
       needs_remark: count('no_recent_remark') + count('never_remarked'),
       no_lessons: count('no_lessons'),
       pending_requests: pending
     },
     follow_up_total: care.items.length,
-    caseload: mentors ? caseload(care.rows, mentors) : null,
-    enrolments_by_month: enrolments,
-    remarks_by_week: remarks,
-    learning_by_week: learning
+    caseload: mentors ? caseload(care.rows, mentors) : null
   }
 }
 

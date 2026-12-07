@@ -36,7 +36,7 @@ services:
     image: speechomania-api:current
     profiles: ['migrate']
     env_file: .env
-    command: ['bun', 'run', 'migrate']
+    command: ['sh', '-c', 'bun run migrate && bun run rollup:rebuild --if-empty']
     networks:
       - speechomania-network
 

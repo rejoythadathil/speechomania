@@ -6,6 +6,7 @@ import { auditRoute } from './audit/route/index.js'
 import { authRoute } from './auth/route/index.js'
 import { backupRoute } from './backup/route/index.js'
 import { changeRequestsRoute } from './change-requests/route/index.js'
+import { chartsRoute } from './charts/route/index.js'
 import { childrenRoute } from './children/route/index.js'
 import { dashboardRoute } from './dashboard/route/index.js'
 import { exportsRoute } from './exports/route/index.js'
@@ -26,6 +27,7 @@ export const v1 = new Hono()
   .use(requireAuth)
   .route('/auth', authRoute)
   .route('/account', accountRoute)
+  .route('/dashboard/charts', chartsRoute)
   .route('/dashboard', dashboardRoute)
   .route('/search', searchRoute)
   .route('/users', usersRoute)

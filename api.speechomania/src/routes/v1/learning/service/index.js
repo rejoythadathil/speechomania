@@ -1,6 +1,7 @@
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { SERIAL } from '../../../../../common-service/db/constants/index.js'
 import { db } from '../../../../../common-service/db/service/index.js'
+import { recordPlay } from '../../../../../common-service/rollup/service/index.js'
 import { mediaUrl } from '../../../../../common-service/storage/service/index.js'
 import { signAudio } from '../../../../../common-service/voice/service/index.js'
 import { pageArray, pageOf } from '../../../../../common-service/http/utils/index.js'
@@ -406,13 +407,14 @@ export function recordProgress(user, attemptId, body, ctx) {
             })
           )._sum.stars ?? 0)
         : 0
+    const completedAt = body.completed ? new Date() : null
     const saved = await tx.attempts.update({
       where: { id: attemptId },
       data: {
         events,
         steps_completed: stepsCompleted,
         status: body.completed ? 'completed' : 'in_progress',
-        completed_at: body.completed ? new Date() : null,
+        completed_at: completedAt,
         stars,
         metadata: result
           ? { ...attempt.metadata, result }
@@ -422,6 +424,14 @@ export function recordProgress(user, attemptId, body, ctx) {
       },
       select: attemptFields
     })
+    if (body.completed && attempt.lesson) {
+      await recordPlay(tx, {
+        childId: attempt.child_id,
+        completedAt,
+        stars,
+        content: attempt.lesson.content
+      })
+    }
     if (body.completed) {
       await audit(tx, {
         actor: user,

@@ -1,5 +1,5 @@
 # Database schema
-The schema is defined in `api.speechomania/prisma/schema.prisma`; the first migration (`prisma/migrations/20261025000000_init`) is the SQL in [`schema.sql`](schema.sql). It has **8 tables** (the eighth, `assessments`, was added on 2026-11-01); anything a column, the queue, S3 or the audit log can hold does not get its own table.
+The schema is defined in `api.speechomania/prisma/schema.prisma`; the first migration (`prisma/migrations/20261025000000_init`) is the SQL in [`schema.sql`](schema.sql). It has **8 data tables** (the eighth, `assessments`, was added on 2026-11-01) and, since 2026-12-07, a config table (`dashboard_charts`) and a rollup table (`play_weeks`) for the dashboard.
 
 | Table | Holds | Replaces |
 |-------|-------|----------|
@@ -10,6 +10,8 @@ The schema is defined in `api.speechomania/prisma/schema.prisma`; the first migr
 | `assessments` | Assessments built from lesson questions: `items` (copied questions), `settings` (scoring, play, data collected, who sees the score), `status` draft, published or archived. See [11-assessments](11-assessments.md). | question banks, assessment versions |
 | `remarks` | Notes on a child written by a mentor or an admin, internal or shared. `seen_at` drives the unread count. | notifications |
 | `change_requests` | Mentor requests to change a lesson, with admin review. | |
+| `play_weeks` | Rollup: finished lesson plays per child, week and level (plus `all`), kept up to date when a play finishes. Charts read it instead of `attempts`. See `common-service/rollup/docs`. | counting attempts per request |
+| `dashboard_charts` | Config: one row per dashboard chart (source, roles, series, filters, cache time, headline). See `src/routes/v1/charts/docs`. | hard-coded charts |
 | `audit_logs` | Append-only record of every change and every view of a child's data. Also the history of mentor reassignments. | |
 
 Not in the database:
