@@ -5,7 +5,7 @@ Prisma Client and the mapping from Postgres errors to HTTP errors.
 | File | Exports |
 |---|---|
 | `service/index.js` | `db`, a Prisma Client on the `@prisma/adapter-pg` driver adapter, connected with `DATABASE_URL` as the app role, pool size `DATABASE_POOL_MAX` |
-| `constants/index.js` | `PG_ERRORS`: Postgres error code → `[status, message]`; `SERIAL`, the options for a `Serializable` transaction |
+| `constants/index.js` | `DEFAULT_TIMEZONE` (`Asia/Kolkata`, the default for `children.timezone` and for dates with no child); `PG_ERRORS`: Postgres error code → `[status, message]`; `SERIAL`, the options for a `Serializable` transaction |
 | `exception/index.js` | `fromPostgres(error)` → `HttpError` or `null` (used by the error middleware) |
 
 ## Rules

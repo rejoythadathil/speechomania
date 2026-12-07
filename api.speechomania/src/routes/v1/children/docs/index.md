@@ -5,9 +5,9 @@ Child profiles. Scoped in the query: admins see every child, mentors their assig
 | Method | Path | Roles | Input | Returns |
 |---|---|---|---|---|
 | GET | `/children` | all | `status`, `mentor_id`, `parent_id`, `unassigned`, `q`, `page`, `page_size` | page of children |
-| POST | `/children` | admin, parent | `display_name`, `date_of_birth`, `sensory_settings` (`motion` normal/reduced, `sound` normal/quiet/off, `colour` normal/low), `consent_given: true`, `parent_id` (admin only) | child |
+| POST | `/children` | admin, parent | `display_name`, `date_of_birth`, `timezone` (IANA name, default `Asia/Kolkata`), `sensory_settings` (`motion` normal/reduced, `sound` normal/quiet/off, `colour` normal/low), `consent_given: true`, `parent_id` (admin only) | child |
 | GET | `/children/:id` | all | | child (view is audited) |
-| PATCH | `/children/:id` | admin, parent | `display_name`, `date_of_birth`, `sensory_settings`, `status` (admin only), `pin` (parent only, 4 digits or `null`) | child |
+| PATCH | `/children/:id` | admin, parent | `display_name`, `date_of_birth`, `timezone`, `sensory_settings`, `status` (admin only), `pin` (parent only, 4 digits or `null`) | child |
 | PUT | `/children/:id/mentor` | admin | `mentor_id` or `null` | child |
 | PUT | `/children/:id/lessons` | admin, mentor | `slugs` (published lessons, in order) | child |
 | DELETE | `/children/:id` | admin | | 204; moves the child to Backup (`deleted_at`, `metadata.deleted`), see `backup` |
@@ -15,6 +15,7 @@ Child profiles. Scoped in the query: admins see every child, mentors their assig
 - Mentors never receive the parent's email or the consent record (`consent_version`, `consent_at`).
 - The learning PIN is hashed into `children.pin_hash`; responses only say `has_pin`.
 - Consent version comes from `CONSENT_VERSION`.
+- `timezone` is where the child lives. It decides which week a play counts in (see `common-service/rollup`) and the dates printed on their reports. Any zone name the runtime knows is accepted (`Asia/Calcutta` as well as `Asia/Kolkata`).
 
 ## Errors (`exception/index.js`)
 - `childNotFound` 404

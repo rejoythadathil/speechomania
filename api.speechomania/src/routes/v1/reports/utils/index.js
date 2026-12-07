@@ -48,7 +48,7 @@ function gameGroups(lessons) {
 }
 
 export function progressData({ learner, lessons, assessments, remarks, parentName, today }) {
-  const day = longDate(today)
+  const day = longDate(today, learner.timezone)
   return {
     child: { name: learner.display_name },
     parent: { name: parentName },
@@ -71,7 +71,7 @@ export function progressData({ learner, lessons, assessments, remarks, parentNam
       result: checkResult(row)
     })),
     remarks: remarks.slice(0, MAX_REMARKS).map((remark) => ({
-      date: longDate(remark.created_at),
+      date: longDate(remark.created_at, learner.timezone),
       author: remark.author_name,
       body: remark.body
     }))
@@ -144,7 +144,7 @@ function cardBox(step, hasArt) {
 }
 
 export function cardsData({ learner, lesson, parentName, today, hasArt }) {
-  const day = longDate(today)
+  const day = longDate(today, learner.timezone)
   const cards = (lesson.content.steps ?? [])
     .filter((step) => step.text)
     .map((step, index) => ({

@@ -62,6 +62,7 @@ async function findLearner(tx, user, id) {
     select: {
       id: true,
       display_name: true,
+      timezone: true,
       sensory_settings: true,
       pin_hash: true,
       assigned_lessons: true,
@@ -113,6 +114,7 @@ export async function getLearner(user, id) {
   return {
     id: child.id,
     display_name: child.display_name,
+    timezone: child.timezone,
     sensory_settings: child.sensory_settings,
     has_pin: Boolean(child.pin_hash),
     stars: _sum.stars ?? 0,
@@ -364,6 +366,7 @@ export function recordProgress(user, attemptId, body, ctx) {
         events: true,
         metadata: true,
         child_id: true,
+        child: { select: { timezone: true } },
         lesson: { select: { slug: true, content: true } },
         assessment: { select: { items: true, settings: true } }
       }
@@ -427,6 +430,7 @@ export function recordProgress(user, attemptId, body, ctx) {
     if (body.completed && attempt.lesson) {
       await recordPlay(tx, {
         childId: attempt.child_id,
+        timezone: attempt.child.timezone,
         completedAt,
         stars,
         content: attempt.lesson.content

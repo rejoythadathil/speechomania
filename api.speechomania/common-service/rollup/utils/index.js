@@ -1,9 +1,26 @@
+import { DEFAULT_TIMEZONE } from '../../db/constants/index.js'
 import { ALL_LEVELS, NO_LEVEL } from '../constants/index.js'
 
 const DAY = 86400000
 
-export function weekKey(date) {
-  const day = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()))
+const dayFormats = new Map()
+
+export function localDay(date, zone) {
+  if (!dayFormats.has(zone))
+    dayFormats.set(
+      zone,
+      new Intl.DateTimeFormat('en-CA', {
+        timeZone: zone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      })
+    )
+  return dayFormats.get(zone).format(date)
+}
+
+export function weekKey(date, zone = DEFAULT_TIMEZONE) {
+  const day = new Date(`${localDay(date, zone)}T00:00:00Z`)
   return new Date(day - ((day.getUTCDay() + 6) % 7) * DAY).toISOString().slice(0, 10)
 }
 
@@ -14,7 +31,7 @@ export const rollupLevels = (level) => [level, ALL_LEVELS]
 export function rollupRows(plays) {
   const rows = new Map()
   for (const play of plays) {
-    const week = weekKey(play.completed_at)
+    const week = weekKey(play.completed_at, play.timezone)
     for (const level of rollupLevels(play.level)) {
       const id = `${play.child_id}|${week}|${level}`
       const row = rows.get(id) ?? { child_id: play.child_id, week, level, plays: 0, stars: 0 }

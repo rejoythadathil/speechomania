@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { CODE_ALPHABET, MAX_ROWS, PAGE_SIZE, VERIFY_URL } from '../constants/index.js'
 import { tooManyRows } from '../exception/index.js'
+import { DEFAULT_TIMEZONE } from '../../db/constants/index.js'
 
 const slug = (text) =>
   String(text)
@@ -59,12 +60,12 @@ export async function everyRow(fetchPage, max = MAX_ROWS) {
   return items
 }
 
-export const longDate = (value) =>
+export const longDate = (value, timeZone = DEFAULT_TIMEZONE) =>
   new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-    timeZone: 'Asia/Kolkata'
+    timeZone
   }).format(new Date(value))
 
 export function documentCode(bytes = randomBytes(8)) {

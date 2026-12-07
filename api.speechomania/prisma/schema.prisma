@@ -38,6 +38,7 @@ model children {
   mentor_id            String?    @db.Uuid
   display_name         String
   date_of_birth        DateTime?  @db.Date
+  timezone             String     @default("Asia/Kolkata")
   avatar_key           String?
   pin_hash             String?
   sensory_settings     Json       @default("{}")

@@ -19,6 +19,19 @@ describe('children', () => {
     expect(response.body.error.details[0].field).toBe('consent_given')
   })
 
+  test('a child lives in India by default and only real time zones are kept', async () => {
+    expect((await call(parent, 'GET', `/children/${child.id}`)).body.timezone).toBe('Asia/Kolkata')
+    const moved = await call(parent, 'PATCH', `/children/${child.id}`, {
+      timezone: 'America/New_York'
+    })
+    expect(moved.status).toBe(200)
+    expect(moved.body.timezone).toBe('America/New_York')
+    expect(
+      (await call(parent, 'PATCH', `/children/${child.id}`, { timezone: 'Mars/Base' })).status
+    ).toBe(400)
+    await call(parent, 'PATCH', `/children/${child.id}`, { timezone: 'Asia/Kolkata' })
+  })
+
   test('a parent cannot add a child for another parent', async () => {
     expect(
       (

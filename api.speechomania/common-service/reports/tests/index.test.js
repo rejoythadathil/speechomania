@@ -7,6 +7,7 @@ import {
   aiNotice,
   documentCode,
   everyRow,
+  longDate,
   microtext,
   reportFileName,
   sha256Hex,
@@ -32,6 +33,12 @@ describe('reports', () => {
       [{ value: 'A', fontWeight: 'bold' }],
       [1]
     ])
+  })
+
+  test('report dates are the day where the child lives, India by default', () => {
+    const at = new Date('2026-12-06T20:00:00Z')
+    expect(longDate(at)).toBe('7 Dec 2026')
+    expect(longDate(at, 'America/New_York')).toBe('6 Dec 2026')
   })
 
   test('every page is read, and an export over the row limit is refused', async () => {

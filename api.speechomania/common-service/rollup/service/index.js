@@ -2,8 +2,8 @@ import { db } from '../../db/service/index.js'
 import { REBUILD_BATCH, REBUILD_TX } from '../constants/index.js'
 import { levelOf, rollupLevels, rollupRows, weekKey } from '../utils/index.js'
 
-export async function recordPlay(tx, { childId, completedAt, stars, content }) {
-  const week = new Date(weekKey(completedAt))
+export async function recordPlay(tx, { childId, timezone, completedAt, stars, content }) {
+  const week = new Date(weekKey(completedAt, timezone))
   for (const level of rollupLevels(levelOf(content))) {
     await tx.play_weeks.upsert({
       where: { child_id_week_level: { child_id: childId, week, level } },
@@ -25,12 +25,20 @@ async function completedPlays() {
   for (;;) {
     const batch = await db.attempts.findMany({
       where: { status: 'completed', completed_at: { not: null }, lesson_id: { not: null } },
-      select: { id: true, child_id: true, lesson_id: true, completed_at: true, stars: true },
+      select: {
+        id: true,
+        child_id: true,
+        lesson_id: true,
+        completed_at: true,
+        stars: true,
+        child: { select: { timezone: true } }
+      },
       orderBy: { id: 'asc' },
       take: REBUILD_BATCH,
       ...(cursor ? { skip: 1, cursor: { id: cursor } } : {})
     })
-    for (const play of batch) plays.push({ ...play, level: levels.get(play.lesson_id) })
+    for (const { child, ...play } of batch)
+      plays.push({ ...play, timezone: child.timezone, level: levels.get(play.lesson_id) })
     if (batch.length < REBUILD_BATCH) return plays
     cursor = batch.at(-1).id
   }

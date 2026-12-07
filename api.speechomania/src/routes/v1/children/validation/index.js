@@ -7,6 +7,17 @@ const sensorySettings = Joi.object({
   sound: Joi.string().valid('normal', 'quiet', 'off'),
   colour: Joi.string().valid('normal', 'low')
 })
+const timezone = Joi.string()
+  .max(64)
+  .custom((value, helpers) => {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: value })
+      return value
+    } catch {
+      return helpers.error('any.invalid')
+    }
+  })
+  .messages({ 'any.invalid': 'Choose a time zone from the list' })
 const dateOfBirth = Joi.date().iso().max('now').raw().allow(null)
 const slug = Joi.string()
   .trim()
@@ -29,6 +40,7 @@ export const createBody = Joi.object({
   parent_id: Joi.string().uuid(),
   display_name: Joi.string().trim().min(1).max(80).required(),
   date_of_birth: dateOfBirth,
+  timezone,
   avatar_key: Joi.string().max(300).allow(null, ''),
   sensory_settings: sensorySettings.default({ motion: 'reduced', sound: 'normal', colour: 'low' }),
   consent_given: Joi.boolean()
@@ -41,6 +53,7 @@ export const createBody = Joi.object({
 export const updateBody = Joi.object({
   display_name: Joi.string().trim().min(1).max(80),
   date_of_birth: dateOfBirth,
+  timezone,
   avatar_key: Joi.string().max(300).allow(null, ''),
   sensory_settings: sensorySettings,
   status: Joi.string().valid(...CHILD_STATUSES),

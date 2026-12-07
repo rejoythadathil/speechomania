@@ -26,6 +26,14 @@ const SENSORY_OPTIONS = {
   ]
 }
 
+const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+const zoneOptions = (current) =>
+  [...new Set([...Intl.supportedValuesOf('timeZone'), current])].map((zone) => ({
+    id: zone,
+    label: zone.replaceAll('_', ' ')
+  }))
+
 export function SensoryFields({ value, onChange }) {
   const set = (key) => (next) => onChange({ ...value, [key]: next })
   return (
@@ -60,6 +68,7 @@ export function ChildFormModal({ isOpen, onOpenChange, child, onSaved }) {
   const [form, setForm] = useState(() => ({
     display_name: child?.display_name ?? '',
     date_of_birth: child?.date_of_birth ?? '',
+    timezone: child?.timezone ?? HERE,
     parent_id: null,
     sensory_settings: child?.sensory_settings ?? {
       motion: 'reduced',
@@ -80,6 +89,7 @@ export function ChildFormModal({ isOpen, onOpenChange, child, onSaved }) {
     const body = {
       display_name: form.display_name,
       date_of_birth: form.date_of_birth || null,
+      timezone: form.timezone,
       sensory_settings: form.sensory_settings
     }
     try {
@@ -148,6 +158,13 @@ export function ChildFormModal({ isOpen, onOpenChange, child, onSaved }) {
             hint={errors.date_of_birth}
           />
         </div>
+        <SelectField
+          label="Time zone"
+          options={zoneOptions(form.timezone)}
+          value={form.timezone}
+          onChange={set('timezone')}
+          error={errors.timezone}
+        />
         {choosingParent ? (
           <PersonPicker
             label="Parent"
