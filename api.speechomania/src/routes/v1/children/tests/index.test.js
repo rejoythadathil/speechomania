@@ -22,7 +22,7 @@ describe('children', () => {
   test('a child lives in India by default and only real time zones are kept', async () => {
     expect((await call(parent, 'GET', `/children/${child.id}`)).body.timezone).toBe('Asia/Kolkata')
     const moved = await call(parent, 'PATCH', `/children/${child.id}`, {
-      timezone: 'America/New_York'
+      timezone: 'america/new_york'
     })
     expect(moved.status).toBe(200)
     expect(moved.body.timezone).toBe('America/New_York')

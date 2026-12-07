@@ -11,8 +11,7 @@ const timezone = Joi.string()
   .max(64)
   .custom((value, helpers) => {
     try {
-      new Intl.DateTimeFormat('en', { timeZone: value })
-      return value
+      return new Intl.DateTimeFormat('en', { timeZone: value }).resolvedOptions().timeZone
     } catch {
       return helpers.error('any.invalid')
     }
