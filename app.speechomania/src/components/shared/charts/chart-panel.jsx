@@ -35,7 +35,7 @@ function ViewToggle({ view, onChange }) {
   )
 }
 
-export function ChartPanel({ title, description, headline, table, children, className }) {
+export function ChartPanel({ title, description, headline, controls, table, children, className }) {
   const [view, setView] = useState('chart')
   return (
     <Panel
@@ -44,6 +44,9 @@ export function ChartPanel({ title, description, headline, table, children, clas
       actions={<ViewToggle view={view} onChange={setView} />}
       className={className}
     >
+      {controls?.length ? (
+        <div className="mb-3 flex flex-wrap items-end gap-2">{controls}</div>
+      ) : null}
       {headline ? <div className="mb-3 flex flex-wrap items-center gap-2">{headline}</div> : null}
       {view === 'chart' ? (
         children

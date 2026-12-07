@@ -10,7 +10,7 @@ Normal releases go through CI. This page covers what CI does and how to run it b
 ## What `deploy-images.sh` does
 1. Pulls the image.
 2. Validates `.env` with Joi inside the new image. A missing or wrong value stops the deploy before anything changes.
-3. Runs `prisma migrate deploy` as a one-shot container connected directly to Postgres (not PgBouncer).
+3. Runs `prisma migrate deploy` as a one-shot container connected directly to Postgres (not PgBouncer), then `rollup:rebuild --if-empty` (fills the dashboard rollup the first time; a no-op after that).
 4. Rolling restart: recreate `api-1`, wait for its health check; then `api-2`. nginx keeps serving from whichever replica is up. If a replica fails its health check the script stops, the other replica keeps serving the previous version, and Discord gets an alert.
 
 ## By hand (CI down)

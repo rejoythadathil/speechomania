@@ -10,8 +10,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Avatar } from '@/components/base/avatar/avatar'
 import { Button } from '@/components/base/buttons/button'
-import { ChartPanel } from '@/components/shared/charts/chart-panel.jsx'
-import { ColumnChart } from '@/components/shared/charts/column-chart.jsx'
+import { ConfiguredCharts } from '@/components/shared/charts/configured-chart.jsx'
 import { StackedBars } from '@/components/shared/charts/stacked-bars.jsx'
 import { DataState } from '@/components/shared/data-state.jsx'
 import { EmptyState } from '@/components/shared/empty-state.jsx'
@@ -25,8 +24,6 @@ import { UserAvatar } from '@/components/shared/user-avatar.jsx'
 import { useAuth } from '@/hooks/use-auth.jsx'
 import { useResource } from '@/hooks/use-resource.js'
 import { age, initials } from '@/utils/format'
-
-const weekShort = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' })
 
 const REASON = {
   no_mentor: { icon: RiUserUnfollowLine, text: () => 'No mentor' },
@@ -209,96 +206,6 @@ function CaseloadPanel({ caseload, staleDays }) {
   )
 }
 
-function RemarksPanel({ series, role }) {
-  const data = series.map((week) => ({
-    key: week.week,
-    label: weekShort.format(new Date(week.week)),
-    detail: `week of ${weekShort.format(new Date(week.week))}`,
-    values: { shared: week.shared, internal: week.internal }
-  }))
-  const shared = series.reduce((sum, week) => sum + week.shared, 0)
-  const total = shared + series.reduce((sum, week) => sum + week.internal, 0)
-  return (
-    <ChartPanel
-      title={role === 'admin' ? 'Remarks per week' : 'My remarks per week'}
-      description="Last 12 weeks · the current week is still in progress"
-      headline={
-        <>
-          <span className="text-title-2-semibold text-text-primary">
-            {total ? Math.round((shared / total) * 100) : 0}%
-          </span>
-          <span className="text-body-2-regular text-text-tertiary">
-            of {total} remarks were shared with parents
-          </span>
-        </>
-      }
-      table={{
-        columns: ['Week of', 'Shared', 'Internal', 'Total'],
-        rows: series.map((week) => [
-          weekShort.format(new Date(week.week)),
-          week.shared,
-          week.internal,
-          week.shared + week.internal
-        ])
-      }}
-    >
-      <ColumnChart
-        data={data}
-        series={[
-          { key: 'shared', label: 'Shared with parents', color: 'var(--viz-blue)' },
-          { key: 'internal', label: 'Internal', color: 'var(--viz-violet)' }
-        ]}
-        unit="remarks"
-        height={180}
-        ariaLabel={`Remarks per week for 12 weeks, ${shared} of ${total} shared with parents.`}
-      />
-    </ChartPanel>
-  )
-}
-
-function LearningPanel({ series, total }) {
-  const data = series.map((week) => ({
-    key: week.week,
-    label: weekShort.format(new Date(week.week)),
-    detail: `week of ${weekShort.format(new Date(week.week))}, ${week.games} games finished`,
-    values: { children: week.children }
-  }))
-  const thisWeek = series.at(-1)
-  const lastWeek = series.at(-2)
-  return (
-    <ChartPanel
-      title="Learning per week"
-      description="Children who finished at least one game · the current week is still in progress"
-      headline={
-        <>
-          <span className="text-title-2-semibold text-text-primary">
-            {thisWeek.children} of {total}
-          </span>
-          <span className="text-body-2-regular text-text-tertiary">
-            children played this week ({lastWeek.children} last week)
-          </span>
-        </>
-      }
-      table={{
-        columns: ['Week of', 'Children who played', 'Games finished'],
-        rows: series.map((week) => [
-          weekShort.format(new Date(week.week)),
-          week.children,
-          week.games
-        ])
-      }}
-    >
-      <ColumnChart
-        data={data}
-        series={[{ key: 'children', label: 'Children who played', color: 'var(--viz-blue)' }]}
-        unit="children"
-        height={200}
-        ariaLabel={`Children who played each week for 12 weeks. This week ${thisWeek.children} children finished ${thisWeek.games} games.`}
-      />
-    </ChartPanel>
-  )
-}
-
 function MyChildren() {
   const children = useResource('/children', { page_size: 6 })
   return (
@@ -382,14 +289,14 @@ export function DashboardView() {
             <Kpis data={data} role={user.role} />
             {admin ? (
               <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-                <LearningPanel series={data.learning_by_week} total={data.kpis.children} />
+                <ConfiguredCharts />
                 <CaseloadPanel caseload={data.caseload} staleDays={data.stale_days} />
               </div>
             ) : (
               <>
                 <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
                   <FollowUp />
-                  <RemarksPanel series={data.remarks_by_week} role={user.role} />
+                  <ConfiguredCharts />
                 </div>
                 <MyChildren />
               </>

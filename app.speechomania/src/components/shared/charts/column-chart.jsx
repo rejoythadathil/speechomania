@@ -7,6 +7,7 @@ const total = (point, series) =>
 
 export function ColumnChart({ data, series, unit, height = 196, ariaLabel }) {
   const { containerRef, tip, show, hide } = useChartTooltip()
+  const labelStep = data.length <= 8 ? 1 : Math.ceil(data.length / 6)
   const max = niceMax(Math.max(...data.map((point) => total(point, series)), 0))
   const ticks = [max, max / 2, 0]
   const lastIndex = data.length - 1
@@ -115,7 +116,7 @@ export function ColumnChart({ data, series, unit, height = 196, ariaLabel }) {
                 key={point.key}
                 className="flex-1 text-center text-caption-1-medium whitespace-nowrap text-text-tertiary"
               >
-                {data.length <= 8 || (lastIndex - index) % 2 === 0 ? point.label : ''}
+                {(lastIndex - index) % labelStep === 0 ? point.label : ''}
               </span>
             ))}
           </div>
