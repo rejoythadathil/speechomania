@@ -147,7 +147,8 @@ describe('series helpers', () => {
 
   test('weeks end at the current one', () => {
     expect(weekKeys(now, 2)).toEqual(['2026-02-23', '2026-03-02'])
-    expect(weekKey(new Date('2026-03-08T23:00:00Z'))).toBe('2026-03-02')
+    expect(weekKey(new Date('2026-03-08T18:00:00Z'))).toBe('2026-03-02')
+    expect(weekKey(new Date('2026-03-08T23:00:00Z'))).toBe('2026-03-09')
   })
 
   test('series count into their bucket and ignore the rest', () => {

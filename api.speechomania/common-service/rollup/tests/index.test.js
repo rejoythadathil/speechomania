@@ -12,11 +12,20 @@ const rowsFor = (childIds) =>
   })
 
 describe('rollup rules', () => {
-  test('weeks start on Monday in UTC and a lesson without a level counts as none', () => {
-    expect(weekKey(new Date('2026-12-06T23:30:00Z'))).toBe('2026-11-30')
-    expect(weekKey(new Date('2026-12-07T00:00:00Z'))).toBe('2026-12-07')
+  test('weeks start on Monday in India unless a zone is given, and no level counts as none', () => {
+    expect(weekKey(new Date('2026-12-06T18:29:00Z'))).toBe('2026-11-30')
+    expect(weekKey(new Date('2026-12-06T18:30:00Z'))).toBe('2026-12-07')
+    expect(weekKey(new Date('2026-12-06T23:30:00Z'), 'UTC')).toBe('2026-11-30')
     expect(levelOf({ level: 'violet' })).toBe('violet')
     expect(levelOf({})).toBe('none')
+  })
+
+  test('a week starts on the Monday where the child lives', () => {
+    const sundayNightInNewYork = new Date('2026-12-07T03:00:00Z')
+    expect(weekKey(sundayNightInNewYork, 'America/New_York')).toBe('2026-11-30')
+    expect(weekKey(sundayNightInNewYork, 'Asia/Kolkata')).toBe('2026-12-07')
+    expect(weekKey(new Date('2026-12-06T19:59:00Z'), 'Asia/Dubai')).toBe('2026-11-30')
+    expect(weekKey(new Date('2026-12-06T20:00:00Z'), 'Asia/Tokyo')).toBe('2026-12-07')
   })
 
   test('every play adds to its level and to all', () => {

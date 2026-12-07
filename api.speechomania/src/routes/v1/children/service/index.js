@@ -17,6 +17,7 @@ const fields = {
   id: true,
   display_name: true,
   date_of_birth: true,
+  timezone: true,
   avatar_key: true,
   sensory_settings: true,
   assigned_lessons: true,
@@ -95,6 +96,7 @@ export function createChild(user, body, ctx) {
         parent_id: parentId,
         display_name: body.display_name,
         date_of_birth: body.date_of_birth ? new Date(body.date_of_birth) : null,
+        timezone: body.timezone,
         avatar_key: body.avatar_key || null,
         sensory_settings: body.sensory_settings ?? {},
         consent_version: CONSENT_VERSION,
@@ -130,6 +132,7 @@ export async function updateChild(user, id, body, ctx) {
             : body.date_of_birth
               ? new Date(body.date_of_birth)
               : null,
+        timezone: body.timezone,
         avatar_key: body.avatar_key === undefined ? undefined : body.avatar_key || null,
         sensory_settings: { ...current.sensory_settings, ...body.sensory_settings },
         status: body.status,

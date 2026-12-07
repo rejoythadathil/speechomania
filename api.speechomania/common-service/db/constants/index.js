@@ -1,3 +1,4 @@
+export const DEFAULT_TIMEZONE = 'Asia/Kolkata'
 export const PG_ERRORS = {
   23505: [409, 'This already exists'],
   23503: [409, 'This is still linked to other records'],

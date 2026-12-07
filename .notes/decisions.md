@@ -173,3 +173,11 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - Charts are rows in `dashboard_charts` (owner's call: everything config-driven, filters worked out on the server, the app only draws). Config holds titles, roles, series, filters, headline templates and cache time; it never holds SQL, because running SQL kept in a table lets whoever edits that row run anything. Sources are named query templates in code. A config row that fails validation is left out, never half-shown.
 - Results are cached in Valkey per chart, scope, filters and config version for `cache_seconds`, and one request per process rebuilds a missing entry (in the benchmark, 500 requests finding an empty cache together all failed before this guard).
 - The eight-table rule is lifted for config and rollup tables (owner's call): scale comes first.
+
+## 2026-12-07: A time zone per child
+- Families outside India are coming, and "this week", "today" and the date on a report are calendar ideas that need a place. Each child gets `children.timezone` (an IANA name such as `America/New_York`, default `Asia/Kolkata`); the add-child form starts at the browser's zone, so a parent in the US gets theirs without thinking about it.
+- On the child, not the parent or the user: the child is who plays, a family can have children in two homes, and screen-time limits (still to come) count the child's day.
+- A play counts in the week of the child's own Monday, worked out in JavaScript when the play is recorded. An admin's "this week" is the sum of every child's own week, which is how products used across countries report; weeks in different countries are offset by at most a day.
+- Anything without a child (the chart's week axis, remarks, the verify page's issue date) uses `DEFAULT_TIMEZONE` (`Asia/Kolkata`, in `db/constants`, same as the column default), not UTC, so Indian plays on Monday before 05:30 land in the new week.
+- Screens show times in the viewer's own browser zone, as before. Reports about a child print dates in the child's zone.
+- Any zone the runtime knows is accepted, because Chrome still calls India `Asia/Calcutta`.
