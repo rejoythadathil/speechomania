@@ -50,7 +50,7 @@
 No pgweb or redis-commander on a public subdomain: the database holds children's data, so database access is by SSH tunnel only.
 
 **Build and release** (same as xam)
-- Images are built in CI from a clean checkout and pushed to GHCR, tagged `:<git-sha>` (immutable) plus `:dev` or `:prod` (see Release flow). VMs never build.
+- Images are built in CI from a clean checkout and pushed to GHCR, tagged `:<git-sha>` (immutable) plus `:dev` or `:prod` (see Release flow). VMs never build. A release starts only after that app's CI passed on `main` (`workflow_run`), and builds the commit CI tested.
 - `deploy-images.sh` on the VM: pull → validate `.env` with Joi inside the new image → run migrations as a one-shot container connected straight to Postgres (not PgBouncer) → rolling restart of `api-1`, then `api-2`, each waiting for its health check. The worker joins this list when audio and report jobs are built.
 - Rollback: `deploy-images.sh --tag <sha>`. Rollback does not undo migrations, so migrations are written to be backward compatible with the previous release.
 - Server size profiles (`small`, `medium`, `large`) set Postgres, PgBouncer and Valkey memory and pool sizes.
