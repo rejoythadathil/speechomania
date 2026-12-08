@@ -219,11 +219,27 @@ export function PlaySession({
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
   const [leaving, setLeaving] = useState(false)
+  const [starting, setStarting] = useState(false)
+  const [saving, setSaving] = useState(false)
   const answers = useRef([])
   const scored = useRef(new Set())
+  const live = useRef({ at: 0, pages: null })
+  const finishing = useRef(false)
   const { speak, stop } = voice
 
+  useEffect(() => {
+    live.current = { at, pages }
+  }, [at, pages])
+  useEffect(
+    () => () => {
+      live.current = { at: -1, pages: null }
+    },
+    []
+  )
+
   async function open() {
+    if (starting) return
+    setStarting(true)
     setError(null)
     celebrate.reset()
     try {
@@ -231,9 +247,12 @@ export function PlaySession({
     } catch (caught) {
       setError(caught.message)
       return
+    } finally {
+      setStarting(false)
     }
     answers.current = []
     scored.current = new Set()
+    finishing.current = false
     setResult(null)
     setWaiting(false)
     setAt(0)
@@ -242,10 +261,15 @@ export function PlaySession({
 
   const finish = useCallback(
     async (total) => {
+      if (finishing.current) return
+      finishing.current = true
+      setSaving(true)
+      setWaiting(false)
       const saved = await send({ events: [], steps_completed: total, completed: true })
       const summary = summarise(saved, answers.current)
       const prize = prizeOf(summary.got, summary.total)
-      setResult({ ...summary, prize })
+      setResult({ ...summary, prize, unsaved: saved === false })
+      setSaving(false)
       setPages(null)
       if (lines.outro) await speak(lines.outro)
       const reward = lines[prize.line] ?? lines.reward
@@ -286,6 +310,7 @@ export function PlaySession({
   }
 
   function skip() {
+    if (finishing.current) return
     record({ correct: false, wrongs: 0, skipped: true, latency_ms: 0 })
     next()
   }
@@ -326,7 +351,9 @@ export function PlaySession({
           voice={voice}
           celebrate={celebrate}
           tally={tallyOf(answers.current)}
-          onDone={done}
+          onDone={(outcome) => {
+            if (live.current.pages === pages && live.current.at === at) done(outcome)
+          }}
         />
       ) : null}
       <TopBar
@@ -385,7 +412,7 @@ export function PlaySession({
                 {error}
               </p>
             ) : null}
-            <button type="button" className={child.go} onClick={open} autoFocus>
+            <button type="button" className={child.go} onClick={open} disabled={starting} autoFocus>
               Play
               <NextIcon size={28} />
             </button>
@@ -401,12 +428,23 @@ export function PlaySession({
               Quick check: {result.check.right} of {result.check.total}
             </p>
           ) : null}
+          {result.unsaved ? (
+            <p className={child.error} role="alert">
+              This play was not saved. Check the internet, then play again.
+            </p>
+          ) : null}
           <span className={styles.actions}>
             <button type="button" className={child.pill} onClick={onLeave}>
               {leaveLabel}
             </button>
             {result.again === false ? null : (
-              <button type="button" className={child.go} onClick={open} autoFocus>
+              <button
+                type="button"
+                className={child.go}
+                onClick={open}
+                disabled={starting}
+                autoFocus
+              >
                 Play again
                 <NextIcon size={28} />
               </button>
@@ -418,11 +456,13 @@ export function PlaySession({
       <BottomBar
         onSayAgain={page && !resting ? voice.replay : null}
         onBack={
-          ['card', 'play'].includes(page?.step) && pages[at - 1]?.step === page.step ? back : null
+          !saving && ['card', 'play'].includes(page?.step) && pages[at - 1]?.step === page.step
+            ? back
+            : null
         }
         backLabel={page?.step === 'play' ? 'Previous round' : 'Previous card'}
         next={
-          page?.step === 'play' ? (
+          saving ? null : page?.step === 'play' ? (
             <button type="button" className={child.pill} onClick={skip} aria-label="Skip this one">
               <span className={child.label}>Skip</span>
               <NextIcon size={34} />

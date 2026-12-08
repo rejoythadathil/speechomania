@@ -86,9 +86,15 @@ export function LearningLayout() {
                   ? 'This learner isn’t available.'
                   : learner.error.message}
               </p>
-              <button type="button" className={styles.back} onClick={() => navigate('/children')}>
-                Back to my children
-              </button>
+              {learner.error.status === 404 ? (
+                <button type="button" className={styles.back} onClick={() => navigate('/children')}>
+                  Back to my children
+                </button>
+              ) : (
+                <button type="button" className={styles.back} onClick={learner.reload}>
+                  Try again
+                </button>
+              )}
             </>
           ) : (
             <p>Getting ready…</p>

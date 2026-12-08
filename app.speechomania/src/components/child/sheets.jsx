@@ -139,10 +139,19 @@ function PinPad({ onUnlock }) {
 
 function HoldButton({ onUnlock }) {
   const [holding, setHolding] = useState(false)
+  const [error, setError] = useState(null)
   const timer = useRef(null)
   const start = () => {
     setHolding(true)
-    timer.current = setTimeout(() => onUnlock(null), 2000)
+    setError(null)
+    timer.current = setTimeout(async () => {
+      try {
+        await onUnlock(null)
+      } catch (caught) {
+        setHolding(false)
+        setError(caught.message)
+      }
+    }, 2000)
   }
   const cancel = () => {
     setHolding(false)
@@ -164,6 +173,9 @@ function HoldButton({ onUnlock }) {
         <span className={styles.holdFill} />
         Hold to leave
       </button>
+      <span className={styles.error} role="alert">
+        {error}
+      </span>
     </>
   )
 }

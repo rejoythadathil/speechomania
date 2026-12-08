@@ -26,6 +26,8 @@ import { StartView } from '@/views/public/start.jsx'
 import { TryView } from '@/views/public/try.jsx'
 import { VerifyView } from '@/views/public/verify.jsx'
 import { NotFoundView } from '@/views/shared/not-found.jsx'
+import { RouteErrorView } from '@/views/shared/route-error.jsx'
+import { LearningErrorView } from '@/layout/learning-layout/learning-error.jsx'
 import { SettingsView } from '@/views/shared/settings.jsx'
 
 function Loading() {
@@ -62,63 +64,78 @@ function RequireRole({ roles }) {
 }
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Front /> },
-  { path: '/try', element: <TryView /> },
-  { path: '/start', element: <StartView /> },
-  { path: '/login', element: <LoginView /> },
-  { path: '/welcome', element: <WelcomeView /> },
-  { path: '/privacy', element: <PrivacyView /> },
-  { path: '/terms', element: <TermsView /> },
-  { path: '/verify', element: <VerifyView /> },
-  { path: '/verify/:code', element: <VerifyView /> },
   {
-    element: <RequireAuth />,
+    errorElement: <RouteErrorView />,
     children: [
+      { path: '/', element: <Front /> },
+      { path: '/try', element: <TryView /> },
+      { path: '/start', element: <StartView /> },
+      { path: '/login', element: <LoginView /> },
+      { path: '/welcome', element: <WelcomeView /> },
+      { path: '/privacy', element: <PrivacyView /> },
+      { path: '/terms', element: <TermsView /> },
+      { path: '/verify', element: <VerifyView /> },
+      { path: '/verify/:code', element: <VerifyView /> },
       {
-        element: <RequireRole roles={['parent']} />,
+        element: <RequireAuth />,
         children: [
-          { path: 'learn', element: <LearnStartView /> },
-          {
-            path: 'learn/:childId',
-            element: <LearningLayout />,
-            children: [
-              { index: true, element: <LearnHomeView /> },
-              { path: 'lessons/:lessonId', element: <LessonPlayerView /> },
-              { path: 'assessments/:assessmentId', element: <AssessmentPlayerView /> }
-            ]
-          }
-        ]
-      },
-      {
-        element: <WorkLayout />,
-        children: [
-          { path: 'dashboard', element: <DashboardView /> },
-          { path: 'children', element: <ChildrenView /> },
-          { path: 'children/:id', element: <ChildDetailView /> },
-          { path: 'lessons/:id', element: <LessonDetailView /> },
           {
             element: <RequireRole roles={['parent']} />,
-            children: [{ path: 'account', element: <AccountView /> }]
-          },
-          {
-            element: <RequireRole roles={['admin', 'mentor']} />,
             children: [
-              { path: 'lessons', element: <LessonsView /> },
-              { path: 'assessments', element: <AssessmentsView /> },
-              { path: 'assessments/:id', element: <AssessmentDetailView /> },
-              { path: 'change-requests', element: <ChangeRequestsView /> },
-              { path: 'settings', element: <SettingsView /> }
+              { path: 'learn', element: <LearnStartView /> },
+              {
+                path: 'learn/:childId',
+                element: <LearningLayout />,
+                children: [
+                  {
+                    errorElement: <LearningErrorView />,
+                    children: [
+                      { index: true, element: <LearnHomeView /> },
+                      { path: 'lessons/:lessonId', element: <LessonPlayerView /> },
+                      { path: 'assessments/:assessmentId', element: <AssessmentPlayerView /> }
+                    ]
+                  }
+                ]
+              }
             ]
           },
           {
-            element: <RequireRole roles={['admin']} />,
+            element: <WorkLayout />,
             children: [
-              { path: 'people/:role', element: <PeopleView /> },
-              { path: 'audit', element: <AuditView /> },
-              { path: 'backup', element: <BackupView /> }
+              {
+                errorElement: <RouteErrorView />,
+                children: [
+                  { path: 'dashboard', element: <DashboardView /> },
+                  { path: 'children', element: <ChildrenView /> },
+                  { path: 'children/:id', element: <ChildDetailView /> },
+                  { path: 'lessons/:id', element: <LessonDetailView /> },
+                  {
+                    element: <RequireRole roles={['parent']} />,
+                    children: [{ path: 'account', element: <AccountView /> }]
+                  },
+                  {
+                    element: <RequireRole roles={['admin', 'mentor']} />,
+                    children: [
+                      { path: 'lessons', element: <LessonsView /> },
+                      { path: 'assessments', element: <AssessmentsView /> },
+                      { path: 'assessments/:id', element: <AssessmentDetailView /> },
+                      { path: 'change-requests', element: <ChangeRequestsView /> },
+                      { path: 'settings', element: <SettingsView /> }
+                    ]
+                  },
+                  {
+                    element: <RequireRole roles={['admin']} />,
+                    children: [
+                      { path: 'people/:role', element: <PeopleView /> },
+                      { path: 'audit', element: <AuditView /> },
+                      { path: 'backup', element: <BackupView /> }
+                    ]
+                  },
+                  { path: '*', element: <NotFoundView /> }
+                ]
+              }
             ]
-          },
-          { path: '*', element: <NotFoundView /> }
+          }
         ]
       }
     ]

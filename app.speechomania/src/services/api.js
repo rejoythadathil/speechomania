@@ -17,7 +17,10 @@ export function onSessionEnd(handler) {
   sessionEnded = handler
 }
 
-async function request(path, { method = 'GET', body, query } = {}) {
+const TIMEOUT_MS = 30000
+const DOWNLOAD_TIMEOUT_MS = 120000
+
+async function request(path, { method = 'GET', body, query, timeout = TIMEOUT_MS } = {}) {
   const url = new URL(`${import.meta.env.VITE_API_URL}/v1${path}`, window.location.origin)
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, value)
@@ -30,9 +33,13 @@ async function request(path, { method = 'GET', body, query } = {}) {
     return await fetch(url, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body)
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(timeout)
     })
-  } catch {
+  } catch (error) {
+    if (error.name === 'TimeoutError') {
+      throw new ApiError(0, 'The server is taking too long. Try again in a moment.')
+    }
     throw new ApiError(0, 'We could not reach the server. Check your connection and try again.')
   }
 }
@@ -56,7 +63,7 @@ export async function api(path, options) {
 }
 
 export async function download(path, options) {
-  const response = await request(path, options)
+  const response = await request(path, { timeout: DOWNLOAD_TIMEOUT_MS, ...options })
   if (!response.ok) throw await failure(response)
   const fileName =
     response.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1] ?? 'download'
