@@ -144,3 +144,13 @@ export function hideScore(result) {
   } = result.latest
   return { ...result, latest: rest }
 }
+
+export function assignedCounts(children, ids) {
+  const counts = new Map(ids.map((id) => [id, 0]))
+  for (const child of children) {
+    for (const entry of new Set((child.assigned_assessments ?? []).map((e) => e.assessment_id))) {
+      if (counts.has(entry)) counts.set(entry, counts.get(entry) + 1)
+    }
+  }
+  return counts
+}

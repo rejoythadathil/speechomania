@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { call, makeChild, makeUser, publishFixture } from '../../../../../test/helpers.js'
 import { DEFAULT_SETTINGS } from '../constants/index.js'
 import {
+  assignedCounts,
   keepCollected,
   questionStats,
   scoreAttempt,
@@ -27,6 +28,19 @@ async function publishedLesson(admin, content) {
 }
 
 describe('assessment rules', () => {
+  test('assignment counts come from one list of children', () => {
+    const children = [
+      { assigned_assessments: [{ assessment_id: 'a' }, { assessment_id: 'b' }] },
+      { assigned_assessments: [{ assessment_id: 'a' }, { assessment_id: 'a' }] },
+      { assigned_assessments: [{ assessment_id: 'z' }] }
+    ]
+    expect(Object.fromEntries(assignedCounts(children, ['a', 'b', 'c']))).toEqual({
+      a: 2,
+      b: 1,
+      c: 0
+    })
+  })
+
   const settings = withDefaults({
     scoring: { points: 2, tries: 2, retry_points: 1, pass_percent: 50 }
   })

@@ -211,3 +211,9 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - Every screen and both layouts load on demand (route `lazy`, and `React.lazy` for the landing page). A parent opening a game now downloads the child-mode screens only, never the admin lesson builder, people, audit or backup screens. Before, everyone downloaded one 1.93 MB file (520 KB compressed); the shared start-up file is now 468 KB, and a parent's first game took 270 KB of compressed JavaScript in testing.
 - OpenMoji SVGs are no longer inlined into the JavaScript (`assetsInlineLimit` skips `.svg`). They are separate, cached files, so a device fetches only the pictures it shows.
 - A release replaces the old screen files, so a tab left open on the previous version can fail to load the next screen. On `vite:preloadError` the app reloads once (at most every 30 s) to pick up the new release; if that fails too, the route error page offers a reload.
+
+## 2026-12-08: Database speed
+- The assessments list counted assigned children with one query per row (up to 100 a page). It now reads the in-scope children assigned to any assessment on the page once and counts in JavaScript (`assignedCounts`), helped by a GIN index on `children.assigned_assessments`.
+- Results pages load attempt events only for the summary, which needs them for per-question stats. The Excel export builds its rows once (`resultRows`) instead of recomputing every child's results for each page of 100.
+- New indexes for filters the screens use all the time: `attempts(lesson_id)`, `remarks(author_id, created_at)`, `remarks(created_at)`, `change_requests(requested_by, created_at)`, `audit_logs(created_at)`.
+- The remarks chart still reads `remarks` for its weeks instead of a rollup. A 12-week window is at most a few hundred rows and now uses an index; a `remark_weeks` rollup like `play_weeks` is the next step if remark volume grows.
