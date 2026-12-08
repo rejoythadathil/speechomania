@@ -12,6 +12,9 @@ export function onError(error, c) {
   }
   const known = fromPostgres(error)
   if (known) return c.json({ error: { message: known.message } }, known.status)
-  logger.error({ err: error, requestId: c.get('requestId') }, 'unhandled error')
+  const err = /^(PrismaClient|DriverAdapterError)/.test(error?.name ?? '')
+    ? { name: error.name, code: error.code, meta: error.meta?.modelName }
+    : error
+  logger.error({ err, requestId: c.get('requestId'), userId: c.get('user')?.id }, 'unhandled error')
   return c.json({ error: { message: 'Something went wrong. Try again.' } }, 500)
 }

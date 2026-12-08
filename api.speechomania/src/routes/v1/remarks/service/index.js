@@ -1,7 +1,6 @@
 import { deletedMark } from '../../backup/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
-import { SERIAL } from '../../../../../common-service/db/constants/index.js'
-import { db } from '../../../../../common-service/db/service/index.js'
+import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { forbidden } from '../../../../../common-service/http/exception/index.js'
 import { pageOf } from '../../../../../common-service/http/utils/index.js'
 import { findScopedChild } from '../../children/service/index.js'
@@ -78,7 +77,7 @@ async function findRemark(tx, user, id) {
 }
 
 export function updateRemark(user, id, body, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const current = await findRemark(tx, user, id)
     if (current.author_id !== user.id) throw forbidden()
     await tx.remarks.update({
@@ -94,11 +93,11 @@ export function updateRemark(user, id, body, ctx) {
       ctx
     })
     return byId(tx, id)
-  }, SERIAL)
+  })
 }
 
 export async function deleteRemark(user, id, ctx) {
-  await db.$transaction(async (tx) => {
+  await serial(async (tx) => {
     const current = await findRemark(tx, user, id)
     if (current.author_id !== user.id && user.role !== 'admin') throw forbidden()
     await tx.remarks.update({
@@ -116,7 +115,7 @@ export async function deleteRemark(user, id, ctx) {
       diff: { child_id: current.child_id },
       ctx
     })
-  }, SERIAL)
+  })
 }
 
 export async function markSeen(user, id) {

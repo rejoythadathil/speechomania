@@ -1,6 +1,5 @@
 import { audit } from '../../../../../common-service/audit/service/index.js'
-import { SERIAL } from '../../../../../common-service/db/constants/index.js'
-import { db } from '../../../../../common-service/db/service/index.js'
+import { serial } from '../../../../../common-service/db/service/index.js'
 import { CONSENT_VERSION } from '../../children/constants/index.js'
 import { emailTaken } from '../exception/index.js'
 
@@ -8,7 +7,7 @@ const SOURCE = { source: 'google_signup' }
 const SENSORY = { motion: 'reduced', sound: 'normal', colour: 'low' }
 
 export function createFamily(google, body, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     if (await tx.users.findFirst({ where: { email: google.email }, select: { id: true } })) {
       throw emailTaken()
     }
@@ -56,5 +55,5 @@ export function createFamily(google, body, ctx) {
       ctx
     })
     return { child }
-  }, SERIAL)
+  })
 }

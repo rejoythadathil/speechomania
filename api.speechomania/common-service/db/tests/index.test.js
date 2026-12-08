@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { fromPostgres } from '../exception/index.js'
-import { db } from '../service/index.js'
+import { makeUser } from '../../../test/helpers.js'
+import { db, serial } from '../service/index.js'
 
 describe('db', () => {
   test('connects and round-trips jsonb', async () => {
@@ -28,5 +29,21 @@ describe('db', () => {
       .findUnique({ where: { id: 'not-a-uuid' } })
       .catch((caught) => caught)
     expect(fromPostgres(error)).toMatchObject({ status: 400 })
+  })
+
+  test('serializable writes that clash are retried instead of failing', async () => {
+    const { id } = await makeUser('mentor')
+    const bump = () =>
+      serial(async (tx) => {
+        const row = await tx.users.findUnique({ where: { id }, select: { metadata: true } })
+        await Bun.sleep(50)
+        await tx.users.update({
+          where: { id },
+          data: { metadata: { n: (row.metadata.n ?? 0) + 1 } }
+        })
+      })
+    await Promise.all([bump(), bump(), bump()])
+    const row = await db.users.findUnique({ where: { id }, select: { metadata: true } })
+    expect(row.metadata.n).toBe(3)
   })
 })

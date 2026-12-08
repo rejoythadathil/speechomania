@@ -1,6 +1,6 @@
 # verify
 
-Public check for documents the API issues (no sign-in; the global per-IP rate limit applies). Responses hold only the status, document kind, code and date, never names or ids.
+Public check for documents the API issues (no sign-in; it has its own stricter per-IP limit, `PUBLIC_RATE_LIMIT_PER_MINUTE`, 20 by default, shared with `/signup`; issued documents are found through `audit_logs_action_idx`). Responses hold only the status, document kind, code and date, never names or ids.
 
 | Method | Path | Input | Returns |
 |---|---|---|---|

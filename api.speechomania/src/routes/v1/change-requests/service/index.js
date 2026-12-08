@@ -1,6 +1,5 @@
 import { audit } from '../../../../../common-service/audit/service/index.js'
-import { SERIAL } from '../../../../../common-service/db/constants/index.js'
-import { db } from '../../../../../common-service/db/service/index.js'
+import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { pageOf } from '../../../../../common-service/http/utils/index.js'
 import { createDraftFrom, findLesson } from '../../lessons/service/index.js'
 import { alreadyReviewed, noPublishedVersion, requestNotFound } from '../exception/index.js'
@@ -81,7 +80,7 @@ export function createRequest(user, body, ctx) {
 }
 
 export function reviewRequest(user, id, { decision, review_note }, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const current = await tx.change_requests.findUnique({
       where: { id },
       include: { lesson: { select: { slug: true } } }
@@ -117,5 +116,5 @@ export function reviewRequest(user, id, { decision, review_note }, ctx) {
       ctx
     })
     return getRequest(user, id, tx)
-  }, SERIAL)
+  })
 }
