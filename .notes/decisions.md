@@ -181,3 +181,10 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - Anything without a child (the chart's week axis, remarks, the verify page's issue date) uses `DEFAULT_TIMEZONE` (`Asia/Kolkata`, in `db/constants`, same as the column default), not UTC, so Indian plays on Monday before 05:30 land in the new week.
 - Screens show times in the viewer's own browser zone, as before. Reports about a child print dates in the child's zone.
 - Any zone the runtime knows is accepted, because Chrome still calls India `Asia/Calcutta`.
+
+## 2026-12-08: Sign-in sessions end on their own
+- Before this, a Firebase sign-in lasted until the user signed out: the client refreshes its ID token forever, and a token stayed valid for up to an hour after sign out. Children's data on a shared tablet or a clinic computer stayed open.
+- A session is one sign-in (`uid` + the token's `auth_time`). It ends after `SESSION_IDLE_MINUTES` (30) without activity and `SESSION_MAX_HOURS` (12) after sign-in. Both are env settings with defaults.
+- The API enforces it, not just the app: every request checks the session in Valkey (`common-service/session`), so a copied token stops working too. Sign out marks the session ended on the server, without revoking Firebase refresh tokens, so other devices of the same person stay signed in.
+- The app also signs out on its own after the idle time with no taps or keys, so a screen left open does not keep showing a child's data. While someone is active but not calling the API (typing a long remark), the app pings `/auth/session` every few minutes so the session does not end under them.
+- If Valkey is down the idle check is skipped and logged rather than locking everyone out; the 12-hour limit still applies because it needs no store.

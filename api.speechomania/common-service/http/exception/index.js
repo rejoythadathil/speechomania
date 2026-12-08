@@ -16,7 +16,10 @@ export const invalidFields = (details) => new HttpError(400, 'Some fields need a
 
 export const signInRequired = () => new HttpError(401, 'Sign in to continue')
 
-export const sessionExpired = () => new HttpError(401, 'Your session has expired. Sign in again.')
+export const sessionExpired = () =>
+  new HttpError(401, 'Your session has expired. Sign in again.', [
+    { field: 'session', message: 'expired' }
+  ])
 
 export const accountInactive = () =>
   new HttpError(403, 'This account is not active. Contact Speechomania.')

@@ -7,6 +7,7 @@ import {
   sessionExpired,
   signInRequired
 } from '../../common-service/http/exception/index.js'
+import { touchSession } from '../../common-service/session/service/index.js'
 
 async function decodedToken(c) {
   const [scheme, token] = (c.req.header('authorization') ?? '').split(' ')
@@ -20,6 +21,8 @@ async function decodedToken(c) {
 
 export async function requireAuth(c, next) {
   const decoded = await decodedToken(c)
+  const signedInAt = decoded.auth_time * 1000
+  if (!(await touchSession(decoded.uid, signedInAt))) throw sessionExpired()
   const user = await db.users.findFirst({
     where: { firebase_uid: decoded.uid, deleted_at: null },
     select: { id: true, email: true, full_name: true, role: true, status: true }
@@ -34,6 +37,7 @@ export async function requireAuth(c, next) {
     user.status = 'active'
   }
   c.set('user', user)
+  c.set('session', { uid: decoded.uid, signedInAt })
   await next()
 }
 
