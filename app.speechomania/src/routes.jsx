@@ -1,34 +1,15 @@
+import { Suspense, lazy } from 'react'
 import { Navigate, Outlet, createBrowserRouter } from 'react-router'
 import { homeFor, useAuth } from '@/hooks/use-auth.jsx'
-import { LearningLayout } from '@/layout/learning-layout/learning-layout.jsx'
-import { WorkLayout } from '@/layout/work-layout/work-layout.jsx'
-import { AuditView } from '@/views/admin/audit.jsx'
-import { BackupView } from '@/views/admin/backup.jsx'
-import { PeopleView } from '@/views/admin/people.jsx'
-import { LoginView } from '@/views/auth/login.jsx'
-import { AssessmentPlayerView } from '@/views/child/assessment-player.jsx'
-import { LearnHomeView } from '@/views/child/learn-home.jsx'
-import { LearnStartView } from '@/views/child/learn-start.jsx'
-import { LessonPlayerView } from '@/views/child/lesson-player.jsx'
-import { AssessmentDetailView } from '@/views/shared/assessment-detail.jsx'
-import { AssessmentsView } from '@/views/shared/assessments.jsx'
-import { AccountView } from '@/views/shared/account.jsx'
-import { ChangeRequestsView } from '@/views/shared/change-requests.jsx'
-import { ChildDetailView } from '@/views/shared/child-detail.jsx'
-import { ChildrenView } from '@/views/shared/children.jsx'
-import { DashboardView } from '@/views/shared/dashboard.jsx'
-import { LessonDetailView } from '@/views/shared/lesson-detail.jsx'
-import { LessonsView } from '@/views/shared/lessons.jsx'
-import { LandingView } from '@/views/public/landing.jsx'
-import { PrivacyView, TermsView } from '@/views/public/legal.jsx'
-import { WelcomeView } from '@/views/public/welcome.jsx'
-import { StartView } from '@/views/public/start.jsx'
-import { TryView } from '@/views/public/try.jsx'
-import { VerifyView } from '@/views/public/verify.jsx'
 import { NotFoundView } from '@/views/shared/not-found.jsx'
 import { RouteErrorView } from '@/views/shared/route-error.jsx'
 import { LearningErrorView } from '@/layout/learning-layout/learning-error.jsx'
-import { SettingsView } from '@/views/shared/settings.jsx'
+
+const LandingView = lazy(async () => ({
+  default: (await import('@/views/public/landing.jsx')).LandingView
+}))
+
+const page = (load, name) => async () => ({ Component: (await load())[name] })
 
 function Loading() {
   return (
@@ -54,7 +35,11 @@ function Front() {
   if (auth.status === 'loading') return <Loading />
   if (auth.status === 'signed-in' || auth.status === 'new')
     return <Navigate to={homeFor(auth)} replace />
-  return <LandingView />
+  return (
+    <Suspense fallback={<Loading />}>
+      <LandingView />
+    </Suspense>
+  )
 }
 
 function RequireRole({ roles }) {
@@ -66,33 +51,58 @@ function RequireRole({ roles }) {
 export const router = createBrowserRouter([
   {
     errorElement: <RouteErrorView />,
+    hydrateFallbackElement: <Loading />,
     children: [
       { path: '/', element: <Front /> },
-      { path: '/try', element: <TryView /> },
-      { path: '/start', element: <StartView /> },
-      { path: '/login', element: <LoginView /> },
-      { path: '/welcome', element: <WelcomeView /> },
-      { path: '/privacy', element: <PrivacyView /> },
-      { path: '/terms', element: <TermsView /> },
-      { path: '/verify', element: <VerifyView /> },
-      { path: '/verify/:code', element: <VerifyView /> },
+      { path: '/try', lazy: page(() => import('@/views/public/try.jsx'), 'TryView') },
+      { path: '/start', lazy: page(() => import('@/views/public/start.jsx'), 'StartView') },
+      { path: '/login', lazy: page(() => import('@/views/auth/login.jsx'), 'LoginView') },
+      { path: '/welcome', lazy: page(() => import('@/views/public/welcome.jsx'), 'WelcomeView') },
+      { path: '/privacy', lazy: page(() => import('@/views/public/legal.jsx'), 'PrivacyView') },
+      { path: '/terms', lazy: page(() => import('@/views/public/legal.jsx'), 'TermsView') },
+      { path: '/verify', lazy: page(() => import('@/views/public/verify.jsx'), 'VerifyView') },
+      {
+        path: '/verify/:code',
+        lazy: page(() => import('@/views/public/verify.jsx'), 'VerifyView')
+      },
       {
         element: <RequireAuth />,
         children: [
           {
             element: <RequireRole roles={['parent']} />,
             children: [
-              { path: 'learn', element: <LearnStartView /> },
+              {
+                path: 'learn',
+                lazy: page(() => import('@/views/child/learn-start.jsx'), 'LearnStartView')
+              },
               {
                 path: 'learn/:childId',
-                element: <LearningLayout />,
+                lazy: page(
+                  () => import('@/layout/learning-layout/learning-layout.jsx'),
+                  'LearningLayout'
+                ),
                 children: [
                   {
                     errorElement: <LearningErrorView />,
                     children: [
-                      { index: true, element: <LearnHomeView /> },
-                      { path: 'lessons/:lessonId', element: <LessonPlayerView /> },
-                      { path: 'assessments/:assessmentId', element: <AssessmentPlayerView /> }
+                      {
+                        index: true,
+                        lazy: page(() => import('@/views/child/learn-home.jsx'), 'LearnHomeView')
+                      },
+                      {
+                        path: 'lessons/:lessonId',
+                        lazy: page(
+                          () => import('@/views/child/lesson-player.jsx'),
+                          'LessonPlayerView'
+                        )
+                      },
+                      {
+                        path: 'assessments/:assessmentId',
+                        lazy: page(
+                          () => import('@/views/child/assessment-player.jsx'),
+                          'AssessmentPlayerView'
+                        )
+                      }
                     ]
                   }
                 ]
@@ -100,35 +110,85 @@ export const router = createBrowserRouter([
             ]
           },
           {
-            element: <WorkLayout />,
+            lazy: page(() => import('@/layout/work-layout/work-layout.jsx'), 'WorkLayout'),
             children: [
               {
                 errorElement: <RouteErrorView />,
                 children: [
-                  { path: 'dashboard', element: <DashboardView /> },
-                  { path: 'children', element: <ChildrenView /> },
-                  { path: 'children/:id', element: <ChildDetailView /> },
-                  { path: 'lessons/:id', element: <LessonDetailView /> },
+                  {
+                    path: 'dashboard',
+                    lazy: page(() => import('@/views/shared/dashboard.jsx'), 'DashboardView')
+                  },
+                  {
+                    path: 'children',
+                    lazy: page(() => import('@/views/shared/children.jsx'), 'ChildrenView')
+                  },
+                  {
+                    path: 'children/:id',
+                    lazy: page(() => import('@/views/shared/child-detail.jsx'), 'ChildDetailView')
+                  },
+                  {
+                    path: 'lessons/:id',
+                    lazy: page(() => import('@/views/shared/lesson-detail.jsx'), 'LessonDetailView')
+                  },
                   {
                     element: <RequireRole roles={['parent']} />,
-                    children: [{ path: 'account', element: <AccountView /> }]
+                    children: [
+                      {
+                        path: 'account',
+                        lazy: page(() => import('@/views/shared/account.jsx'), 'AccountView')
+                      }
+                    ]
                   },
                   {
                     element: <RequireRole roles={['admin', 'mentor']} />,
                     children: [
-                      { path: 'lessons', element: <LessonsView /> },
-                      { path: 'assessments', element: <AssessmentsView /> },
-                      { path: 'assessments/:id', element: <AssessmentDetailView /> },
-                      { path: 'change-requests', element: <ChangeRequestsView /> },
-                      { path: 'settings', element: <SettingsView /> }
+                      {
+                        path: 'lessons',
+                        lazy: page(() => import('@/views/shared/lessons.jsx'), 'LessonsView')
+                      },
+                      {
+                        path: 'assessments',
+                        lazy: page(
+                          () => import('@/views/shared/assessments.jsx'),
+                          'AssessmentsView'
+                        )
+                      },
+                      {
+                        path: 'assessments/:id',
+                        lazy: page(
+                          () => import('@/views/shared/assessment-detail.jsx'),
+                          'AssessmentDetailView'
+                        )
+                      },
+                      {
+                        path: 'change-requests',
+                        lazy: page(
+                          () => import('@/views/shared/change-requests.jsx'),
+                          'ChangeRequestsView'
+                        )
+                      },
+                      {
+                        path: 'settings',
+                        lazy: page(() => import('@/views/shared/settings.jsx'), 'SettingsView')
+                      }
                     ]
                   },
                   {
                     element: <RequireRole roles={['admin']} />,
                     children: [
-                      { path: 'people/:role', element: <PeopleView /> },
-                      { path: 'audit', element: <AuditView /> },
-                      { path: 'backup', element: <BackupView /> }
+                      {
+                        path: 'people/:role',
+                        lazy: page(() => import('@/views/admin/people.jsx'), 'PeopleView')
+                      },
+                      {
+                        path: 'audit',
+                        lazy: page(() => import('@/views/admin/audit.jsx'), 'AuditView')
+                      },
+                      {
+                        path: 'backup',
+                        lazy: page(() => import('@/views/admin/backup.jsx'), 'BackupView')
+                      }
                     ]
                   },
                   { path: '*', element: <NotFoundView /> }
