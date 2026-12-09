@@ -1,17 +1,21 @@
+import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { ART, avatarFor } from '@/components/child/art.jsx'
 import child from '@/components/child/child.module.css'
 import { useResource } from '@/hooks/use-resource.js'
 import layout from '@/layout/learning-layout/learning-layout.module.css'
 import { cx } from '@/utils/cx'
+import { Pager } from './learn-home.jsx'
 import styles from './learn-start.module.css'
 
 export function LearnStartView() {
   const navigate = useNavigate()
-  const children = useResource('/children', { status: 'active', page: 1, page_size: 12 })
+  const [page, setPage] = useState(1)
+  const children = useResource('/children', { status: 'active', page, page_size: 12 })
   const list = children.data?.items ?? []
 
-  if (list.length === 1) return <Navigate to={`/learn/${list[0].id}`} replace />
+  if (children.data?.total === 1 && list.length === 1)
+    return <Navigate to={`/learn/${list[0].id}`} replace />
 
   return (
     <div className={cx(layout.root, styles.root)}>
@@ -34,6 +38,7 @@ export function LearnStartView() {
                   </li>
                 ))}
               </ul>
+              <Pager data={children.data} page={page} setPage={setPage} label="More learners" />
             </>
           ) : (
             <p className={cx(child.card, styles.empty)}>

@@ -146,7 +146,7 @@ function CheckinCard({ checkin, onOpen }) {
   )
 }
 
-function Pager({ data, page, setPage, label }) {
+export function Pager({ data, page, setPage, label }) {
   if (!data || data.total_pages <= 1) return null
   return (
     <nav className={styles.pager} aria-label={label}>

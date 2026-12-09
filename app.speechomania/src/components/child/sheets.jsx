@@ -73,7 +73,7 @@ export function RestSheet({ left, onGrownUp }) {
       <p className={styles.restClock} role="timer" aria-live="off">
         Back in {clock(left)}
       </p>
-      <button type="button" className={styles.pill} onClick={onGrownUp}>
+      <button type="button" className={styles.pill} onClick={onGrownUp} autoFocus>
         Parent
       </button>
     </Sheet>
@@ -167,6 +167,7 @@ function HoldButton({ onUnlock }) {
         onPointerDown={start}
         onPointerUp={cancel}
         onPointerLeave={cancel}
+        onPointerCancel={cancel}
         onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && !holding && start()}
         onKeyUp={cancel}
       >
@@ -201,7 +202,7 @@ export function GrownUpSheet({ hasPin, onUnlock, onClose }) {
   return (
     <Sheet title="Leaving the lesson?" onClose={onClose}>
       {hasPin ? <PinPad onUnlock={onUnlock} /> : <HoldButton onUnlock={onUnlock} />}
-      <button type="button" className={styles.pill} onClick={onClose}>
+      <button type="button" className={styles.pill} onClick={onClose} autoFocus>
         Keep learning
       </button>
     </Sheet>
