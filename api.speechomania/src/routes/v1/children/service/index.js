@@ -87,7 +87,7 @@ export function createChild(user, body, ctx) {
   const parentId = user.role === 'parent' ? user.id : body.parent_id
   if (!parentId) throw chooseParent()
   if (user.role === 'parent' && body.parent_id && body.parent_id !== user.id) throw forbidden()
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     await requireRole(tx, parentId, 'parent', 'parent')
     const { id } = await tx.children.create({
       data: {
