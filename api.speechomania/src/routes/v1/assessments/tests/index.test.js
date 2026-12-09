@@ -81,6 +81,10 @@ describe('assessment rules', () => {
       points: 3,
       lesson_version: 2
     })
+    expect(snapshotItem(lesson, 0).labels).toBe(true)
+    expect(
+      snapshotItem({ ...lesson, content: { ...lesson.content, labels: false } }, 0).labels
+    ).toBe(false)
     expect(snapshotItem({ ...lesson, content: { steps: [{ text: 'x' }] } }, 0)).toBeNull()
     expect(
       snapshotItem({ ...lesson, content: { player: 'match', steps: [{}, {}, {}] } }, 0)

@@ -45,6 +45,7 @@ export function snapshotItem(lesson, index, points) {
     step_index: index,
     player,
     contrast: lesson.content.contrast ?? null,
+    labels: lesson.content.labels !== false,
     step,
     context: CONTEXT_PLAYERS.includes(player) ? contextFor(steps, index) : [],
     lines,
