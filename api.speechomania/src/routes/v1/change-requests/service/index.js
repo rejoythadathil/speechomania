@@ -43,16 +43,22 @@ export async function listRequests(user, { status, ...window }) {
     },
     window
   )
-  return { ...page, items: page.items.map(requestView) }
+  const current = await db.lessons.findMany({
+    where: { status: 'published', slug: { in: page.items.map((request) => request.lesson.slug) } },
+    select: { id: true, slug: true }
+  })
+  const currentId = new Map(current.map((lesson) => [lesson.slug, lesson.id]))
+  return {
+    ...page,
+    items: page.items.map((request) => ({
+      ...requestView(request),
+      current_lesson_id: currentId.get(request.lesson.slug) ?? null
+    }))
+  }
 }
 
-export async function getRequest(user, id) {
-  const request = await db.change_requests.findFirst({
-    where: { id, ...scope(user) },
-    select: fields
-  })
-  if (!request) throw requestNotFound()
-  return requestView(request)
+async function getRequest(id) {
+  return requestView(await db.change_requests.findUnique({ where: { id }, select: fields }))
 }
 
 export async function createRequest(user, body, ctx) {
@@ -77,7 +83,7 @@ export async function createRequest(user, body, ctx) {
     })
     return id
   })
-  return getRequest(user, id)
+  return getRequest(id)
 }
 
 export async function reviewRequest(user, id, { decision, review_note }, ctx) {
@@ -117,5 +123,5 @@ export async function reviewRequest(user, id, { decision, review_note }, ctx) {
       ctx
     })
   })
-  return getRequest(user, id)
+  return getRequest(id)
 }
