@@ -1,3 +1,4 @@
+import { audit } from '../../common-service/audit/service/index.js'
 import { db } from '../../common-service/db/service/index.js'
 import { verifyToken } from '../../common-service/firebase/service/index.js'
 import {
@@ -7,6 +8,7 @@ import {
   sessionExpired,
   signInRequired
 } from '../../common-service/http/exception/index.js'
+import { requestCtx } from '../../common-service/http/utils/index.js'
 import { touchSession } from '../../common-service/session/service/index.js'
 
 async function decodedToken(c) {
@@ -30,9 +32,19 @@ export async function requireAuth(c, next) {
   if (!user) throw accountUnknown()
   if (user.status === 'disabled') throw accountInactive()
   if (user.status === 'invited') {
-    await db.users.update({
-      where: { id: user.id },
-      data: { status: 'active', updated_at: new Date() }
+    await db.$transaction(async (tx) => {
+      const { count } = await tx.users.updateMany({
+        where: { id: user.id, status: 'invited' },
+        data: { status: 'active', updated_at: new Date() }
+      })
+      if (count)
+        await audit(tx, {
+          actor: user,
+          action: 'user.activated',
+          entityType: 'user',
+          entityId: user.id,
+          ctx: requestCtx(c)
+        })
     })
     user.status = 'active'
   }

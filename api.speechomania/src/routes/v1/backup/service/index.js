@@ -300,7 +300,10 @@ export async function purgeExpired(now = new Date()) {
     })
     logins.push(...rows.map((row) => row.firebase_uid).filter(Boolean))
   }
-  for (const uid of logins) await deleteAuthUser(uid)
+  for (const uid of logins)
+    await deleteAuthUser(uid).catch((error) =>
+      logger.error({ err: error, uid }, 'backup purge could not delete a login')
+    )
   return purged
 }
 
