@@ -126,6 +126,15 @@ describe('children', () => {
     ).toBe(404)
   })
 
+  test('a child comes with the titles of its own published lessons', async () => {
+    const lesson = await makePublishedLesson(admin)
+    await call(mentor, 'PUT', `/children/${child.id}/lessons`, { slugs: [lesson.slug] })
+    const seen = await call(parent, 'GET', `/children/${child.id}`)
+    expect(seen.body.lessons).toEqual([
+      { id: lesson.id, slug: lesson.slug, title: 'Test lesson', player: 'story', tag: null }
+    ])
+  })
+
   test('viewing a child is written to the audit log', async () => {
     await call(mentor, 'GET', `/children/${child.id}`)
     const log = await call(

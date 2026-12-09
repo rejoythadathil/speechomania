@@ -29,3 +29,9 @@ export function childView(
     mentor_name: mentor?.full_name ?? null
   }
 }
+
+export const assignedLessonView = ({ content, ...lesson }) => ({
+  ...lesson,
+  player: content?.player ?? 'story',
+  tag: content?.tag ?? null
+})
