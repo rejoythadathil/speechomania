@@ -101,6 +101,7 @@ describe('voice budget', () => {
     const used = await creditsUsed()
     await expect(checkBudget('This is a shirt.', used + 8)).resolves.toBe(8)
     await expect(checkBudget('This is a shirt.', used + 7)).rejects.toThrow(/budget/)
+    await expect(checkBudget('This is a shirt.', used + 7)).rejects.toMatchObject({ status: 429 })
   })
 })
 
