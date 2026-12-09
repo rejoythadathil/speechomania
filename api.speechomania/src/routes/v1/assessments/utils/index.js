@@ -53,7 +53,7 @@ export function snapshotItem(lesson, index, points) {
 }
 
 export const childSeesScore = (settings) =>
-  settings.visibility.child_score && settings.visibility.parent_score
+  Boolean(settings.visibility.child_score && settings.visibility.parent_score)
 
 export const itemPoints = (item, settings) => item.points ?? settings.scoring.points
 

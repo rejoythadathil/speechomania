@@ -630,7 +630,44 @@ describe('parts', () => {
   })
 })
 
+describe('parts that cannot be played', () => {
+  test('a part 2 is open when its part 1 is archived', async () => {
+    const first = await makePublishedLesson(admin)
+    const created = await call(admin, 'POST', '/lessons', {
+      slug: `after-draft-${crypto.randomUUID().slice(0, 8)}`,
+      title: 'After draft',
+      content: {
+        after: first.slug,
+        steps: Array.from({ length: 5 }, (_, index) => ({ text: `Step ${index + 1}` }))
+      }
+    })
+    const second = await publishFixture(admin, created.body.id)
+    const learner = await makeChild(parent, admin, mentor)
+    await call(admin, 'PUT', `/children/${learner.id}/lessons`, {
+      slugs: [first.slug, second.slug]
+    })
+    await db.lessons.update({ where: { id: first.id }, data: { status: 'archived' } })
+    const shelf = await call(parent, 'GET', `/learning/children/${learner.id}/lessons`)
+    expect(shelf.body.items.find((item) => item.id === second.id).locked_after).toBeNull()
+    expect(
+      (
+        await call(parent, 'POST', `/learning/children/${learner.id}/attempts`, {
+          lesson_id: second.id
+        })
+      ).status
+    ).toBe(201)
+  })
+})
+
 describe('leaving learning mode', () => {
+  test('wrong PINs are limited per child', async () => {
+    const learner = await makeChild(parent, admin, mentor)
+    await call(parent, 'PATCH', `/children/${learner.id}`, { pin: '1357' })
+    const exit = (pin) => call(parent, 'POST', `/learning/children/${learner.id}/exit`, { pin })
+    for (let tries = 0; tries < 5; tries += 1) expect((await exit('0000')).status).toBe(400)
+    expect((await exit('1357')).status).toBe(429)
+  })
+
   test('only the parent sets the PIN, and leaving checks it', async () => {
     expect((await call(admin, 'PATCH', `/children/${child.id}`, { pin: '1234' })).status).toBe(403)
     expect((await call(parent, 'POST', `/learning/children/${child.id}/exit`, {})).status).toBe(200)
@@ -867,5 +904,122 @@ describe('levels', () => {
       { level: 'violet', total: 1, played: 0 },
       { level: 'blue', total: 2, played: 1 }
     ])
+  })
+})
+
+describe('assessments in child mode', () => {
+  const yesNo = {
+    player: 'yesno',
+    steps: [
+      { text: 'Is this a dog?', art: ['dog'], answer: true },
+      { text: 'Is this a cat?', art: ['dog'], answer: false },
+      { text: 'Is this a frog?', art: ['frog'], answer: true }
+    ]
+  }
+  let source
+
+  beforeAll(async () => {
+    const { body } = await call(admin, 'POST', '/lessons', {
+      slug: `yes-no-${crypto.randomUUID().slice(0, 8)}`,
+      title: 'Yes or no',
+      content: yesNo
+    })
+    source = await publishFixture(admin, body.id)
+  })
+
+  async function assigned(settings = {}) {
+    const learner = await makeChild(parent, admin, mentor)
+    const { body } = await call(admin, 'POST', '/assessments', {
+      title: 'Check-in',
+      settings,
+      items: [
+        { lesson_id: source.id, step_index: 0 },
+        { lesson_id: source.id, step_index: 1 }
+      ]
+    })
+    await call(admin, 'POST', `/assessments/${body.id}/publish`)
+    await call(admin, 'POST', `/assessments/${body.id}/assignments`, { child_ids: [learner.id] })
+    const start = async () =>
+      (
+        await call(parent, 'POST', `/learning/children/${learner.id}/attempts`, {
+          assessment_id: body.id
+        })
+      ).body
+    return { learner, assessment: body, start }
+  }
+
+  const answer = (index, choice, correct = true) => ({
+    step: 'assess',
+    index,
+    choice,
+    correct,
+    wrongs: 0,
+    latency_ms: 700 + index
+  })
+  const send = (attempt, events, completed = false) =>
+    call(parent, 'PATCH', `/learning/attempts/${attempt.id}`, {
+      events,
+      steps_completed: events.length,
+      completed
+    })
+
+  test('the first answer to each question counts, checked on the server', async () => {
+    const { start } = await assigned()
+    const attempt = await start()
+    await send(attempt, [answer(0, 'no')])
+    await send(attempt, [{ ...answer(0, 'yes'), latency_ms: 901 }])
+    const done = await send(attempt, [answer(1, 'no'), answer(1, 'yes')], true)
+    expect(done.body.result).toMatchObject({ score: 1, max_score: 2 })
+    const saved = await db.attempts.findUnique({ where: { id: attempt.id } })
+    expect(saved.events.map((event) => [event.index, event.correct, event.first_try])).toEqual([
+      [0, false, false],
+      [1, true, true]
+    ])
+  })
+
+  test('child mode sees the score only when parents may see it too', async () => {
+    const { learner, assessment, start } = await assigned()
+    const stored = await db.assessments.findUnique({
+      where: { id: assessment.id },
+      select: { settings: true }
+    })
+    await db.assessments.update({
+      where: { id: assessment.id },
+      data: {
+        settings: {
+          ...stored.settings,
+          visibility: { ...stored.settings.visibility, child_score: true, parent_score: false }
+        }
+      }
+    })
+    const playable = await call(
+      parent,
+      'GET',
+      `/learning/children/${learner.id}/assessments/${assessment.id}`
+    )
+    expect(playable.body.settings.child_score).toBe(false)
+    const done = await send(await start(), [answer(0, 'yes'), answer(1, 'no')], true)
+    expect(done.body.result).toBeUndefined()
+    const shelf = await call(parent, 'GET', `/learning/children/${learner.id}/assessments`)
+    expect(shelf.body.items[0]).toMatchObject({ done: true, score: null })
+  })
+
+  test('with retakes off, a second open attempt cannot be completed', async () => {
+    const { start } = await assigned({ play: { retakes: false } })
+    const first = await start()
+    const second = await start()
+    expect((await send(first, [answer(0, 'yes')], true)).status).toBe(200)
+    expect((await send(second, [answer(0, 'yes')], true)).status).toBe(409)
+  })
+
+  test('progress is refused once the assessment is unassigned or the child is paused', async () => {
+    const { learner, assessment, start } = await assigned()
+    const attempt = await start()
+    await call(admin, 'DELETE', `/assessments/${assessment.id}/assignments/${learner.id}`)
+    expect((await send(attempt, [answer(0, 'yes')])).status).toBe(404)
+    const other = await assigned()
+    const open = await other.start()
+    await db.children.update({ where: { id: other.learner.id }, data: { status: 'inactive' } })
+    expect((await send(open, [answer(0, 'yes')])).status).toBe(404)
   })
 })

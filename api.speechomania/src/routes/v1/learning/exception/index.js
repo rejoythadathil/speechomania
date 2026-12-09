@@ -12,8 +12,11 @@ export const alreadyDone = () => new HttpError(409, 'This assessment is already 
 
 export const attemptFinished = () => new HttpError(409, 'This attempt is already finished')
 
-export const tooManyEvents = () => new HttpError(409, 'This attempt has too many events')
+export const tooManyEvents = () => new HttpError(422, 'This attempt has too many events')
 
 export const lessonLocked = () => new HttpError(403, 'Finish the part before this one first')
 
 export const wrongPin = () => new HttpError(400, 'That PIN is not right')
+
+export const pinLocked = () =>
+  new HttpError(429, 'Too many wrong PINs. Wait 15 minutes and try again.')

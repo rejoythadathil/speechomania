@@ -1,6 +1,13 @@
 import { PAIRS_PER_BOARD } from '../../lessons/constants/index.js'
 import { perPlay } from '../../lessons/utils/index.js'
-import { BADGE_SHARE, FRIENDS, MEDAL_SHARE, STARS_PER_FRIEND } from '../constants/index.js'
+import {
+  BADGE_SHARE,
+  CHOICE_LENGTH,
+  FRIENDS,
+  MEDAL_SHARE,
+  STARS_PER_FRIEND,
+  WORD_PLAYERS
+} from '../constants/index.js'
 
 export function stepsTotal(content) {
   const total = perPlay(content)
@@ -115,4 +122,18 @@ const eventKey = (event) => [event.step, event.index, event.latency_ms, event.co
 export function unseenEvents(saved, incoming) {
   const seen = new Set(saved.map(eventKey))
   return incoming.filter((event) => !seen.has(eventKey(event)))
+}
+
+export function answerOf(item) {
+  if (WORD_PLAYERS.includes(item.player)) return item.step.word
+  if (item.player === 'yesno') return item.step.answer ? 'yes' : 'no'
+  return item.step.answer
+}
+
+export const isRight = (event, item) =>
+  event.choice !== undefined && event.choice === String(answerOf(item)).slice(0, CHOICE_LENGTH)
+
+export function firstAnswers(saved, incoming) {
+  const seen = new Set(saved.map((event) => event.index))
+  return incoming.filter((event) => !seen.has(event.index) && seen.add(event.index))
 }
