@@ -1,14 +1,10 @@
 import { PAIRS_PER_BOARD } from '../../lessons/constants/index.js'
+import { perPlay } from '../../lessons/utils/index.js'
 import { BADGE_SHARE, FRIENDS, MEDAL_SHARE, STARS_PER_FRIEND } from '../constants/index.js'
 
-const PAGE_PLAYERS = ['story', 'pick', 'cards']
-
 export function stepsTotal(content) {
-  const steps = content.steps?.length ?? 0
-  if (content.player === 'pick') return steps
-  if (!content.player || PAGE_PLAYERS.includes(content.player)) return steps
-  const available = content.player === 'match' ? Math.floor(steps / PAIRS_PER_BOARD) : steps
-  return Math.min(content.rounds ?? available, available)
+  const total = perPlay(content)
+  return content.player === 'match' ? total / PAIRS_PER_BOARD : total
 }
 
 export function starsFor(events) {
@@ -19,11 +15,8 @@ export function starsFor(events) {
 export const badgeStars = (maxStars) => Math.max(1, Math.ceil(maxStars * BADGE_SHARE))
 
 export function maxStars(content) {
-  const steps = content.steps?.length ?? 0
   if (!content.player || ['story', 'cards'].includes(content.player)) return 1
-  if (content.player === 'pick') return steps
-  const available = content.player === 'match' ? Math.floor(steps / PAIRS_PER_BOARD) : steps
-  return Math.min(content.rounds ?? available, available)
+  return stepsTotal(content)
 }
 
 export const coverOf = (content) => {

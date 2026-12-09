@@ -659,6 +659,14 @@ describe('learning rules', () => {
     expect(stepsTotal({})).toBe(0)
   })
 
+  test('pick and flashcard lessons count only the rounds one play shows', () => {
+    const steps = Array.from({ length: 10 }, () => ({}))
+    expect(stepsTotal({ player: 'pick', rounds: 5, steps })).toBe(5)
+    expect(stepsTotal({ player: 'cards', rounds: 5, steps })).toBe(5)
+    expect(maxStars({ player: 'pick', rounds: 5, steps })).toBe(5)
+    expect(badgeStars(maxStars({ player: 'pick', rounds: 5, steps }))).toBe(5)
+  })
+
   test('a badge needs nine tenths of the stars, at least one', () => {
     expect(badgeStars(10)).toBe(9)
     expect(badgeStars(2)).toBe(2)
