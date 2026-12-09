@@ -15,7 +15,7 @@ Dashboard charts, built from rows in `dashboard_charts`. The config decides whic
 - A row that fails `chartConfig` (validation) is left out and logged, never shown half-built. Changing a row (and its `updated_at`) takes effect on the next request.
 
 ## Sources (`service/index.js`)
-- `plays_by_week`: reads the `play_weeks` rollup (see `common-service/rollup`), grouped by week; children are rows, games are the sum of plays. Never reads `attempts`.
+- `plays_by_week`: reads the `play_weeks` rollup (see `common-service/rollup`), grouped by week; children are rows, games are the sum of plays. Only active children are counted, like `{children}`. Never reads `attempts`.
 - `remarks_by_week`: counts remarks per week, shared and internal.
 
 ## Scope and cache

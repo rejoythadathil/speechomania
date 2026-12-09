@@ -83,6 +83,13 @@ describe('dashboard', () => {
     expect(other.body.kpis.learning_this_week).toBe(0)
   })
 
+  test('learning this week only counts active children', async () => {
+    await db.children.update({ where: { id: fresh.id }, data: { status: 'inactive' } })
+    const { body } = await call(mentor, 'GET', '/dashboard')
+    await db.children.update({ where: { id: fresh.id }, data: { status: 'active' } })
+    expect(body.kpis).toMatchObject({ children: 0, learning_this_week: 0 })
+  })
+
   test('badges are scoped and parents get none', async () => {
     const mine = await call(otherMentor, 'GET', '/dashboard/badges')
     expect(mine.body['/children']).toBe(1)

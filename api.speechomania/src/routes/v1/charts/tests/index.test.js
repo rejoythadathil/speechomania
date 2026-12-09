@@ -85,6 +85,24 @@ describe('learning chart', () => {
     expect(wide.body.rows.at(-1).values).toEqual({ children: 1 })
   })
 
+  test('children who are not active drop out of the count, so it never exceeds the total', async () => {
+    await db.children.update({ where: { id: childB.id }, data: { status: 'inactive' } })
+    const paused = await learning(admin, { mentor: mentorB.id, period: 4 })
+    await db.children.update({ where: { id: childB.id }, data: { status: 'active' } })
+    expect(paused.body.headline.value).toBe('0 of 0')
+  })
+
+  test('mentors see only their own remarks per week', async () => {
+    await call(mentorA, 'POST', `/children/${childA.id}/remarks`, { body: 'Good week' })
+    await call(mentorB, 'POST', `/children/${childB.id}/remarks`, { body: 'Good week' })
+    await call(mentorB, 'POST', `/children/${childB.id}/remarks`, { body: 'Again' })
+    const mine = await call(mentorA, 'GET', '/dashboard/charts/remarks_by_week', null, {
+      period: 4
+    })
+    expect(mine.status).toBe(200)
+    expect(mine.body.rows.at(-1).values).toMatchObject({ internal: 1 })
+  })
+
   test('filters outside the config, or the role, are refused', async () => {
     expect((await learning(admin, { period: 7 })).status).toBe(400)
     expect((await learning(admin, { level: 'pink' })).status).toBe(400)

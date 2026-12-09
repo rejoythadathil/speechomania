@@ -16,6 +16,8 @@ import {
   remarkStats
 } from '../utils/index.js'
 
+const DAY = 86400000
+
 const childScope = (user, applied) =>
   user.role === 'mentor'
     ? { mentor_id: user.id }
@@ -32,7 +34,7 @@ async function playsByWeek(user, applied) {
       where: {
         level: applied.level ?? ALL_LEVELS,
         week: { gte: new Date(keys[0]) },
-        child: { deleted_at: null, ...scope }
+        child: { deleted_at: null, status: 'active', ...scope }
       },
       _count: { _all: true },
       _sum: { plays: true }
@@ -55,7 +57,7 @@ async function remarksByWeek(user, applied) {
   const remarks = await db.remarks.findMany({
     where: {
       deleted_at: null,
-      created_at: { gte: new Date(`${keys[0]}T00:00:00Z`) },
+      created_at: { gte: new Date(Date.parse(keys[0]) - DAY) },
       ...(user.role === 'mentor' ? { author_id: user.id } : {})
     },
     select: { created_at: true, visibility: true }
