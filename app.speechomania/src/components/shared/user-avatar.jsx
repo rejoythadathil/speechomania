@@ -6,7 +6,7 @@ import { cx } from '@/utils/cx'
 const gaze = new Style(definition)
 const cache = new Map()
 
-export function avatarUrl(seed) {
+function avatarUrl(seed) {
   if (!cache.has(seed)) {
     const svg = new Avatar(gaze, { seed }).toString()
     cache.set(seed, `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`)

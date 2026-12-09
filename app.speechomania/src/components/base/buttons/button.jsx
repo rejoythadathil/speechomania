@@ -62,11 +62,4 @@ export function Button({ variant = "primary", size = "medium", iconOnly = false,
       {!iconOnly && Trailing ? (<Trailing className={cx(styles.icon[size], directionalIconClass(Trailing))} aria-hidden/>) : null}
     </button>);
 }
-export function ButtonLink({ variant = "primary", size = "medium", iconOnly = false, leadingIcon: Leading, trailingIcon: Trailing, children, className, ref, ...props }) {
-    return (<a ref={ref} className={cx(styles.base, styles.size[size], styles.variant[variant], iconOnly && styles.iconOnlySize[size], className)} {...props}>
-      {Leading ? <Leading className={cx(styles.icon[size], directionalIconClass(Leading))} aria-hidden/> : null}
-      {!iconOnly && children !== undefined && children !== null && (<span className={styles.label[size]}>{children}</span>)}
-      {!iconOnly && Trailing ? (<Trailing className={cx(styles.icon[size], directionalIconClass(Trailing))} aria-hidden/>) : null}
-    </a>);
-}
 export const buttonStyles = styles;

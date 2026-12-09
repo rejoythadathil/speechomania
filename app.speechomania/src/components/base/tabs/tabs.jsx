@@ -1,6 +1,6 @@
 import { useDirection } from "@/components/foundations/direction/direction";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Tab as AriaTab, TabList as AriaTabList, TabPanel as AriaTabPanel, Tabs as AriaTabs, } from "react-aria-components";
+import { Tab as AriaTab, TabList as AriaTabList, Tabs as AriaTabs, } from "react-aria-components";
 import { cx } from "@/utils/cx";
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 export function Tabs({ className, ref, ...props }) {
@@ -56,7 +56,4 @@ export function Tab({ className, children, icon: Icon, count, ref, ...props }) {
             </span>)}
         </>)}
     </AriaTab>);
-}
-export function TabPanel({ className, ref, ...props }) {
-    return (<AriaTabPanel ref={ref} {...props} className={(state) => cx("outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-border-focus-ring", typeof className === "function" ? className(state) : className)}/>);
 }

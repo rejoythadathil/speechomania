@@ -26,8 +26,3 @@ export function IconButton({ icon: Icon, size = "medium", className, type = "but
       <Icon className={cx(styles.icon[size], directionalIconClass(Icon))} aria-hidden/>
     </button>);
 }
-export function IconLinkButton({ icon: Icon, size = "medium", className, ref, ...props }) {
-    return (<a ref={ref} className={cx(styles.base, styles.size[size], className)} {...props}>
-      <Icon className={cx(styles.icon[size], directionalIconClass(Icon))} aria-hidden/>
-    </a>);
-}

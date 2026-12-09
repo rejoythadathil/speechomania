@@ -1,4 +1,3 @@
-import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 import { useEffect, useRef, useState } from "react";
 import { RiArrowLeftLine, RiArrowRightLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
@@ -41,12 +40,11 @@ function useIsCompact() {
     return [ref, isCompact];
 }
 export function Pagination({ page, totalPages, onChange, siblingCount = 1, className, previousLabel = "Previous", nextLabel = "Next", "aria-label": ariaLabel = "Pagination", }) {
-    const localize = useTemplateCopy();
     const [navRef, isCompact] = useIsCompact();
     if (totalPages <= 1)
         return null;
     const pages = paginationRange(page, totalPages, isCompact ? 0 : siblingCount);
-    return localize((<nav ref={navRef} aria-label={ariaLabel} className={cx("flex w-full items-center justify-between gap-2", className)}>
+    return (<nav ref={navRef} aria-label={ariaLabel} className={cx("flex w-full items-center justify-between gap-2", className)}>
       <Button variant="secondary" size="small" iconOnly={isCompact} leadingIcon={RiArrowLeftLine} aria-label={isCompact ? previousLabel : undefined} disabled={page <= 1} onClick={() => onChange(page - 1)}>
         {isCompact ? undefined : previousLabel}
       </Button>
@@ -66,5 +64,5 @@ export function Pagination({ page, totalPages, onChange, siblingCount = 1, class
       <Button variant="secondary" size="small" iconOnly={isCompact} leadingIcon={isCompact ? RiArrowRightLine : undefined} trailingIcon={isCompact ? undefined : RiArrowRightLine} aria-label={isCompact ? nextLabel : undefined} disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
         {isCompact ? undefined : nextLabel}
       </Button>
-    </nav>));
+    </nav>);
 }
