@@ -24,6 +24,10 @@ describe('db', () => {
     expect(fromPostgres(wrap('23505'))).toMatchObject({ status: 409 })
     expect(fromPostgres(wrap('42501'))).toMatchObject({ status: 403 })
     expect(fromPostgres({ code: 'P2034' })).toMatchObject({ status: 409 })
+    const missing = await db.users
+      .update({ where: { id: crypto.randomUUID() }, data: { full_name: 'Nobody' } })
+      .catch((caught) => caught)
+    expect(fromPostgres(missing)).toMatchObject({ status: 404 })
     expect(fromPostgres(wrap('99999'))).toBeNull()
     const error = await db.users
       .findUnique({ where: { id: 'not-a-uuid' } })

@@ -25,3 +25,20 @@ test('personal data is redacted from logs', () => {
     service: 'api'
   })
 })
+
+test('personal data nested inside objects is redacted too', () => {
+  const lines = []
+  const log = pino(
+    { ...loggerOptions({ LOG_LEVEL: 'info', APP_ENV: 'local' }) },
+    { write: (line) => lines.push(JSON.parse(line)) }
+  )
+  log.info(
+    {
+      user: { email: 'parent@example.com', role: 'parent' },
+      req: { headers: { authorization: 'Bearer token' } }
+    },
+    'nested'
+  )
+  expect(lines[0].user).toEqual({ email: '[Redacted]', role: 'parent' })
+  expect(lines[0].req.headers.authorization).toBe('[Redacted]')
+})

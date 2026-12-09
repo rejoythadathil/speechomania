@@ -24,7 +24,8 @@ function shutdown(signal) {
   if (stopping) return stopping
   logger.info({ signal }, 'shutting down')
   const deadline = Bun.sleep(SHUTDOWN_MS).then(() => logger.warn('shutdown deadline passed'))
-  stopping = Promise.race([close(), deadline]).finally(() => process.exit(0))
+  const code = signal === 'uncaughtException' ? 1 : 0
+  stopping = Promise.race([close(), deadline]).finally(() => process.exit(code))
   return stopping
 }
 

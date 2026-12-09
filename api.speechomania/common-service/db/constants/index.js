@@ -5,7 +5,8 @@ export const PG_ERRORS = {
   23514: [400, 'One of the values is not allowed'],
   '22P02': [400, 'One of the values has the wrong format'],
   40001: [409, 'Someone else changed this at the same time. Try again.'],
-  42501: [403, 'This action is not allowed']
+  42501: [403, 'This action is not allowed'],
+  P2025: [404, 'Not found']
 }
 
 export const SERIAL = { isolationLevel: 'Serializable' }
