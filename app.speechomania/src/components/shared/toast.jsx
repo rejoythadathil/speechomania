@@ -22,7 +22,7 @@ export function ToastProvider({ children }) {
             title={toast.title}
             description={toast.description}
             status={toast.status}
-            autoDismissDuration={4500}
+            autoDismissDuration={toast.status === 'error' ? 0 : 4500}
             onDismiss={() => setToasts((current) => current.filter((item) => item.id !== toast.id))}
           />
         ))}
