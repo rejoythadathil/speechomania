@@ -25,7 +25,10 @@ const ENTITY_OPTIONS = [
   { id: 'user', label: 'People' },
   { id: 'lesson', label: 'Lessons' },
   { id: 'remark', label: 'Remarks' },
-  { id: 'change_request', label: 'Lesson suggestions' }
+  { id: 'change_request', label: 'Lesson suggestions' },
+  { id: 'assessment', label: 'Assessments' },
+  { id: 'attempt', label: 'Plays' },
+  { id: 'settings', label: 'Settings' }
 ]
 
 const describe = (action) => titleCase(action.split('.')[1] ?? action)
