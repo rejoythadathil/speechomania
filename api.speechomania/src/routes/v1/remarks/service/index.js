@@ -52,8 +52,7 @@ export function createRemark(user, childId, body, ctx) {
         author_id: user.id,
         body: body.body,
         visibility: body.visibility,
-        seen_at: user.role === 'admin' ? new Date() : null,
-        metadata: body.metadata ?? {}
+        seen_at: user.role === 'admin' ? new Date() : null
       },
       select: { id: true }
     })

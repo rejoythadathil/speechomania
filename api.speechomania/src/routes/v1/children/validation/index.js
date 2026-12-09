@@ -40,27 +40,23 @@ export const createBody = Joi.object({
   display_name: Joi.string().trim().min(1).max(80).required(),
   date_of_birth: dateOfBirth,
   timezone,
-  avatar_key: Joi.string().max(300).allow(null, ''),
   sensory_settings: sensorySettings.default({ motion: 'reduced', sound: 'normal', colour: 'low' }),
   consent_given: Joi.boolean()
     .valid(true)
     .required()
-    .messages({ 'any.only': 'Parental consent is required' }),
-  metadata: Joi.object().unknown(true)
+    .messages({ 'any.only': 'Parental consent is required' })
 })
 
 export const updateBody = Joi.object({
   display_name: Joi.string().trim().min(1).max(80),
   date_of_birth: dateOfBirth,
   timezone,
-  avatar_key: Joi.string().max(300).allow(null, ''),
   sensory_settings: sensorySettings,
   status: Joi.string().valid(...CHILD_STATUSES),
   pin: Joi.string()
     .pattern(/^\d{4}$/)
     .allow(null)
-    .messages({ 'string.pattern.base': 'Use 4 digits' }),
-  metadata: Joi.object().unknown(true)
+    .messages({ 'string.pattern.base': 'Use 4 digits' })
 }).min(1)
 
 export const mentorBody = Joi.object({ mentor_id: Joi.string().uuid().allow(null).required() })

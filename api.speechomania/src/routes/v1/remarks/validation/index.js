@@ -8,8 +8,7 @@ export const idParams = Joi.object({ id: Joi.string().uuid().required() })
 
 export const createBody = Joi.object({
   body: Joi.string().trim().min(1).max(5000).required(),
-  visibility: Joi.string().valid('internal', 'shared').default('internal'),
-  metadata: Joi.object().unknown(true)
+  visibility: Joi.string().valid('internal', 'shared').default('internal')
 })
 
 export const updateBody = Joi.object({

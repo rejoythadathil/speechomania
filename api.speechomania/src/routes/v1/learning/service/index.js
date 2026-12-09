@@ -396,7 +396,10 @@ export function recordProgress(user, attemptId, body, ctx) {
       attempt.assessment && body.completed
         ? scoreAttempt(events, attempt.assessment.items, settings)
         : null
-    const stars = body.completed && !attempt.assessment ? starsFor(events) : 0
+    const stars =
+      body.completed && !attempt.assessment
+        ? Math.min(starsFor(events), maxStars(attempt.lesson.content))
+        : 0
     const quiz = body.completed && !attempt.assessment ? quizResult(events) : null
     const before =
       body.completed && attempt.lesson

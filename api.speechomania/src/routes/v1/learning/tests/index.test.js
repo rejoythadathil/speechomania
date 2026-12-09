@@ -435,6 +435,28 @@ describe('game lessons', () => {
     expect(done.body).toMatchObject({ status: 'completed', steps_completed: 2, stars: 1 })
     await call(admin, 'PUT', `/children/${child.id}/lessons`, { slugs: [pick.slug] })
   })
+
+  test('a game never earns more stars than its rounds, whatever the request sends', async () => {
+    await call(admin, 'PUT', `/children/${child.id}/lessons`, { slugs: [pick.slug, shark.slug] })
+    const started = await call(parent, 'POST', `/learning/children/${child.id}/attempts`, {
+      lesson_id: shark.id
+    })
+    const events = Array.from({ length: 10 }, (_, index) => ({
+      step: 'play',
+      index: 0,
+      correct: true,
+      wrongs: 0,
+      latency_ms: 500 + index,
+      choice: 'running'
+    }))
+    const done = await call(parent, 'PATCH', `/learning/attempts/${started.body.id}`, {
+      events,
+      steps_completed: 2,
+      completed: true
+    })
+    expect(done.body).toMatchObject({ status: 'completed', stars: 2 })
+    await call(admin, 'PUT', `/children/${child.id}/lessons`, { slugs: [pick.slug] })
+  })
 })
 
 describe('attempts', () => {
