@@ -28,9 +28,9 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "ejs": "^7.0.2",
-    "firebase-admin": "14.5.0",
-    "hono": "4.13.14",
-    "joi": "18.3.0",
+    "firebase-admin": "14.6.0",
+    "hono": "4.13.24",
+    "joi": "18.3.2",
     "pdfmake": "^0.3.15",
     "pino": "10.4.0",
     "prisma": "7.10.1",
@@ -41,5 +41,10 @@
     "eslint": "10.13.0",
     "globals": "17.13.0",
     "prettier": "3.6.2"
+  },
+  "overrides": {
+    "websocket-driver": "0.8.3",
+    "fast-xml-parser": "5.12.1",
+    "cross-spawn": "7.1.2"
   }
 }
