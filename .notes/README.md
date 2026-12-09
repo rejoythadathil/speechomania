@@ -25,6 +25,11 @@ Live diagrams of roles, schema, flows and infra: https://claude.ai/artifact/D8tf
 11. [Tooling](11-tooling.md)
 12. [Backup plan, next piece of work](12-backup-plan.md)
 
+## Audits
+- [2026-12-09 code audit](audits/2026-12-09-code-audit.md): every audit so far, line-by-line findings, reuse and duplication
+- [2026-12-09 storage and S3 plan](audits/2026-12-09-storage-plan.md): buckets, paths, gaps, 12 PRs and their benchmarks
+- [2026-12-09 platform roadmap](audits/2026-12-09-platform-roadmap.md): everything the platform needs, 39 PRs in order
+
 [Decision log](decisions.md)
 
 ## Runbooks

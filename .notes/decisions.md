@@ -217,3 +217,20 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - Results pages load attempt events only for the summary, which needs them for per-question stats. The Excel export builds its rows once (`resultRows`) instead of recomputing every child's results for each page of 100.
 - New indexes for filters the screens use all the time: `attempts(lesson_id)`, `remarks(author_id, created_at)`, `remarks(created_at)`, `change_requests(requested_by, created_at)`, `audit_logs(created_at)`.
 - The remarks chart still reads `remarks` for its weeks instead of a rollup. A 12-week window is at most a few hundred rows and now uses an index; a `remark_weeks` rollup like `play_weeks` is the next step if remark volume grows.
+
+## 2026-12-09: Second audit, fixes
+- **The server owns server fields.** Clients can no longer send `metadata` for children, remarks, users or lessons; it holds server marks (`deleted`, `demo`, deletion requests, check settings). `avatar_key` on children and `audio_key` on lesson steps were never read and are gone from the inputs.
+- **Stars and totals follow what one play shows.** `steps_total` and `maxStars` use `perPlay` (rounds, or boards for match), and a finished game earns at most that many stars whatever the request sends. Before, a pick lesson with `rounds` was scored against its whole pool, so a perfect play could never earn its badge.
+- **Check-in answers are checked on the server.** The tapped `choice` is compared with the question's answer (`step.answer`, `step.word` for shark and balloons, yes/no for yesno), and only the first answer to each question counts. `first_try` is stored on every answer, so accuracy stays right when wrong tries are not collected. `wrongs` still comes from the device.
+- **A child sees a check-in score only when parents may see it.** Child mode runs on the parent's sign-in, so "child sees the score" with "parents don't" leaked the score to the parent. The settings refuse that pair, and older assessments that have it hide the score.
+- **Exit PIN:** five wrong tries per child per 15 minutes, then 429. The picker's "Parent area" link still needs no PIN; that is a product decision.
+- **Sign-out only when the server says so.** The app signs out on 401 or 403 only; a network error, timeout or 5xx at load shows a retry screen. Idle time is shared across tabs (localStorage), so an idle tab never signs out a tab in use. A blocked or removed account mid-session ends the session with a message. Token checks that fail for infrastructure reasons answer 503, not 401.
+- **Public landing data is cached for a minute** in each API process (`SHOWCASE_CACHE_SECONDS`, default 60). No Valkey, because it is public and a minute of staleness is fine.
+- **No expression index for `/verify`.** Prisma sends the JSON key as a parameter (`diff #> ARRAY[$2]`), which a Postgres expression index can't match reliably. The `(action, created_at)` index already narrows the lookup to issued reports; repeated `report.flagged` writes for the same file are skipped.
+- **Removing the demo keeps the audit log append-only.** Demo users named in audit rows are erased in place (like a purge) instead of deleted; everything else demo-tagged is deleted.
+- **A draft older than a published version cannot be published** (`staleDraft`), so restoring an old draft from Backup can't roll a lesson back. Deleted drafts are no longer counted as versions.
+- **Only lesson media can be signed:** `mediaUrl` signs `audio/` and `lessons/` keys only, and the lesson validation checks both key shapes.
+- **Re-inviting a removed person** points the admin to Backup instead of reusing the row, so a restore keeps its history.
+- **Four unused endpoints removed:** `GET /remarks/unread`, `POST /remarks/:id/seen`, `GET /change-requests/:id`, `GET /users/:id`. The API has 80 endpoints.
+- **Recording voice may take five minutes:** the app passes `timeoutMs: 300000` and nginx allows 300 s on that path only.
+- **People pickers ask for `status=active,invited`,** so a newly invited parent or mentor can be chosen.
