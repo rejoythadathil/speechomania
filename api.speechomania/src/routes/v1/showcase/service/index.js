@@ -1,6 +1,7 @@
 import { db } from '../../../../../common-service/db/service/index.js'
 import { pageArray } from '../../../../../common-service/http/utils/index.js'
 import { signAudio } from '../../../../../common-service/voice/service/index.js'
+import { config } from '../../../../../config/index.js'
 import {
   BADGE_SHARE,
   FRIENDS,
@@ -12,11 +13,18 @@ import { FREE_GAMES } from '../constants/index.js'
 import { freeGameNotFound } from '../exception/index.js'
 import { pickGames, skillOf, totals } from '../utils/index.js'
 
-const published = () =>
-  db.lessons.findMany({
+let cached = { at: 0, lessons: null }
+
+async function published() {
+  if (cached.lessons && Date.now() - cached.at < config.SHOWCASE_CACHE_SECONDS * 1000)
+    return cached.lessons
+  const lessons = await db.lessons.findMany({
     where: { status: 'published' },
     select: { slug: true, title: true, content: true }
   })
+  cached = { at: Date.now(), lessons }
+  return lessons
+}
 
 export async function summary() {
   return {

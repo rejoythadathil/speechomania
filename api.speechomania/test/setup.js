@@ -38,3 +38,4 @@ process.env.DATABASE_OWNER_URL = ownerBase.toString()
 process.env.LOG_LEVEL = 'silent'
 process.env.RATE_LIMIT_PER_MINUTE = '100000'
 process.env.PUBLIC_RATE_LIMIT_PER_MINUTE = '100000'
+process.env.SHOWCASE_CACHE_SECONDS = '0'
