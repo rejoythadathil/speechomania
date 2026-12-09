@@ -2,7 +2,7 @@ import { S3Client } from 'bun'
 import { config } from '../../../config/index.js'
 import { BUCKET_EXISTS_STATUS } from '../constants/index.js'
 import { bucketNotCreated, storageNotConfigured } from '../exception/index.js'
-import { createBucketRequest } from '../utils/index.js'
+import { createBucketRequest, signableKey } from '../utils/index.js'
 
 const settings = {
   endpoint: config.S3_ENDPOINT,
@@ -18,7 +18,7 @@ export const mediaReady = Boolean(
 export const media = mediaReady ? new S3Client(settings) : null
 
 export function mediaUrl(key) {
-  if (!media || !key) return null
+  if (!media || !signableKey(key)) return null
   return media.presign(key, { expiresIn: config.MEDIA_URL_TTL_SECONDS })
 }
 

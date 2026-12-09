@@ -1,5 +1,7 @@
 import { createHash, createHmac } from 'node:crypto'
-import { SIGNATURE_ALGORITHM } from '../constants/index.js'
+import { SIGNABLE_KEY, SIGNATURE_ALGORITHM } from '../constants/index.js'
+
+export const signableKey = (key) => typeof key === 'string' && SIGNABLE_KEY.test(key)
 
 const hmac = (key, text) => createHmac('sha256', key).update(text).digest()
 const sha256 = (text) => createHash('sha256').update(text).digest('hex')
