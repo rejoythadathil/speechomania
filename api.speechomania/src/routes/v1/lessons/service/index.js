@@ -21,6 +21,7 @@ import {
   onlyDraftsEditable,
   onlyDraftsPublishable,
   slugTaken,
+  staleDraft,
   voiceUnavailable
 } from '../exception/index.js'
 import { MIN_ACTIVITIES } from '../constants/index.js'
@@ -56,6 +57,7 @@ export async function findLesson(tx, user, id) {
     select: fields
   })
   if (!lesson) throw lessonNotFound()
+  signAudio(lesson.content)
   return lessonView(lesson)
 }
 
@@ -100,7 +102,10 @@ export async function listLessons(user, { status, level, q, ...window }) {
   )
   const counts = await db.lessons.groupBy({
     by: ['slug', 'status'],
-    where: { slug: { in: page.items.map((lesson) => lesson.slug) } },
+    where: {
+      slug: { in: page.items.map((lesson) => lesson.slug) },
+      status: { not: SOFT_DELETED }
+    },
     _count: { _all: true }
   })
   return {
@@ -122,7 +127,7 @@ export async function listVersions(user, id, window) {
   return pageOf(
     db.lessons,
     {
-      where: { slug: lesson.slug },
+      where: { slug: lesson.slug, status: { not: SOFT_DELETED } },
       select: {
         id: true,
         version: true,
@@ -139,15 +144,19 @@ export async function listVersions(user, id, window) {
 
 export function createLesson(user, body, ctx) {
   return db.$transaction(async (tx) => {
-    if (await tx.lessons.count({ where: { slug: body.slug } })) throw slugTaken()
+    if (await tx.lessons.count({ where: { slug: body.slug, status: { not: SOFT_DELETED } } }))
+      throw slugTaken()
+    const { _max } = await tx.lessons.aggregate({
+      where: { slug: body.slug },
+      _max: { version: true }
+    })
     const { id } = await tx.lessons.create({
       data: {
         slug: body.slug,
-        version: 1,
+        version: (_max.version ?? 0) + 1,
         title: body.title,
         content: body.content,
-        created_by: user.id,
-        metadata: body.metadata ?? {}
+        created_by: user.id
       },
       select: { id: true }
     })
@@ -173,14 +182,11 @@ export function updateLesson(user, id, body, ctx) {
   return serial(async (tx) => {
     const current = await findRaw(tx, id)
     if (current.status !== 'draft') throw onlyDraftsEditable()
-    await tx.lessons.update({
-      where: { id },
-      data: {
-        title: body.title,
-        content: body.content,
-        metadata: { ...current.metadata, ...body.metadata }
-      }
-    })
+    const title = body.title ?? current.title
+    const content = body.content ?? current.content
+    if (title === current.title && Bun.deepEquals(content, current.content))
+      return findLesson(tx, user, id)
+    await tx.lessons.update({ where: { id }, data: { title, content } })
     await audit(tx, {
       actor: user,
       action: 'lesson.updated',
@@ -249,8 +255,12 @@ export function publishLesson(user, id, ctx) {
     if (!steps) throw noSteps()
     if (perPlay(current.content) < MIN_ACTIVITIES)
       throw tooFewActivities(perPlay(current.content), MIN_ACTIVITIES)
+    const newer = await tx.lessons.count({
+      where: { slug: current.slug, version: { gt: current.version }, status: { not: SOFT_DELETED } }
+    })
+    if (newer) throw staleDraft()
     await tx.lessons.updateMany({
-      where: { slug: current.slug, status: 'published' },
+      where: { slug: current.slug, status: { in: ['published', 'archived'] } },
       data: { status: 'superseded' }
     })
     await tx.lessons.update({
@@ -273,10 +283,16 @@ export function setCheck(user, id, { enabled, questions }, ctx) {
   return serial(async (tx) => {
     const current = await findRaw(tx, id)
     if (!['draft', 'published'].includes(current.status)) throw onlyCurrentChecks()
-    await tx.lessons.update({
-      where: { id },
-      data: { metadata: { ...current.metadata, check: { enabled, questions } } }
-    })
+    const check = { enabled, questions }
+    await tx.lessons.update({ where: { id }, data: { metadata: { ...current.metadata, check } } })
+    const draft =
+      current.status === 'published' &&
+      (await tx.lessons.findFirst({ where: { slug: current.slug, status: 'draft' } }))
+    if (draft)
+      await tx.lessons.update({
+        where: { id: draft.id },
+        data: { metadata: { ...draft.metadata, check } }
+      })
     await audit(tx, {
       actor: user,
       action: 'lesson.check_changed',
@@ -360,7 +376,6 @@ export async function removeLesson(user, id, ctx) {
 
 export async function getLesson(user, id) {
   const lesson = await findLesson(db, user, id)
-  signAudio(lesson.content)
   const after = lesson.content.after
     ? await db.lessons.findFirst({
         where: { slug: lesson.content.after, ...(await visible(db, user)) },
