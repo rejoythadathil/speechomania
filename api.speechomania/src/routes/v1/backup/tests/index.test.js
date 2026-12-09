@@ -88,6 +88,16 @@ describe('soft delete and restore', () => {
     expect((await call(admin, 'GET', `/users/${other.id}`)).body.status).toBe('active')
   })
 
+  test('a child still in Backup gets its mentor back when the mentor is restored', async () => {
+    const other = await makeUser('mentor')
+    const child = await makeChild(parent, admin, other)
+    await call(admin, 'DELETE', `/children/${child.id}`)
+    await call(admin, 'DELETE', `/users/${other.id}`)
+    await call(admin, 'POST', `/backup/people/${other.id}/restore`)
+    await call(admin, 'POST', `/backup/children/${child.id}/restore`)
+    expect((await call(admin, 'GET', `/children/${child.id}`)).body.mentor_id).toBe(other.id)
+  })
+
   test('a deleted draft lesson is hidden, and cannot come back over a newer draft', async () => {
     const lesson = await makePublishedLesson(admin)
     const draft = await call(admin, 'POST', `/lessons/${lesson.id}/draft`)
