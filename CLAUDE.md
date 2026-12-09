@@ -45,6 +45,9 @@ One repo (github.com/rejoythadathil/speechomania) with three apps: `api.speechom
 - Record each asset's source, licence and download URL in `.notes/assets.md` when it is added. No licence, no use.
 - Missing an asset? Find and download one, or ask. Never draw a stand-in.
 
+## Investigation scripts
+- One-off questions about the code or data are answered with checks in `api.speechomania/doctor/`, following the rules in its README: read-only, no personal data or secrets in the output, one question per file. Throwaway queries and any output (exports, screenshots, browser traces) go in `api.speechomania/doctor/out/` (ignored) or the system temp folder, never next to app code, and are deleted afterwards.
+
 ## Local
 - Stack: `deploy.speechomania/dev` (Postgres :7101, Valkey :7102, RustFS :7103, Firebase emulator :7105).
 - API :4100 (`bun server.js`), app :5173 (`bun run dev`).

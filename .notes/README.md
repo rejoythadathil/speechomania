@@ -20,7 +20,7 @@ Live diagrams of roles, schema, flows and infra: https://claude.ai/artifact/D8tf
 6. [Deployment: nginx, load balancer, releases](06-deployment.md)
 7. [Security and compliance](07-security-compliance.md)
 8. [Backup and recovery](08-backup-recovery.md)
-9. [Database](09-database.md) and [schema.sql](schema.sql)
+9. [Database](09-database.md) (the schema itself is `api.speechomania/prisma/schema.prisma`)
 10. [Folder structure](10-folder-structure.md)
 11. [Tooling](11-tooling.md)
 12. [Backup plan, next piece of work](12-backup-plan.md)

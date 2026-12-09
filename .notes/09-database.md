@@ -1,5 +1,5 @@
 # Database schema
-The schema is defined in `api.speechomania/prisma/schema.prisma`; the first migration (`prisma/migrations/20261025000000_init`) is the SQL in [`schema.sql`](schema.sql). It has **8 data tables** (the eighth, `assessments`, was added on 2026-11-01) and, since 2026-12-07, a config table (`dashboard_charts`) and a rollup table (`play_weeks`) for the dashboard.
+The schema is defined in `api.speechomania/prisma/schema.prisma`; every change since is a migration in `prisma/migrations/`. Those two are the only source of truth for the tables; there is no separate SQL copy. It has **8 data tables** (the eighth, `assessments`, was added on 2026-11-01) and, since 2026-12-07, a config table (`dashboard_charts`) and a rollup table (`play_weeks`) for the dashboard.
 
 | Table | Holds | Replaces |
 |-------|-------|----------|
