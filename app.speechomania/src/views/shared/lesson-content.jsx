@@ -7,7 +7,7 @@ import { ListFooter } from '@/components/shared/list-footer.jsx'
 import { Panel } from '@/components/shared/panel.jsx'
 
 const STEPS_PER_PAGE = 12
-const PAIRS_PER_BOARD = 3
+export const PAIRS_PER_BOARD = 3
 
 const LINE_LABELS = {
   intro: 'Start',
@@ -16,7 +16,10 @@ const LINE_LABELS = {
   skip: 'Moving on',
   yes: 'Right answer',
   outro: 'End',
-  reward: 'Reward'
+  reward: 'Reward',
+  medal: 'Medal',
+  sticker: 'Star',
+  rest: 'Break between sets'
 }
 
 const playerOf = (content) => content.player ?? 'story'

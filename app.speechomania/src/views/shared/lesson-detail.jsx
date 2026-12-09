@@ -31,7 +31,8 @@ import { api } from '@/services/api.js'
 import { formatDate, formatDateTime } from '@/utils/format'
 import { Art } from '@/components/child/art.jsx'
 import { LessonPreview } from '@/views/child/preview-player.jsx'
-import { GamePanel, LinesPanel, StepsPanel } from './lesson-content.jsx'
+import { GamePanel, LinesPanel, PAIRS_PER_BOARD, StepsPanel } from './lesson-content.jsx'
+import { draftChanged, playOptions, withKeys } from './lesson-draft.js'
 
 function StepFacts({ step }) {
   const facts = []
@@ -43,8 +44,6 @@ function StepFacts({ step }) {
   facts.push(step.audio?.key ? 'Voice ready' : 'No voice yet')
   return <p className="text-body-2-regular text-text-tertiary">{facts.join(' · ')}</p>
 }
-
-const SHOW_OPTIONS = [5, 10, 15, 20, 25, 30, 40]
 
 const wordsOf = (text) =>
   text
@@ -93,27 +92,35 @@ function CardFields({ step, onChange }) {
   )
 }
 
-function StepEditor({ lesson, onSaved }) {
+function StepEditor({ lesson, onSaved, onDirty }) {
   const notify = useToast()
   const player = lesson.content.player ?? 'story'
   const cards = player === 'cards'
   const [title, setTitle] = useState(lesson.title)
   const [rounds, setRounds] = useState(lesson.content.rounds ?? null)
-  const [steps, setSteps] = useState(() =>
-    lesson.content.steps.map((step) => ({ key: crypto.randomUUID(), ...step }))
-  )
+  const [steps, setSteps] = useState(() => withKeys(lesson.content.steps))
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(null)
 
   const canAdd = player === 'story' || cards
   const pool = steps.filter((step) => step.text.trim()).length
-  const showOptions = [
-    ...SHOW_OPTIONS.filter((count) => count < pool).map((count) => ({
-      id: String(count),
-      label: `${count} each play`
-    })),
-    { id: 'all', label: `All ${pool} each play` }
-  ]
+  const { limit, options: showOptions } = playOptions(player, pool, PAIRS_PER_BOARD)
+  const dirty = draftChanged(lesson, { title, rounds, steps })
+
+  useEffect(() => onDirty(dirty), [dirty, onDirty])
+  useEffect(() => () => onDirty(false), [onDirty])
+
+  function adopt(saved) {
+    setTitle(saved.title)
+    setRounds(saved.content.rounds ?? null)
+    setSteps((current) =>
+      withKeys(
+        saved.content.steps,
+        current.map((step) => step.key)
+      )
+    )
+    onSaved(saved)
+  }
   const change = (key, patch) =>
     setSteps((current) => current.map((step) => (step.key === key ? { ...step, ...patch } : step)))
   const update = (key, text) =>
@@ -144,14 +151,14 @@ function StepEditor({ lesson, onSaved }) {
       const { rounds: _rounds, ...rest } = lesson.content
       const content = {
         ...rest,
-        ...(rounds && rounds < kept.length ? { rounds } : {}),
+        ...(rounds && rounds < limit ? { rounds } : {}),
         steps: kept.map(({ key: _key, ...step }) => step)
       }
       const saved = await api(`/lessons/${lesson.id}`, {
         method: 'PATCH',
         body: { title, content }
       })
-      onSaved(saved)
+      adopt(saved)
       return saved
     } catch (caught) {
       setError(caught)
@@ -162,17 +169,15 @@ function StepEditor({ lesson, onSaved }) {
   }
 
   async function recordVoice() {
-    if (!(await save())) return
+    if (dirty && !(await save())) return
     setPending(true)
+    setError(null)
     try {
-      const voiced = await api(`/lessons/${lesson.id}/voice`, { method: 'POST' })
-      const audioOf = new Map(voiced.content.steps.map((step) => [step.text, step.audio]))
-      setSteps((current) =>
-        current.map((step) =>
-          audioOf.get(step.text) ? { ...step, audio: audioOf.get(step.text) } : step
-        )
-      )
-      onSaved(voiced)
+      const voiced = await api(`/lessons/${lesson.id}/voice`, {
+        method: 'POST',
+        timeoutMs: 300000
+      })
+      adopt(voiced)
       notify(
         voiced.voiced.lines
           ? `Voice recorded for ${voiced.voiced.lines} ${voiced.voiced.lines === 1 ? 'line' : 'lines'}`
@@ -198,7 +203,7 @@ function StepEditor({ lesson, onSaved }) {
           <Button variant="secondary" onClick={recordVoice} disabled={pending}>
             Record voice
           </Button>
-          <Button onClick={save} disabled={pending}>
+          <Button onClick={save} disabled={pending || !dirty}>
             {pending ? 'Saving…' : 'Save draft'}
           </Button>
         </span>
@@ -212,7 +217,7 @@ function StepEditor({ lesson, onSaved }) {
             label="Each play shows"
             className="flex w-60 flex-col gap-1"
             options={showOptions}
-            value={rounds && rounds < pool ? String(rounds) : 'all'}
+            value={rounds && rounds < limit ? String(rounds) : 'all'}
             onChange={(value) => setRounds(value === 'all' ? null : Number(value))}
           />
         )}
@@ -368,8 +373,7 @@ function FlowPanel({ lesson, editable, onChanged }) {
   async function save(check) {
     setPending(true)
     try {
-      await api(`/lessons/${lesson.id}/check`, { method: 'PATCH', body: check })
-      onChanged()
+      onChanged(await api(`/lessons/${lesson.id}/check`, { method: 'PATCH', body: check }))
       notify(check.enabled ? 'Questions at the end are on' : 'Questions at the end are off')
     } catch (error) {
       notify(error.message, { status: 'error' })
@@ -456,6 +460,8 @@ export function LessonDetailView() {
   const [data, setData] = useState(null)
   const [modal, setModal] = useState(null)
   const [previewing, setPreviewing] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  const adopt = (saved) => setData((current) => ({ ...current, ...saved }))
 
   useEffect(() => setData(lesson.data), [lesson.data])
 
@@ -514,8 +520,27 @@ export function LessonDetailView() {
                     <Button variant="secondary" onClick={() => setModal('delete')}>
                       Delete draft
                     </Button>
-                    <Button onClick={() => setModal('publish')}>Publish</Button>
+                    <Button onClick={() => setModal('publish')} disabled={dirty}>
+                      Publish
+                    </Button>
+                    {dirty ? (
+                      <span className="self-center text-body-2-regular text-text-tertiary">
+                        Save the draft to publish it
+                      </span>
+                    ) : null}
                   </>
+                ) : null}
+                {isAdmin && data.status === 'archived' ? (
+                  <Button
+                    leadingIcon={RiGitBranchLine}
+                    onClick={() =>
+                      action('/draft', 'Editable copy created').catch((error) =>
+                        notify(error.message, { status: 'error' })
+                      )
+                    }
+                  >
+                    Make a new draft
+                  </Button>
                 ) : null}
                 {isAdmin && data.status === 'published' ? (
                   <>
@@ -546,8 +571,9 @@ export function LessonDetailView() {
                   <StepEditor
                     key={`editor-${data.id}`}
                     lesson={data}
+                    onDirty={setDirty}
                     onSaved={(saved) => {
-                      setData(saved)
+                      adopt(saved)
                       notify('Draft saved')
                     }}
                   />
@@ -562,7 +588,7 @@ export function LessonDetailView() {
                 <FlowPanel
                   lesson={data}
                   editable={isAdmin && ['draft', 'published'].includes(data.status)}
-                  onChanged={lesson.reload}
+                  onChanged={adopt}
                 />
                 {isAdmin ? (
                   <Panel
