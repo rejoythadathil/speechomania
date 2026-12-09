@@ -5,6 +5,7 @@ import { editedInAdmin } from '../service/index.js'
 import { learnCards, perPlay, versionSummary } from '../utils/index.js'
 import { audioKey, voiceReady } from '../../../../../common-service/voice/service/index.js'
 import { media } from '../../../../../common-service/storage/service/index.js'
+import { removeDemo } from '../../../../../seeds/demo-remove.js'
 
 let admin, mentor, parent
 
@@ -339,6 +340,47 @@ describe('lessons', () => {
   test('the app database role cannot change the audit log', async () => {
     const error = await db.audit_logs.deleteMany().catch((e) => e)
     expect(error.meta.driverAdapterError.cause.originalCode).toBe('42501')
+  })
+
+  test('the demo can be removed by the app role, keeping the audit log', async () => {
+    const demoUser = (role) =>
+      db.users.create({
+        data: {
+          email: `demo.${role}.${crypto.randomUUID().slice(0, 8)}@test.speechomania.local`,
+          full_name: `Demo ${role}`,
+          role,
+          metadata: { demo: true }
+        }
+      })
+    const mentorRow = await demoUser('mentor')
+    const parentRow = await demoUser('parent')
+    const child = await db.children.create({
+      data: {
+        parent_id: parentRow.id,
+        mentor_id: mentorRow.id,
+        display_name: 'Demo child',
+        consent_version: 'test',
+        metadata: { demo: true }
+      }
+    })
+    await db.audit_logs.create({
+      data: {
+        actor_id: mentorRow.id,
+        action: 'child.viewed',
+        entity_type: 'child',
+        entity_id: child.id,
+        metadata: { demo: true }
+      }
+    })
+    const counts = await removeDemo(db)
+    expect(counts).toMatchObject({ users: 2, children: 1 })
+    expect(await db.children.count({ where: { id: child.id } })).toBe(0)
+    expect(await db.users.count({ where: { id: parentRow.id } })).toBe(0)
+    const kept = await db.users.findUnique({ where: { id: mentorRow.id } })
+    expect(kept).toMatchObject({ status: 'disabled', firebase_uid: null })
+    expect(kept.deleted_at).not.toBeNull()
+    expect(kept.metadata.demo).toBeUndefined()
+    expect(await db.audit_logs.count({ where: { actor_id: mentorRow.id } })).toBe(1)
   })
 })
 
