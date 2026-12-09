@@ -10,7 +10,7 @@ Sign-in sessions end on their own. A session is one Firebase sign-in: the user's
 
 | File | Exports |
 |---|---|
-| `service/index.js` | `touchSession(uid, signedInAt, now)`, `endSession(uid, signedInAt)`, `sessionInfo(signedInAt)` (`idle_minutes`, `expires_at`) |
+| `service/index.js` | `touchSession(uid, signedInAt, now, starting)` (`starting` is set by signup: a session not yet seen counts as open, so a family that waited on the welcome form is not signed out right after signing up), `endSession(uid, signedInAt)`, `sessionInfo(signedInAt)` (`idle_minutes`, `expires_at`) |
 | `utils/index.js` | `sessionExpired({ signedInAt, now, mark, idleMinutes, maxHours })`, `expiresAt` |
 | `constants/index.js` | key prefix and the `active`/`ended` marks |
 

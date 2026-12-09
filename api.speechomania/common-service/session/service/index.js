@@ -7,7 +7,7 @@ import { expiresAt, sessionExpired } from '../utils/index.js'
 const limits = { idleMinutes: config.SESSION_IDLE_MINUTES, maxHours: config.SESSION_MAX_HOURS }
 const keyOf = (uid, signedInAt) => `${SESSION_PREFIX}:${uid}:${signedInAt}`
 
-export async function touchSession(uid, signedInAt, now = Date.now()) {
+export async function touchSession(uid, signedInAt, now = Date.now(), starting = false) {
   const key = keyOf(uid, signedInAt)
   let mark = ACTIVE
   try {
@@ -15,7 +15,8 @@ export async function touchSession(uid, signedInAt, now = Date.now()) {
   } catch (error) {
     logger.warn({ err: error }, 'session store unavailable')
   }
-  if (sessionExpired({ signedInAt, now, mark, ...limits })) return false
+  if (sessionExpired({ signedInAt, now, mark: starting ? (mark ?? ACTIVE) : mark, ...limits }))
+    return false
   try {
     await valkey.set(key, ACTIVE, 'EX', limits.idleMinutes * 60)
   } catch (error) {
