@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ART, FISH, StepArt } from '@/components/child/art.jsx'
 import { cx } from '@/utils/cx'
 import { useShake } from './parts.jsx'
@@ -25,6 +25,8 @@ export function SharkGame(props) {
   const [chomp, setChomp] = useState(false)
   const [fed, setFed] = useState(wins)
   const { shaking, shake, stop } = useShake()
+  const chomping = useRef(null)
+  useEffect(() => () => clearTimeout(chomping.current), [])
 
   function feed(option, index, event) {
     if (!round.open || eaten) return
@@ -40,7 +42,7 @@ export function SharkGame(props) {
       left: mouth.left - area.left + mouth.width * 0.72 - fish.width / 2,
       top: mouth.top - area.top + mouth.height * 0.45 - fish.height / 2
     })
-    setTimeout(() => {
+    chomping.current = setTimeout(() => {
       setChomp(true)
       setFed(wins + 1)
       round.right(shark.current, option.word)

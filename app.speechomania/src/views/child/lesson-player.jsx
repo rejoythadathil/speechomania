@@ -49,13 +49,18 @@ export function useAttempt(start) {
     const id = attempt.current
     pending.current = [...pending.current, ...body.events]
     queue.current = queue.current.then(async () => {
-      const events = pending.current.slice(0, MAX_EVENTS)
-      const save = () =>
-        api(`/learning/attempts/${id}`, { method: 'PATCH', body: { ...body, events } })
-      try {
+      const patch = async (part) => {
+        const events = pending.current.slice(0, MAX_EVENTS)
+        const save = () =>
+          api(`/learning/attempts/${id}`, { method: 'PATCH', body: { ...part, events } })
         const saved = await (body.completed ? withRetry(save) : save())
         pending.current = pending.current.slice(events.length)
         return saved
+      }
+      try {
+        while (body.completed && pending.current.length > MAX_EVENTS)
+          await patch({ ...body, completed: false })
+        return await patch(body)
       } catch {
         return false
       }

@@ -5,7 +5,7 @@ import styles from './games.module.css'
 
 const TRIES = 2
 
-export function SayGame({ page, step, voice, celebrate, onDone }) {
+export function SayGame({ page, step, voice, celebrate, onDone, onSettled }) {
   const { speak } = voice
   const [tries, setTries] = useState(0)
   const [said, setSaid] = useState(false)
@@ -26,8 +26,9 @@ export function SayGame({ page, step, voice, celebrate, onDone }) {
 
   async function finish(correct, line, wrongs) {
     closed.current = true
+    onSettled?.()
     const latency = Math.round(performance.now() - shownAt.current)
-    await speak(line)
+    if (line) await speak(line)
     setTimeout(() => onDone({ correct, wrongs, latency_ms: latency }), 500)
   }
 
