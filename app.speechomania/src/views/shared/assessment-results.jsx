@@ -383,7 +383,7 @@ export function AssignPanel({ assessment, onAssigned }) {
     try {
       await api(`/assessments/${assessment.id}/assignments`, {
         method: 'POST',
-        body: { child_ids: children.map((child) => child.id), due_on: dueOn || null }
+        body: { child_ids: children.map((child) => child.id), ...(dueOn ? { due_on: dueOn } : {}) }
       })
       notify(`Assigned to ${children.length} ${children.length === 1 ? 'child' : 'children'}`)
       setChildren([])
@@ -404,11 +404,12 @@ export function AssignPanel({ assessment, onAssigned }) {
           key={pickerKey}
           label="Add a child"
           placeholder="Search children"
-          onChange={(id) => {
+          onChange={(id, item) => {
             setPickerKey((current) => current + 1)
-            if (children.some((child) => child.id === id)) return
-            api(`/children/${id}`).then((child) =>
-              setChildren((current) => [...current, { id, name: child.display_name }])
+            setChildren((current) =>
+              current.some((child) => child.id === id)
+                ? current
+                : [...current, { id, name: item?.label ?? '' }]
             )
           }}
         />

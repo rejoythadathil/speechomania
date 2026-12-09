@@ -16,9 +16,10 @@ const bar = (done, total, width = BAR_WIDTH) =>
   Math.round(total ? Math.min(1, done / total) * width : 0)
 
 function checkResult(row) {
-  if (row.status !== 'completed') return '—'
+  if (row.result_status !== 'completed') return '—'
   if (row.score_hidden) return 'Seen by the mentor'
   const latest = row.latest ?? {}
+  if (latest.score == null) return '—'
   return `${latest.score} of ${latest.max_score} (${latest.percent}%)`
 }
 
@@ -67,7 +68,7 @@ export function progressData({ learner, lessons, assessments, remarks, parentNam
     groups: gameGroups(lessons),
     assessments: assessments.map((row) => ({
       title: row.title,
-      status: wordsOf(row.status),
+      status: wordsOf(row.result_status),
       result: checkResult(row)
     })),
     remarks: remarks.slice(0, MAX_REMARKS).map((remark) => ({

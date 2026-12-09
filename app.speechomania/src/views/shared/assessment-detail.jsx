@@ -60,7 +60,17 @@ const toInput = ({ lesson_id: lessonId, step_index: stepIndex, points }) => ({
   ...(points ? { points } : {})
 })
 
-function DraftEditor({ assessment, onSaved }) {
+const draftOf = ({ title, description, settings, items }) =>
+  JSON.stringify([title.trim(), (description ?? '').trim(), settings, items.map(toInput)])
+
+const questionErrors = (error) =>
+  Object.fromEntries(
+    (error?.details ?? [])
+      .filter((detail) => detail.field.startsWith('items.'))
+      .map((detail) => [Number(detail.field.split('.')[1]), detail.message])
+  )
+
+function DraftEditor({ assessment, onSaved, onDirty }) {
   const notify = useToast()
   const [title, setTitle] = useState(assessment.title)
   const [description, setDescription] = useState(assessment.description ?? '')
@@ -68,6 +78,14 @@ function DraftEditor({ assessment, onSaved }) {
   const [settings, setSettings] = useState(assessment.settings)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(null)
+  const dirty = draftOf({ title, description, settings, items }) !== draftOf(assessment)
+
+  useEffect(() => onDirty(dirty), [dirty, onDirty])
+
+  function changeItems(next) {
+    setItems(next)
+    setError(null)
+  }
 
   async function save() {
     setPending(true)
@@ -114,7 +132,8 @@ function DraftEditor({ assessment, onSaved }) {
         <QuestionsEditor
           items={items}
           defaultPoints={settings.scoring.points}
-          onChange={setItems}
+          errors={questionErrors(error)}
+          onChange={changeItems}
         />
       </div>
       <SettingsPanel settings={settings} onChange={setSettings} />
@@ -133,6 +152,7 @@ export function AssessmentDetailView() {
   const [modal, setModal] = useState(null)
   const [previewing, setPreviewing] = useState(false)
   const [version, setVersion] = useState(0)
+  const [dirty, setDirty] = useState(false)
 
   useEffect(() => setData(resource.data), [resource.data])
 
@@ -196,7 +216,13 @@ export function AssessmentDetailView() {
                     <Button variant="secondary" onClick={() => setModal('delete')}>
                       Delete draft
                     </Button>
-                    <Button onClick={() => setModal('publish')}>Publish</Button>
+                    <Button
+                      onClick={() => setModal('publish')}
+                      disabled={dirty}
+                      title={dirty ? 'Save the draft before publishing' : undefined}
+                    >
+                      Publish
+                    </Button>
                   </>
                 ) : null}
                 {isAdmin && data.status === 'published' ? (
@@ -208,7 +234,14 @@ export function AssessmentDetailView() {
             </header>
 
             {isAdmin && data.status === 'draft' ? (
-              <DraftEditor key={data.id} assessment={data} onSaved={setData} />
+              <>
+                {dirty ? (
+                  <p className="text-body-2-regular text-text-tertiary">
+                    You have unsaved changes. Save the draft before publishing.
+                  </p>
+                ) : null}
+                <DraftEditor key={data.id} assessment={data} onSaved={setData} onDirty={setDirty} />
+              </>
             ) : (
               <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
                 <div className="flex min-w-0 flex-col gap-2.5">
@@ -239,7 +272,7 @@ export function AssessmentDetailView() {
               onOpenChange={() => setModal(null)}
               tone="primary"
               title="Publish this assessment?"
-              message="Save the draft first. Once published, its questions and settings are fixed and mentors can assign it."
+              message="Once published, its questions and settings are fixed and mentors can assign it."
               confirmLabel="Publish"
               onConfirm={() => act('/publish', 'POST', 'Assessment published')}
             />

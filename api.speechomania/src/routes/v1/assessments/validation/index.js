@@ -32,11 +32,13 @@ const settings = Joi.object({
   play: flags(DEFAULT_SETTINGS.play),
   collect: flags(DEFAULT_SETTINGS.collect),
   visibility: flags(DEFAULT_SETTINGS.visibility)
-}).custom((value, helpers) =>
-  value.scoring.retry_points <= value.scoring.points
-    ? value
-    : helpers.message('Points for a later try cannot be more than points for a first try')
-)
+}).custom((value, helpers) => {
+  if (value.scoring.retry_points > value.scoring.points)
+    return helpers.message('Points for a later try cannot be more than points for a first try')
+  if (value.visibility.child_score && !value.visibility.parent_score)
+    return helpers.message('The child can only see the score when parents can see it too')
+  return value
+})
 
 const items = Joi.array()
   .items(

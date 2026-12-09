@@ -1,6 +1,6 @@
 import { RiAddLine, RiClipboardLine, RiSearchLine } from '@remixicon/react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/base/buttons/button'
 import { Input } from '@/components/base/input/input'
 import {
@@ -90,6 +90,11 @@ function NewAssessmentModal({ isOpen, onOpenChange }) {
 }
 
 export function AssessmentsView() {
+  const [params] = useSearchParams()
+  return <AssessmentsList key={params.get('q') ?? ''} />
+}
+
+function AssessmentsList() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const isAdmin = user.role === 'admin'

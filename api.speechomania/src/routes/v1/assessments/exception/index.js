@@ -18,3 +18,6 @@ export const notAssignable = () => new HttpError(409, 'Only published assessment
 
 export const questionsUnavailable = (details) =>
   new HttpError(400, 'Some questions cannot be used', details)
+
+export const childNotActive = () =>
+  new HttpError(409, 'Assessments can only be given to active children')

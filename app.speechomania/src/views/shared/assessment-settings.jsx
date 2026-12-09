@@ -46,7 +46,7 @@ const FLAGS = [
     group: 'visibility',
     items: [
       ['parent_score', 'Parents'],
-      ['child_score', 'The child, on the last screen']
+      ['child_score', 'The child, on the last screen (only when parents see it)']
     ]
   }
 ]
@@ -60,8 +60,13 @@ export function SettingsPanel({ settings, onChange }) {
   const editable = Boolean(onChange)
 
   function set(group, name, value) {
-    onChange({ ...settings, [group]: { ...settings[group], [name]: value } })
+    const next = { ...settings, [group]: { ...settings[group], [name]: value } }
+    if (!next.visibility.parent_score) next.visibility = { ...next.visibility, child_score: false }
+    onChange(next)
   }
+
+  const locked = (group, name) =>
+    group === 'visibility' && name === 'child_score' && !settings.visibility.parent_score
 
   function setNumber(field, text) {
     if (text === '' && field.optional) return set(field.group, field.name, null)
@@ -123,7 +128,7 @@ export function SettingsPanel({ settings, onChange }) {
                 key={name}
                 size="sm"
                 isSelected={settings[section.group][name]}
-                isDisabled={!editable}
+                isDisabled={!editable || locked(section.group, name)}
                 onChange={(value) => set(section.group, name, value)}
               >
                 {label}
