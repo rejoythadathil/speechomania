@@ -19,6 +19,7 @@ Every audit run on the platform so far, newest last.
 | 2026-12-08 | Backup audit | `08-backup-recovery.md` against what `deploy.speechomania` does | 8 gaps, plan in [12-backup-plan.md](../12-backup-plan.md) |
 | 2026-12-09 | Line-by-line code audit | This document: imports, endpoints, every Prisma call, Valkey use, architecture rules, duplication, dead code, bugs | 2 high, 63 medium, about 220 low (section 3); storage in the companion plan |
 | 2026-12-09 | Second pass, code as the only source of truth | Eight reviewers, every line, flows traced from the tap to the database and back, no comparison with docs | 14 high, 57 medium, about 125 low (section 10); fixed on 13 branches, merged into `review-all` |
+| 2026-12-09 | Security review | What each credential unlocks, token storage and leaks (URLs, logs, storage, bundle, git history), open ports, server login, known vulnerable packages | No leak found; dependency advisories 24 and 17 down to 5 and 4 with none critical; gaps ranked in [the security review](2026-12-09-security.md) |
 
 ## 2. How this audit was done
 

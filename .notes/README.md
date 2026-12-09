@@ -27,8 +27,9 @@ Live diagrams of roles, schema, flows and infra: https://claude.ai/artifact/D8tf
 
 ## Audits
 - [2026-12-09 code audit](audits/2026-12-09-code-audit.md): every audit so far, line-by-line findings, reuse and duplication
-- [2026-12-09 storage and S3 plan](audits/2026-12-09-storage-plan.md): buckets, paths, gaps, 12 PRs and their benchmarks
-- [2026-12-09 platform roadmap](audits/2026-12-09-platform-roadmap.md): everything the platform needs, 39 PRs in order
+- [2026-12-09 storage and S3 plan](audits/2026-12-09-storage-plan.md): buckets, the library layout, gaps, 13 PRs and their benchmarks
+- [2026-12-09 security review](audits/2026-12-09-security.md): what each credential unlocks if stolen, what was checked for leaks, gaps in order
+- [2026-12-09 platform roadmap](audits/2026-12-09-platform-roadmap.md): everything the platform needs, 43 PRs in order
 
 [Decision log](decisions.md)
 

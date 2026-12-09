@@ -19,6 +19,7 @@ Phase 2 is done, and so is most of what the second audit found (see section 10 o
 - **Where it lives:** the work is on local branches, merged into `review-all` and tested there.
   - Sessions and errors: `server-owned-fields`, `errors-and-logs`, `atomic-writes`, `public-endpoints`.
   - Small fixes: `test-db-name`, `date-only-values`, `picker-statuses`.
+  - Security and housekeeping: `dependency-updates` (patched Hono, Joi, React Router, Firebase; no critical advisories left) and `doctor` (investigation scripts with rules, stale schema copies removed).
   - Fix groups: `fix-shell`, `fix-children`, `fix-assessments`, `fix-identity`, `fix-lessons`, `fix-learning`.
 - **Order:** each branch is built on `review-all` as it was when the branch started, so the PRs go in after the seven Phase 0 branches, in the order above, rebased onto `main` one at a time.
 - **Not started:** Phases 1 and 3 to 8.
@@ -28,8 +29,9 @@ Phase 2 is done, and so is most of what the second audit found (see section 10 o
 | Phase | What | PRs | Why this order |
 |---|---|---|---|
 | 0 | Ship the seven branches already built and tested (`review-all`) | 7 | Done work; session timeouts close the biggest gap |
-| 1 | Backup and storage safety (storage plan Phase A) | 5 | Data loss is the only failure we can't undo. This is the next piece of work |
-| 2 | Security and correctness fixes from the audit | 6 | Client-writable fields and silent data loss |
+| 1 | Backup, storage safety and the library layout (storage plan Phase A) | 6 (one done) | Data loss is the only failure we can't undo. This is the next piece of work |
+| 2 | Security and correctness fixes from the audit | 6 (done) | Client-writable fields and silent data loss |
+| 2b | Security hardening ([security review](2026-12-09-security.md)) | 3, plus console settings | Admin multi-factor sign-in, a Content-Security-Policy, a shorter admin session |
 | 3 | Rollups and caching for the hot screens | 5 | Restores the dashboards rule; the sidebar and child home stop scanning tables |
 | 4 | Children's audio speed (storage plan Phase B) | 3 | Largest win children will feel |
 | 5 | API structure: shared rules into `common-service`, tests, docs | 3 | Makes every later change safer |
@@ -37,7 +39,7 @@ Phase 2 is done, and so is most of what the second audit found (see section 10 o
 | 7 | Storage housekeeping and monitoring (storage plan Phase C) | 4 | |
 | 8 | Product work not built yet | — | Planned separately |
 
-**Total: 39 PRs** before product work. Phases 2-3 and 5-6 can run in parallel with the storage phases, because they touch different files.
+**Total: 43 PRs** before product work. Phases 2-3 and 5-6 can run in parallel with the storage phases, because they touch different files.
 
 ## Phase 0. Open PRs for the finished branches
 
@@ -52,7 +54,7 @@ In this order, after the localhost look:
 
 ## Phase 1. Backup and storage safety
 
-Storage plan PRs 1-5:
+Storage plan PRs 1-6 (PR 5 is already done on `fix-lessons`):
 1. Media backup off the box.
 2. Fix, encrypt and expire the dump.
 3. Protect backups from the server.
@@ -72,6 +74,15 @@ Needs answers first: which backup provider and whether it supports Object Lock; 
 | 2.5 `serial()` everywhere it belongs | `deleteChild` (one read), `assignMentor` and `assignLessons`, `lessons-sync give()` with an audit row, `startAttempt` with retakes off, `rebuildRollup` reading inside its transaction with `NO_LEVEL` as the default; `recordProgress` checks the child is active | 8.9, 8.11 | M |
 | 2.6 Public endpoints | `/showcase` under `publicLimit`; expression indexes for `/verify` (`diff->>'code'`, `diff->>'sha256'` where `action = 'report.issued'`); limit repeated `report.flagged` writes | 8.15, core | S |
 
+## Phase 2b. Security hardening
+
+| PR | Change | Size |
+|---|---|---|
+| S1 Admin multi-factor sign-in | Turn on TOTP multi-factor in Firebase Identity Platform; the app enrols admins on their next sign-in; `requireAuth` refuses an admin token without `firebase.sign_in_second_factor` | M |
+| S2 Content-Security-Policy | One policy in nginx for the app (our origin, our API, the Firebase auth hosts, `data:` and `blob:` images); a week as report-only, then enforced | S |
+| S3 Shorter admin sessions | `SESSION_MAX_HOURS` by role, admins 8 hours | S |
+| Console, no PR | Restrict the Firebase web API key to our domains, email-enumeration protection on, email-and-password self sign-up off; limit the service account to the Firebase Auth admin role and add a yearly key rotation to the runbook | — |
+
 ## Phase 3. Rollups and caching
 
 | PR | Change | Audit | Size |
@@ -90,7 +101,7 @@ API benchmark for phase 3:
 
 ## Phase 4. Children's audio speed
 
-Storage plan PRs 6-8:
+Storage plan PRs 7-9:
 - Cacheable audio.
 - Preload and fall back.
 - Smaller files.
@@ -120,7 +131,7 @@ App benchmark: the build's chunk sizes before and after 6.6 (`bun run build` out
 
 ## Phase 7. Storage housekeeping
 
-Storage plan PRs 9-12:
+Storage plan PRs 10-13:
 - `audio:prune`
 - WAL safety
 - Monitoring with outside checks and error tracking
@@ -130,9 +141,9 @@ Storage plan PRs 9-12:
 
 Each of these gets its own plan when it is picked up:
 - Invite emails (today the admin copies the link).
-- Media uploads (lesson photos). Needs storage PR 5's path rules first.
+- Media uploads (lesson photos). Goes under `library/pictures/` from storage PR 6.
 - Audio and report workers (moving long jobs off the request).
-- Error tracking, if not already done in storage PR 11.
+- Error tracking, if not already done in storage PR 12.
 
 ## Success measures
 
