@@ -49,6 +49,15 @@ describe('children', () => {
     ).toBe(400)
   })
 
+  test('a child born today can be added in any time zone, but not one born tomorrow', async () => {
+    const day = (offset) => new Date(Date.now() + offset).toISOString().slice(0, 10)
+    const born = (date_of_birth) =>
+      call(parent, 'PATCH', `/children/${child.id}`, { date_of_birth })
+    expect((await born(day(14 * 60 * 60 * 1000))).status).toBe(200)
+    expect((await born(day(2 * 24 * 60 * 60 * 1000))).status).toBe(400)
+    await born(null)
+  })
+
   test('a parent cannot add a child for another parent', async () => {
     expect(
       (
