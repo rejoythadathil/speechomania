@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
+import { getAuth } from 'firebase-admin/auth'
 import { db } from '../../../../../common-service/db/service/index.js'
 import { call, googleUser, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
 import { CONSENT_VERSION } from '../../children/constants/index.js'
@@ -17,6 +18,20 @@ describe('signup', () => {
     const outsider = await makeUser('parent')
     await db.users.delete({ where: { id: outsider.id } })
     expect((await call(outsider, 'POST', '/signup', body)).status).toBe(403)
+  })
+
+  test('an erased or removed Google account cannot sign up again with a cached token', async () => {
+    const erased = await googleUser()
+    await getAuth().deleteUser((await getAuth().getUserByEmail(erased.email)).uid)
+    expect((await call(erased, 'POST', '/signup', body)).status).toBe(401)
+    const removed = await googleUser()
+    await getAuth().updateUser((await getAuth().getUserByEmail(removed.email)).uid, {
+      disabled: true
+    })
+    expect((await call(removed, 'POST', '/signup', body)).status).toBe(403)
+    expect(await db.users.count({ where: { email: { in: [erased.email, removed.email] } } })).toBe(
+      0
+    )
   })
 
   test('invited accounts cannot sign up again', async () => {

@@ -4,8 +4,6 @@ import * as service from '../service/index.js'
 
 export const list = async (c) => c.json(await service.listUsers(c.get('valid').query))
 
-export const get = async (c) => c.json(await service.getUser(c.get('valid').params.id))
-
 export async function create(c) {
   const { user, inviteLink } = await service.createUser(
     c.get('user'),

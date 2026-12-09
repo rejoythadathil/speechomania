@@ -7,7 +7,6 @@ const phone = Joi.string()
   .trim()
   .pattern(/^\+?[0-9 ()-]{7,20}$/)
   .allow(null, '')
-const metadata = Joi.object().unknown(true)
 
 export const idParams = Joi.object({ id: Joi.string().uuid().required() })
 
@@ -30,15 +29,13 @@ export const createBody = Joi.object({
   phone,
   role: Joi.string()
     .valid(...ROLES)
-    .required(),
-  metadata
+    .required()
 })
 
 export const updateBody = Joi.object({
   full_name: Joi.string().trim().min(1).max(120),
   phone,
-  status: Joi.string().valid('active', 'disabled'),
-  metadata
+  status: Joi.string().valid('active', 'disabled')
 }).min(1)
 
 export const declineBody = Joi.object({

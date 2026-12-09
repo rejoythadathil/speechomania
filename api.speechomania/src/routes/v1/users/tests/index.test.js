@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
+import { getAuth } from 'firebase-admin/auth'
+import { db } from '../../../../../common-service/db/service/index.js'
 import { call, makeChild, makeUser } from '../../../../../test/helpers.js'
 
 let admin, mentor, parent
@@ -66,6 +68,49 @@ describe('users', () => {
     expect((await call(admin, 'DELETE', `/users/${leaving.id}`)).status).toBe(204)
     expect((await call(admin, 'GET', `/children/${child.id}`)).body.mentor_id).toBeNull()
     expect([401, 403]).toContain((await call(leaving, 'GET', '/auth/me')).status)
+  })
+
+  test('setting a status always brings the Firebase account in line', async () => {
+    const person = await makeUser('mentor')
+    const { firebase_uid: uid } = await db.users.findUnique({ where: { id: person.id } })
+    await getAuth().updateUser(uid, { disabled: true })
+    expect((await call(admin, 'PATCH', `/users/${person.id}`, { status: 'active' })).status).toBe(
+      200
+    )
+    expect((await getAuth().getUser(uid)).disabled).toBe(false)
+  })
+
+  test('user metadata is never taken from the client', async () => {
+    const person = await makeUser('parent')
+    const response = await call(admin, 'PATCH', `/users/${person.id}`, {
+      metadata: { demo: true, deletion_request: { status: 'pending' } }
+    })
+    expect(response.status).toBe(400)
+    const row = await db.users.findUnique({ where: { id: person.id } })
+    expect(row.metadata).toEqual({})
+    const email = `meta.${crypto.randomUUID().slice(0, 8)}@test.speechomania.local`
+    expect(
+      (
+        await call(admin, 'POST', '/users', {
+          email,
+          full_name: 'Meta',
+          role: 'mentor',
+          metadata: { demo: true }
+        })
+      ).status
+    ).toBe(400)
+  })
+
+  test('inviting a removed person points to Backup', async () => {
+    const gone = await makeUser('mentor')
+    await call(admin, 'DELETE', `/users/${gone.id}`)
+    const again = await call(admin, 'POST', '/users', {
+      email: gone.email,
+      full_name: 'Again',
+      role: 'mentor'
+    })
+    expect(again.status).toBe(409)
+    expect(again.body.error.message).toContain('Backup')
   })
 
   test('a parent with children cannot be deleted', async () => {

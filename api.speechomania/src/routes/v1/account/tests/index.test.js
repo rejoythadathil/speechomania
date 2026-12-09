@@ -95,7 +95,6 @@ describe('account deletion', () => {
     expect(row.email).not.toBe(parent.email)
     expect(row.deleted_at).not.toBeNull()
     expect((await call(parent, 'GET', '/auth/me')).status).toBe(401)
-    expect((await call(admin, 'GET', `/users/${parent.id}`)).status).toBe(404)
     const log = await db.audit_logs.findFirst({
       where: { entity_id: parent.id, action: 'user.erased' }
     })
