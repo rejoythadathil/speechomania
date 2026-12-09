@@ -292,6 +292,7 @@ export function PlaySession({
 
   const done = useCallback(
     (outcome) => {
+      if (live.current.pages !== pages || live.current.at !== at) return
       const page = pages[at]
       if (page.step === 'card') return setWaiting(true)
       record(outcome)
@@ -351,9 +352,7 @@ export function PlaySession({
           voice={voice}
           celebrate={celebrate}
           tally={tallyOf(answers.current)}
-          onDone={(outcome) => {
-            if (live.current.pages === pages && live.current.at === at) done(outcome)
-          }}
+          onDone={done}
         />
       ) : null}
       <TopBar
