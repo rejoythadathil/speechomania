@@ -59,10 +59,12 @@ describe('verify', () => {
       code: issued.diff.code
     })
     expect(body).toMatchObject({ status: 'changed', code: issued.diff.code })
-    const flagged = await db.audit_logs.findFirst({
+    await call(null, 'POST', '/verify', { sha256: sha256Hex(changed), code: issued.diff.code })
+    const flagged = await db.audit_logs.findMany({
       where: { action: 'report.flagged', entity_id: child.id }
     })
-    expect(flagged.diff).toMatchObject({ code: issued.diff.code, kind: 'progress' })
+    expect(flagged).toHaveLength(1)
+    expect(flagged[0].diff).toMatchObject({ code: issued.diff.code, kind: 'progress' })
   })
 
   test('a file that was never issued is unknown', async () => {
