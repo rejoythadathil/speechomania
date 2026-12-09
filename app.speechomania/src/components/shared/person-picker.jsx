@@ -17,7 +17,7 @@ import { cx } from '@/utils/cx'
 const personItem = (person) => ({
   id: person.id,
   label: person.full_name,
-  detail: person.email,
+  detail: person.status === 'invited' ? `${person.email} · invited` : person.email,
   avatar: person.metadata?.avatar ?? person.id
 })
 
@@ -32,7 +32,7 @@ export function PersonPicker({
   extraOption,
   placeholder,
   path = '/users',
-  query = { role, status: 'active' },
+  query = { role },
   toItem = personItem,
   emptyText = 'No one matches'
 }) {
@@ -41,7 +41,9 @@ export function PersonPicker({
   const typing = text !== selectedLabel
   const q = useDebounced(typing ? text.trim() : '', 200)
   const people = useResource(path, { ...query, q: q || undefined, page_size: 10 })
-  const found = (people.data?.items ?? []).map(toItem)
+  const found = (people.data?.items ?? [])
+    .filter((person) => person.status !== 'disabled')
+    .map(toItem)
   const items = extraOption && !q ? [extraOption, ...found] : found
   const more = (people.data?.total ?? 0) - found.length
 
