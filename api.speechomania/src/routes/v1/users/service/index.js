@@ -41,7 +41,7 @@ export function listUsers({ role, status, q, deletion, ...window }) {
       where: {
         deleted_at: null,
         role,
-        status,
+        status: status ? { in: status } : undefined,
         ...(deletion ? { metadata: { path: [DELETION_REQUEST, 'status'], equals: deletion } } : {}),
         ...(q ? { OR: [{ full_name: containsText(q) }, { email: containsText(q) }] } : {})
       },

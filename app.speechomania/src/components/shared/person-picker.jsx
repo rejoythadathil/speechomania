@@ -32,7 +32,7 @@ export function PersonPicker({
   extraOption,
   placeholder,
   path = '/users',
-  query = { role },
+  query = { role, status: 'active,invited' },
   toItem = personItem,
   emptyText = 'No one matches'
 }) {
@@ -41,9 +41,7 @@ export function PersonPicker({
   const typing = text !== selectedLabel
   const q = useDebounced(typing ? text.trim() : '', 200)
   const people = useResource(path, { ...query, q: q || undefined, page_size: 10 })
-  const found = (people.data?.items ?? [])
-    .filter((person) => person.status !== 'disabled')
-    .map(toItem)
+  const found = (people.data?.items ?? []).map(toItem)
   const items = extraOption && !q ? [extraOption, ...found] : found
   const more = (people.data?.total ?? 0) - found.length
 

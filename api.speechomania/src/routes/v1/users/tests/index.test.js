@@ -30,6 +30,28 @@ describe('users', () => {
     expect((await call(admin, 'GET', '/users?role=mentor')).status).toBe(200)
   })
 
+  test('the people list filters by one status or several', async () => {
+    const invited = await makeUser('mentor')
+    const blocked = await makeUser('mentor')
+    await db.users.update({ where: { id: invited.id }, data: { status: 'invited' } })
+    await db.users.update({ where: { id: blocked.id }, data: { status: 'disabled' } })
+    const ids = async (status) =>
+      (
+        await call(admin, 'GET', '/users', undefined, { role: 'mentor', status, page_size: 100 })
+      ).body.items.map((person) => person.id)
+    const pickable = await ids('active,invited')
+    expect(pickable).toContain(invited.id)
+    expect(pickable).toContain(mentor.id)
+    expect(pickable).not.toContain(blocked.id)
+    const disabled = await ids('disabled')
+    expect(disabled).toContain(blocked.id)
+    expect(disabled).not.toContain(invited.id)
+    expect(disabled).not.toContain(mentor.id)
+    expect((await call(admin, 'GET', '/users', undefined, { status: 'active,gone' })).status).toBe(
+      400
+    )
+  })
+
   test('admin invites a mentor and gets an invite link', async () => {
     const email = `invite.${crypto.randomUUID().slice(0, 8)}@test.speechomania.local`
     const created = await call(admin, 'POST', '/users', {
