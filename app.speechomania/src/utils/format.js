@@ -11,7 +11,12 @@ const dateTimeFormat = new Intl.DateTimeFormat('en-IN', {
   minute: '2-digit'
 })
 
-export const formatDate = (value) => (value ? dateFormat.format(new Date(value)) : '—')
+export function toDate(value) {
+  const day = typeof value === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  return day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])) : new Date(value)
+}
+
+export const formatDate = (value) => (value ? dateFormat.format(toDate(value)) : '—')
 export const formatDateTime = (value) => (value ? dateTimeFormat.format(new Date(value)) : '—')
 
 export function initials(name = '') {
@@ -25,7 +30,7 @@ export function initials(name = '') {
 
 export function age(dateOfBirth) {
   if (!dateOfBirth) return null
-  const born = new Date(dateOfBirth)
+  const born = toDate(dateOfBirth)
   const now = new Date()
   let years = now.getFullYear() - born.getFullYear()
   if (now < new Date(now.getFullYear(), born.getMonth(), born.getDate())) years -= 1
