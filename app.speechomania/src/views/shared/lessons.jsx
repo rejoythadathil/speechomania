@@ -1,6 +1,6 @@
 import { RiAddLine, RiBookOpenLine, RiSearchLine } from '@remixicon/react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/base/buttons/button'
 import { Input } from '@/components/base/input/input'
 import {
@@ -39,9 +39,10 @@ const slugify = (text) =>
   text
     .toLowerCase()
     .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
     .slice(0, 80)
+    .replace(/^-+|-+$/g, '')
 
 function NewLessonModal({ isOpen, onOpenChange }) {
   const navigate = useNavigate()
@@ -132,6 +133,11 @@ function LevelTag({ id }) {
 }
 
 export function LessonsView() {
+  const [params] = useSearchParams()
+  return <LessonsList key={params.get('q') ?? ''} />
+}
+
+function LessonsList() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const isAdmin = user.role === 'admin'
