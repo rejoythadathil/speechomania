@@ -4,9 +4,8 @@ import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { forbidden } from '../../../../../common-service/http/exception/index.js'
 import { pageOf } from '../../../../../common-service/http/utils/index.js'
 import { findScopedChild } from '../../children/service/index.js'
-import { PREVIEW_LENGTH } from '../constants/index.js'
 import { remarkNotFound } from '../exception/index.js'
-import { avatarOf, remarkView } from '../utils/index.js'
+import { remarkView } from '../utils/index.js'
 
 const author = { select: { id: true, full_name: true, role: true, metadata: true } }
 
@@ -15,7 +14,6 @@ const fields = {
   child_id: true,
   body: true,
   visibility: true,
-  seen_at: true,
   created_at: true,
   updated_at: true,
   author_id: true,
@@ -115,47 +113,4 @@ export async function deleteRemark(user, id, ctx) {
       ctx
     })
   })
-}
-
-export async function markSeen(user, id) {
-  await db.remarks.updateMany({
-    where: { id, deleted_at: null, seen_at: null },
-    data: { seen_at: new Date() }
-  })
-  const remark = await db.remarks.findFirst({
-    where: { id, deleted_at: null },
-    select: { id: true, seen_at: true }
-  })
-  if (!remark) throw remarkNotFound()
-  return remark
-}
-
-export async function unread(window) {
-  const page = await pageOf(
-    db.remarks,
-    {
-      where: { seen_at: null, deleted_at: null, child: { deleted_at: null } },
-      select: {
-        id: true,
-        child_id: true,
-        body: true,
-        visibility: true,
-        created_at: true,
-        author,
-        child: { select: { display_name: true } }
-      },
-      orderBy: [{ created_at: 'desc' }, { id: 'asc' }]
-    },
-    window
-  )
-  return {
-    ...page,
-    items: page.items.map(({ body, author: by, child, ...row }) => ({
-      ...row,
-      child_name: child.display_name,
-      preview: body.slice(0, PREVIEW_LENGTH),
-      author_name: by.full_name,
-      author_avatar: avatarOf(by)
-    }))
-  }
 }

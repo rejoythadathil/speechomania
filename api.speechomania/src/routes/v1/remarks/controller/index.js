@@ -20,8 +20,3 @@ export async function remove(c) {
   await service.deleteRemark(c.get('user'), c.get('valid').params.id, requestCtx(c))
   return c.body(null, 204)
 }
-
-export const seen = async (c) =>
-  c.json(await service.markSeen(c.get('user'), c.get('valid').params.id))
-
-export const unread = async (c) => c.json(await service.unread(c.get('valid').query))

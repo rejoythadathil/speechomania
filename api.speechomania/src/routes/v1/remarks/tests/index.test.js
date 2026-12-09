@@ -65,17 +65,4 @@ describe('remarks', () => {
     ).toBe('Edited note')
     expect((await call(admin, 'DELETE', `/remarks/${remark.id}`)).status).toBe(204)
   })
-
-  test('mentor remarks are unread for admins until marked seen; admin remarks are not', async () => {
-    const { body: remark } = await call(mentor, 'POST', `/children/${child.id}/remarks`, {
-      body: 'Please review'
-    })
-    const unread = await call(admin, 'GET', '/remarks/unread')
-    expect(unread.body.items.some((item) => item.id === remark.id)).toBe(true)
-    expect(unread.body.items.some((item) => item.preview === 'Internal admin note')).toBe(false)
-    await call(admin, 'POST', `/remarks/${remark.id}/seen`)
-    const after = await call(admin, 'GET', '/remarks/unread')
-    expect(after.body.items.some((item) => item.id === remark.id)).toBe(false)
-    expect((await call(mentor, 'GET', '/remarks/unread')).status).toBe(403)
-  })
 })
