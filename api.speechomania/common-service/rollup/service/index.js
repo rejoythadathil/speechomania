@@ -1,4 +1,4 @@
-import { db } from '../../db/service/index.js'
+import { serial } from '../../db/service/index.js'
 import { NO_LEVEL, REBUILD_BATCH, REBUILD_TX } from '../constants/index.js'
 import { levelOf, rollupLevels, rollupRows, weekKey } from '../utils/index.js'
 
@@ -49,7 +49,7 @@ async function completedPlays(tx) {
 }
 
 export function rebuildRollup() {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const rows = rollupRows(await completedPlays(tx)).map((row) => ({
       ...row,
       week: new Date(row.week)
