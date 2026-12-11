@@ -6,4 +6,7 @@ export function sessionExpired({ signedInAt, now, mark, idleMinutes, maxHours })
   return !mark && now - signedInAt > idleMinutes * 60000
 }
 
+export const maxHoursFor = (role, { maxHours, adminMaxHours }) =>
+  role === 'admin' ? Math.min(maxHours, adminMaxHours) : maxHours
+
 export const expiresAt = (signedInAt, maxHours) => new Date(signedInAt + maxHours * 3600000)

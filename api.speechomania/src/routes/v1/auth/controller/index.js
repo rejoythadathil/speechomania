@@ -5,10 +5,10 @@ import * as service from '../service/index.js'
 export const me = async (c) =>
   c.json({
     ...(await service.profile(c.get('user'))),
-    session: sessionInfo(c.get('session').signedInAt)
+    session: sessionInfo(c.get('session').signedInAt, c.get('user').role)
   })
 
-export const session = (c) => c.json(sessionInfo(c.get('session').signedInAt))
+export const session = (c) => c.json(sessionInfo(c.get('session').signedInAt, c.get('user').role))
 
 export async function logout(c) {
   const { uid, signedInAt } = c.get('session')

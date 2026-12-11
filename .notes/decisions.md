@@ -280,3 +280,7 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - `/health` is `no-store` like the rest of the API.
 - The CSP itself is tightened separately (report-only first), because a mistake there breaks sign-in.
 
+## 2026-12-11: Admin sessions end after 8 hours
+- An admin's token reads and changes every child, person and export, so the most valuable account gets the shortest session: `ADMIN_SESSION_MAX_HOURS` (default 8, one working day) instead of 12. If `SESSION_MAX_HOURS` is lower, that wins.
+- It is checked in `requireAuth` once the user's role is loaded, and `/auth/me` and `/auth/session` report the role's `expires_at`, so the app signs the admin out on time.
+

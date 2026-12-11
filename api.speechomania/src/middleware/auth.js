@@ -12,7 +12,7 @@ import {
   signInRequired
 } from '../../common-service/http/exception/index.js'
 import { requestCtx } from '../../common-service/http/utils/index.js'
-import { touchSession } from '../../common-service/session/service/index.js'
+import { roleExpired, touchSession } from '../../common-service/session/service/index.js'
 
 const inactive = () =>
   Object.assign(accountInactive(), { details: [{ field: 'account', message: 'inactive' }] })
@@ -39,6 +39,7 @@ export async function requireAuth(c, next) {
   })
   if (!user) throw accountUnknown()
   if (user.status === 'disabled') throw inactive()
+  if (roleExpired(user.role, signedInAt)) throw sessionExpired()
   if (user.status === 'invited') {
     await db.$transaction(async (tx) => {
       const { count } = await tx.users.updateMany({
