@@ -116,3 +116,10 @@ export function levelsOf(games, order) {
     })
     .filter((row) => row.total)
 }
+
+const eventKey = (event) => [event.step, event.index, event.latency_ms, event.correct].join('|')
+
+export function unseenEvents(saved, incoming) {
+  const seen = new Set(saved.map(eventKey))
+  return incoming.filter((event) => !seen.has(eventKey(event)))
+}

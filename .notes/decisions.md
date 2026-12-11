@@ -192,3 +192,10 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 ## 2026-12-08: Releases wait for CI
 - `api-release` and `app-release` used to start on every push to `main`, at the same time as CI, so a red build still reached prod and ran its migrations. They now start from `workflow_run` when `api-ci`/`app-ci` finish on `main`, run only when CI succeeded on a push, and build the exact commit CI tested (`head_sha`).
 - The app's own `bun:test` files now run in `app-ci` (`bun run test`); before, nothing ran them.
+
+## 2026-12-08: Child mode survives a bad connection and crashes
+- A round's own praise timer used to call back after the child pressed Previous or left the game, which skipped them forward or saved the play as finished behind their back. `PlaySession` now ignores a round's callback once the page it belongs to has changed, and `finish` runs once per play: while the last save is going, Skip, Next and Previous are hidden, so extra taps cannot queue more finishes.
+- Progress saves during a game are not retried; an answer that fails to save is carried into the next save. Only the final save retries (1 s, 3 s, 8 s, on network errors, 409 and 5xx). If it still fails the reward screen says the play was not saved. The API makes resending safe: answers it already has are dropped (`unseenEvents`), and finishing a finished attempt returns it instead of 409.
+- Play and Play again ignore a second tap while the attempt is being created, so a double tap no longer starts two attempts.
+- A crash shows a calm card instead of a stack trace: in child mode "Back to my games" (or "Try again" on the games page) inside the learning layout; in work views a "Reload page" message inside the sidebar layout.
+- API requests time out after 30 s (downloads 120 s) with a plain message. When the learner cannot load, child mode offers "Try again" instead of a way out past the PIN.

@@ -10,7 +10,7 @@ The API behind child mode. Parent only: the child has no login and plays inside 
 | GET | `/learning/children/:id/assessments` | `page`, `page_size` | page of the child's assigned published assessments: `title`, `question_count`, `players`, `due_on`, `done`, `can_start`, and `score` when the assessment shows it to the child |
 | GET | `/learning/children/:id/assessments/:assessmentId` | | the questions (`items`) with signed audio, and the play settings (`tries`, `hints`, `shuffle`, `child_score`) |
 | POST | `/learning/children/:id/attempts` | `lesson_id` or `assessment_id` (exactly one) | new attempt pinned to that lesson version, or to the assessment; 409 when the assessment is finished and retakes are off; 403 when the lesson's earlier part (`after`) is assigned to the child and not finished yet |
-| PATCH | `/learning/attempts/:id` | `events` (max 50 per call), `steps_completed`, `completed` | the attempt; on completion the API sets the stars (lessons) or the score in `metadata.result` (assessments, returned as `result` when the child may see it); a finished lesson also returns `reward: { new_best, new_badge, new_friend }` (`new_friend` is the animal name when this play crossed a 25-star step, else `null`), compared with earlier finished attempts of the same lesson |
+| PATCH | `/learning/attempts/:id` | `events` (max 50 per call), `steps_completed`, `completed` | the attempt; on completion the API sets the stars (lessons) or the score in `metadata.result` (assessments, returned as `result` when the child may see it); a finished lesson also returns `reward: { new_best, new_badge, new_friend }` (`new_friend` is the animal name when this play crossed a 25-star step, else `null`), compared with earlier finished attempts of the same lesson. Safe to resend: events already saved (same `step`, `index`, `latency_ms`, `correct`, see `unseenEvents`) are dropped, and finishing an already finished attempt returns it again instead of 409 |
 | POST | `/learning/children/:id/exit` | `pin` | `{ ok: true }` when the PIN matches or none is set |
 
 ## Rules (`utils/index.js`, `constants/index.js`)
@@ -22,7 +22,7 @@ The API behind child mode. Parent only: the child has no login and plays inside 
 
 ## Errors (`exception/index.js`)
 - `learnerNotFound`, `lessonNotFound`, `attemptNotFound`, `assessmentNotFound` 404
-- `attemptFinished`, `tooManyEvents`, `alreadyDone` 409
+- `attemptFinished` 409 (progress on a finished attempt that is not a repeat of the finish), `tooManyEvents`, `alreadyDone` 409
 - `wrongPin` 400
 
 Files: `route/index.js`, `controller/index.js`, `service/index.js`, `validation/index.js`, `constants/index.js`, `utils/index.js`, `exception/index.js`, `tests/index.test.js`.

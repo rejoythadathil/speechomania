@@ -42,7 +42,8 @@ import {
   shelfSlugs,
   quizResult,
   starsFor,
-  stepsTotal
+  stepsTotal,
+  unseenEvents
 } from '../utils/index.js'
 import { checkOf, learnCards } from '../../lessons/utils/index.js'
 
@@ -372,11 +373,14 @@ export function recordProgress(user, attemptId, body, ctx) {
       }
     })
     if (!attempt) throw attemptNotFound()
-    if (attempt.status !== 'in_progress') throw attemptFinished()
+    if (attempt.status !== 'in_progress') {
+      if (!body.completed) throw attemptFinished()
+      return tx.attempts.findUnique({ where: { id: attemptId }, select: attemptFields })
+    }
     const incoming = attempt.assessment
       ? assessmentEvents(body.events, attempt.assessment)
       : body.events
-    const events = [...attempt.events, ...incoming]
+    const events = [...attempt.events, ...unseenEvents(attempt.events, incoming)]
     if (events.length > MAX_EVENTS_PER_ATTEMPT) throw tooManyEvents()
     const stepsCompleted = Math.min(
       attempt.steps_total,

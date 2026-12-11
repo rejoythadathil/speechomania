@@ -473,6 +473,12 @@ describe('attempts', () => {
       steps_completed: 2
     })
     expect(half.body).toMatchObject({ status: 'in_progress', steps_completed: 2, stars: 0 })
+    await call(parent, 'PATCH', `/learning/attempts/${id}`, {
+      events: [event('learn', 0, true, 1), event('learn', 1, true)],
+      steps_completed: 2
+    })
+    const resent = await db.attempts.findUnique({ where: { id }, select: { events: true } })
+    expect(resent.events).toHaveLength(2)
 
     const done = await call(parent, 'PATCH', `/learning/attempts/${id}`, {
       events: [
@@ -488,6 +494,13 @@ describe('attempts', () => {
     const stored = await db.attempts.findUnique({ where: { id }, select: { metadata: true } })
     expect(stored.metadata.check).toEqual({ right: 1, total: 2 })
 
+    const again = await call(parent, 'PATCH', `/learning/attempts/${id}`, {
+      events: [],
+      steps_completed: 9,
+      completed: true
+    })
+    expect(again.status).toBe(200)
+    expect(again.body).toMatchObject({ status: 'completed', stars: 1 })
     expect(
       (await call(parent, 'PATCH', `/learning/attempts/${id}`, { events: [], steps_completed: 4 }))
         .status
