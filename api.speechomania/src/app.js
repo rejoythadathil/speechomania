@@ -22,7 +22,7 @@ export const stopAccepting = () => {
 export const app = new Hono()
   .use(requestId({ headerName: '' }))
   .use(context)
-  .use(secureHeaders({ strictTransportSecurity: false }))
+  .use(secureHeaders({ strictTransportSecurity: false, xFrameOptions: 'DENY' }))
   .use(
     '/v1/*',
     cors({
@@ -40,6 +40,7 @@ export const app = new Hono()
   .use('/v1/*', bodyLimit({ maxSize: 1024 * 1024 }))
   .use('/v1/*', rateLimit)
   .get('/health', async (c) => {
+    c.header('Cache-Control', 'no-store')
     if (!accepting) return c.json({ status: 'stopping' }, 503)
     const checks = Promise.all([db.users.findFirst({ select: { id: true } }), valkey.ping()])
     const late = Bun.sleep(HEALTH_TIMEOUT_MS).then(() =>

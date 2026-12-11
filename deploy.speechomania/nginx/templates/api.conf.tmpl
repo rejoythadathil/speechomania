@@ -5,7 +5,7 @@ server {
 
     include /etc/nginx/snippets/speechomania-tls.conf;
     include /etc/nginx/snippets/cloudflare-realip.conf;
-    include /etc/nginx/snippets/security-headers.conf;
+    include /etc/nginx/snippets/hsts.conf;
 
     client_max_body_size 2m;
 

@@ -272,3 +272,11 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - Alerts go by email, because that is what the team reads. curl speaks SMTP, so no mail server or package is needed. An alert repeats at most every 6 hours, since the health check runs every 15 minutes and would otherwise email for every run of a lasting problem.
 - Without a bucket the health check watches the WAL backlog, which grows until archiving works.
 
+## 2026-12-11: One set of security headers per response
+- API responses carried two sets: Hono's (`X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`) and nginx's (`X-Frame-Options: DENY`, `strict-origin-when-cross-origin`). Browsers can ignore conflicting `X-Frame-Options` altogether. The API now owns its headers (Hono, with `DENY`), and nginx adds only HSTS on API paths (`snippets/hsts.conf`).
+- The app page gets `Cross-Origin-Opener-Policy: same-origin-allow-popups`: other sites can't reach the window, and the Google sign-in popup keeps its link back. Plain `same-origin` would break that popup.
+- Media and app assets get `Cross-Origin-Resource-Policy: same-origin`, so other sites can't embed children's audio or the app's files.
+- `Permissions-Policy` also turns off payment, USB and browsing-topics. The app uses no microphone or camera; read-along is timed audio, not speech recognition.
+- `/health` is `no-store` like the rest of the API.
+- The CSP itself is tightened separately (report-only first), because a mistake there breaks sign-in.
+
