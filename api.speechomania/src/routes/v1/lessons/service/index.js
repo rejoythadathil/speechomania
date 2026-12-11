@@ -1,8 +1,7 @@
 import { SOFT_DELETED } from '../../backup/constants/index.js'
 import { deletedMark } from '../../backup/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
-import { SERIAL } from '../../../../../common-service/db/constants/index.js'
-import { db } from '../../../../../common-service/db/service/index.js'
+import { db, serial } from '../../../../../common-service/db/service/index.js'
 import {
   audioKey,
   signAudio,
@@ -171,7 +170,7 @@ async function findRaw(tx, id) {
 }
 
 export function updateLesson(user, id, body, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const current = await findRaw(tx, id)
     if (current.status !== 'draft') throw onlyDraftsEditable()
     await tx.lessons.update({
@@ -191,7 +190,7 @@ export function updateLesson(user, id, body, ctx) {
       ctx
     })
     return findLesson(tx, user, id)
-  }, SERIAL)
+  })
 }
 
 export async function voiceLesson(user, id, ctx) {
@@ -207,7 +206,7 @@ export async function voiceLesson(user, id, ctx) {
     recorded.set(line.text, audio)
     if (fresh) generated += 1
   }
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const draft = await findRaw(tx, id)
     if (draft.status !== 'draft') throw onlyDraftsEditable()
     const content = structuredClone(draft.content)
@@ -227,7 +226,7 @@ export async function voiceLesson(user, id, ctx) {
       ...(await findLesson(tx, user, id)),
       voiced: { lines: recorded.size, generated }
     }
-  }, SERIAL)
+  })
 }
 
 export async function editedInAdmin(slug) {
@@ -243,7 +242,7 @@ export async function editedInAdmin(slug) {
 }
 
 export function publishLesson(user, id, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const current = await findRaw(tx, id)
     if (current.status !== 'draft') throw onlyDraftsPublishable()
     const steps = stepCount(current.content)
@@ -267,11 +266,11 @@ export function publishLesson(user, id, ctx) {
       ctx
     })
     return findLesson(tx, user, id)
-  }, SERIAL)
+  })
 }
 
 export function setCheck(user, id, { enabled, questions }, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const current = await findRaw(tx, id)
     if (!['draft', 'published'].includes(current.status)) throw onlyCurrentChecks()
     await tx.lessons.update({
@@ -287,7 +286,7 @@ export function setCheck(user, id, { enabled, questions }, ctx) {
       ctx
     })
     return findLesson(tx, user, id)
-  }, SERIAL)
+  })
 }
 
 export async function createDraftFrom(tx, user, source, ctx) {
@@ -323,17 +322,17 @@ export async function createDraftFrom(tx, user, source, ctx) {
 }
 
 export function newVersion(user, id, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const source = await findRaw(tx, id)
     if (source.status === 'draft') throw alreadyDraft()
     const { id: draftId, created } = await createDraftFrom(tx, user, source, ctx)
     if (!created) throw draftExists()
     return findLesson(tx, user, draftId)
-  }, SERIAL)
+  })
 }
 
 export async function removeLesson(user, id, ctx) {
-  await db.$transaction(async (tx) => {
+  await serial(async (tx) => {
     const current = await findRaw(tx, id)
     if (current.status === 'draft') {
       await tx.lessons.update({
@@ -356,7 +355,7 @@ export async function removeLesson(user, id, ctx) {
       diff: { slug: current.slug, version: current.version },
       ctx
     })
-  }, SERIAL)
+  })
 }
 
 export async function getLesson(user, id) {

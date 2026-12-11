@@ -1,7 +1,6 @@
 import { deletedMark } from '../../backup/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
-import { SERIAL } from '../../../../../common-service/db/constants/index.js'
-import { db } from '../../../../../common-service/db/service/index.js'
+import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { forbidden } from '../../../../../common-service/http/exception/index.js'
 import { containsText, pageOf } from '../../../../../common-service/http/utils/index.js'
 import { CONSENT_VERSION } from '../constants/index.js'
@@ -120,7 +119,7 @@ export async function updateChild(user, id, body, ctx) {
   if (user.role !== 'admin' && body.status !== undefined) throw forbidden()
   if (user.role !== 'parent' && body.pin !== undefined) throw forbidden()
   const pinHash = body.pin ? await Bun.password.hash(body.pin) : null
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const current = await findScopedChild(tx, user, id)
     await tx.children.update({
       where: { id },
@@ -150,7 +149,7 @@ export async function updateChild(user, id, body, ctx) {
       ctx
     })
     return findScopedChild(tx, user, id)
-  }, SERIAL)
+  })
 }
 
 export function assignMentor(user, id, mentorId, ctx) {

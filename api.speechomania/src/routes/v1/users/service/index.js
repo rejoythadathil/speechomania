@@ -1,7 +1,6 @@
 import { deletedMark } from '../../backup/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
-import { SERIAL } from '../../../../../common-service/db/constants/index.js'
-import { db } from '../../../../../common-service/db/service/index.js'
+import { db, serial } from '../../../../../common-service/db/service/index.js'
 import {
   createAuthUser,
   deleteAuthUser,
@@ -85,7 +84,7 @@ export async function createUser(actor, body, ctx) {
 
 export async function updateUser(actor, id, body, ctx) {
   if (actor.id === id && body.status === 'disabled') throw cannotDisableSelf()
-  const { before, after } = await db.$transaction(async (tx) => {
+  const { before, after } = await serial(async (tx) => {
     const current = await tx.users.findFirst({ where: { id, deleted_at: null } })
     if (!current) throw userNotFound()
     const updated = await tx.users.update({
@@ -111,7 +110,7 @@ export async function updateUser(actor, id, body, ctx) {
       ctx
     })
     return { before: current, after: updated }
-  }, SERIAL)
+  })
   if (before.firebase_uid && before.status !== after.status)
     await setAuthUserDisabled(before.firebase_uid, after.status === 'disabled')
   return after
@@ -119,7 +118,7 @@ export async function updateUser(actor, id, body, ctx) {
 
 export async function deleteUser(actor, id, ctx) {
   if (actor.id === id) throw cannotRemoveSelf()
-  const firebaseUid = await db.$transaction(async (tx) => {
+  const firebaseUid = await serial(async (tx) => {
     const current = await tx.users.findFirst({ where: { id, deleted_at: null } })
     if (!current) throw userNotFound()
     if (
@@ -160,7 +159,7 @@ export async function deleteUser(actor, id, ctx) {
       ctx
     })
     return current.firebase_uid
-  }, SERIAL)
+  })
   if (firebaseUid) await setAuthUserDisabled(firebaseUid, true)
 }
 
@@ -172,7 +171,7 @@ async function requestingParent(tx, id) {
 }
 
 export async function eraseParent(actor, id, ctx) {
-  const firebaseUid = await db.$transaction(async (tx) => {
+  const firebaseUid = await serial(async (tx) => {
     const current = await requestingParent(tx, id)
     const childIds = (
       await tx.children.findMany({ where: { parent_id: id }, select: { id: true } })
@@ -203,12 +202,12 @@ export async function eraseParent(actor, id, ctx) {
       ctx
     })
     return current.firebase_uid
-  }, SERIAL)
+  })
   if (firebaseUid) await deleteAuthUser(firebaseUid)
 }
 
 export async function declineDeletion(actor, id, { note }, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const current = await requestingParent(tx, id)
     const request = {
       ...deletionOf(current.metadata),
@@ -229,5 +228,5 @@ export async function declineDeletion(actor, id, { note }, ctx) {
       ctx
     })
     return updated
-  }, SERIAL)
+  })
 }

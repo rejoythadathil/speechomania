@@ -1,7 +1,7 @@
 generator client {
   provider        = "prisma-client"
   output          = "../node_modules/.prisma-client"
-  previewFeatures = ["partialIndexes"]
+  previewFeatures = ["partialIndexes", "relationJoins"]
 }
 
 datasource db {
@@ -176,6 +176,7 @@ model audit_logs {
 
   @@index([entity_type, entity_id, created_at(sort: Desc)], map: "audit_logs_entity_idx")
   @@index([actor_id, created_at(sort: Desc)], map: "audit_logs_actor_idx")
+  @@index([action, created_at(sort: Desc)], map: "audit_logs_action_idx")
 }
 
 model play_weeks {

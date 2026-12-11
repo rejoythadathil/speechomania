@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { requireAuth } from '../../middleware/auth.js'
+import { publicLimit } from '../../middleware/rate-limit.js'
 import { accountRoute } from './account/route/index.js'
 import { assessmentsRoute } from './assessments/route/index.js'
 import { auditRoute } from './audit/route/index.js'
@@ -21,6 +22,8 @@ import { usersRoute } from './users/route/index.js'
 import { verifyRoute } from './verify/route/index.js'
 
 export const v1 = new Hono()
+  .use('/signup/*', publicLimit)
+  .use('/verify/*', publicLimit)
   .route('/showcase', showcaseRoute)
   .route('/signup', signupRoute)
   .route('/verify', verifyRoute)

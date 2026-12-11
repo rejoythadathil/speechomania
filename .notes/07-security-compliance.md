@@ -8,7 +8,7 @@
   - Middleware loads the user and role from Postgres.
 - **Input:**
   - Joi on every route.
-  - Rate limiting on auth and on expensive endpoints (report generation, audio generation).
+  - Rate limiting on auth and on expensive endpoints (report generation, audio generation). Every `/v1` request shares `RATE_LIMIT_PER_MINUTE` per IP; the public `/signup` and `/verify` also get `PUBLIC_RATE_LIMIT_PER_MINUTE` (20).
   - Strict CORS and a CSP header.
 - **EJS:** only `<%= %>` (escaped) for any user-entered data, such as remarks and names. `<%- %>` is allowed only for trusted partials.
 - **Secrets:**

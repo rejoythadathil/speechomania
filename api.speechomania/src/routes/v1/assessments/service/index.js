@@ -1,8 +1,7 @@
 import { SOFT_DELETED } from '../../backup/constants/index.js'
 import { deletedMark } from '../../backup/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
-import { SERIAL } from '../../../../../common-service/db/constants/index.js'
-import { db } from '../../../../../common-service/db/service/index.js'
+import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { signAudio } from '../../../../../common-service/voice/service/index.js'
 import { containsText, pageArray, pageOf } from '../../../../../common-service/http/utils/index.js'
 import { findScopedChild } from '../../children/service/index.js'
@@ -197,7 +196,7 @@ async function findDraft(tx, id) {
 }
 
 export function updateAssessment(user, id, body, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const current = await findDraft(tx, id)
     if (current.status !== 'draft') throw onlyDraftsEditable()
     await tx.assessments.update({
@@ -219,11 +218,11 @@ export function updateAssessment(user, id, body, ctx) {
       ctx
     })
     return findAssessment(tx, user, id)
-  }, SERIAL)
+  })
 }
 
 export function publishAssessment(user, id, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const current = await findDraft(tx, id)
     if (current.status !== 'draft') throw onlyDraftsPublishable()
     if (!current.items.length) throw noItems()
@@ -245,11 +244,11 @@ export function publishAssessment(user, id, ctx) {
       ctx
     })
     return findAssessment(tx, user, id)
-  }, SERIAL)
+  })
 }
 
 export async function removeAssessment(user, id, ctx) {
-  await db.$transaction(async (tx) => {
+  await serial(async (tx) => {
     const current = await findDraft(tx, id)
     if (current.status === 'draft') {
       await tx.assessments.update({
@@ -275,11 +274,11 @@ export async function removeAssessment(user, id, ctx) {
       entityId: id,
       ctx
     })
-  }, SERIAL)
+  })
 }
 
 export function assignAssessment(user, id, { child_ids: childIds, due_on: dueOn }, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const assessment = await findAssessment(tx, user, id)
     if (assessment.status !== 'published') throw notAssignable()
     for (const childId of childIds) {
@@ -313,11 +312,11 @@ export function assignAssessment(user, id, { child_ids: childIds, due_on: dueOn 
       ctx
     })
     return { assessment_id: id, assigned: childIds.length }
-  }, SERIAL)
+  })
 }
 
 export async function unassignAssessment(user, id, childId, ctx) {
-  await db.$transaction(async (tx) => {
+  await serial(async (tx) => {
     await findAssessment(tx, user, id)
     const child = await findScopedChild(tx, user, childId)
     await tx.children.update({
@@ -337,7 +336,7 @@ export async function unassignAssessment(user, id, childId, ctx) {
       diff: { child_id: childId },
       ctx
     })
-  }, SERIAL)
+  })
 }
 
 async function childResults(user, assessment, q) {
@@ -439,11 +438,14 @@ export async function listForChild(user, childId, window) {
 
 export async function getAttemptResult(user, attemptId) {
   const attempt = await db.attempts.findFirst({
-    where: { id: attemptId, assessment_id: { not: null } },
+    where: {
+      id: attemptId,
+      assessment_id: { not: null },
+      child: { deleted_at: null, ...childScope(user) }
+    },
     include: { assessment: true, child: { select: { display_name: true } } }
   })
   if (!attempt) throw attemptNotFound()
-  await findScopedChild(db, user, attempt.child_id)
   if (user.role !== 'admin' && attempt.assessment.status === 'draft') throw attemptNotFound()
   const settings = withDefaults(attempt.assessment.settings)
   const hidden = user.role === 'parent' && !settings.visibility.parent_score

@@ -4,16 +4,18 @@ Prisma Client and the mapping from Postgres errors to HTTP errors.
 
 | File | Exports |
 |---|---|
-| `service/index.js` | `db`, a Prisma Client on the `@prisma/adapter-pg` driver adapter, connected with `DATABASE_URL` as the app role, pool size `DATABASE_POOL_MAX` |
-| `constants/index.js` | `DEFAULT_TIMEZONE` (`Asia/Kolkata`, the default for `children.timezone` and for dates with no child); `PG_ERRORS`: Postgres error code → `[status, message]`; `SERIAL`, the options for a `Serializable` transaction |
+| `service/index.js` | `db`, a Prisma Client on the `@prisma/adapter-pg` driver adapter, connected with `DATABASE_URL` as the app role, pool size `DATABASE_POOL_MAX`; `serial(run)`, a `Serializable` transaction retried up to `SERIAL_RETRIES` times when Postgres reports a serialization clash |
+| `utils/index.js` | `pgCode(error)`, the Postgres error code behind a Prisma error; `isSerialClash(error)` |
+| `constants/index.js` | `DEFAULT_TIMEZONE` (`Asia/Kolkata`, the default for `children.timezone` and for dates with no child); `PG_ERRORS`: Postgres error code → `[status, message]`; `SERIAL`, the options for a `Serializable` transaction; `SERIAL_RETRIES` |
 | `exception/index.js` | `fromPostgres(error)` → `HttpError` or `null` (used by the error middleware) |
 
 ## Rules
 - No raw SQL in app code. Use the model APIs (`db.children.findMany`, `tx.lessons.update`, …).
-- Transactions: `db.$transaction(async (tx) => …)`. Pass `SERIAL` when the transaction reads a row and writes it back.
+- Transactions: `db.$transaction(async (tx) => …)`. When the transaction reads a row and writes it back, use `serial(async (tx) => …)` instead: it runs `Serializable` and retries a clash, so two people saving at once both succeed. Keep calls to outside services (Firebase, storage) out of the function, because a retry runs it again.
+- Relations load with joins (`relationJoins` preview feature): an `include` or nested `select` is one query, so a transaction never sends two queries at once on its connection (pg 9 will refuse that).
 - Sessions run in UTC: the `utc_timezone` migration sets it on the database and `test/setup.js` stops the tests if it is anything else. Store instants; turn them into dates and weeks in JavaScript.
 - jsonb columns take plain objects and arrays. Merge `metadata` in JavaScript.
 - The client is generated into `node_modules/.prisma-client` by `bun run generate` (also on install).
-- Postgres error codes are on `error.meta.driverAdapterError.cause.originalCode` (`23505` duplicate, `23503` still referenced, `23514` check, `22P02` bad format, `42501` not allowed, for example writing `audit_logs`). A `Serializable` clash (`P2034`) is 409.
+- Postgres error codes are on `error.meta.driverAdapterError.cause.originalCode` (`23505` duplicate, `23503` still referenced, `23514` check, `22P02` bad format, `42501` not allowed, for example writing `audit_logs`). A `Serializable` clash (`P2034`) that is still failing after the retries is 409.
 
-Tests: `tests/index.test.js` (jsonb round trip, error mapping).
+Tests: `tests/index.test.js` (jsonb round trip, error mapping, clashing writes are retried).

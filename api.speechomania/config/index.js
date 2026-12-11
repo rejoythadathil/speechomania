@@ -17,6 +17,7 @@ const schema = Joi.object({
   RATE_LIMIT_PER_MINUTE: Joi.number().integer().min(1).default(300),
   SESSION_IDLE_MINUTES: Joi.number().integer().min(5).max(1440).default(30),
   SESSION_MAX_HOURS: Joi.number().integer().min(1).max(720).default(12),
+  PUBLIC_RATE_LIMIT_PER_MINUTE: Joi.number().integer().min(1).default(20),
   LOG_LEVEL: Joi.string()
     .valid('fatal', 'error', 'warn', 'info', 'debug', 'silent')
     .default('info'),

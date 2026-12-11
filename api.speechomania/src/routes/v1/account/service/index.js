@@ -1,6 +1,5 @@
 import { audit } from '../../../../../common-service/audit/service/index.js'
-import { SERIAL } from '../../../../../common-service/db/constants/index.js'
-import { db } from '../../../../../common-service/db/service/index.js'
+import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { deletionOf, isPending, withDeletion } from '../utils/index.js'
 
 const metadataOf = async (tx, id) =>
@@ -11,7 +10,7 @@ export async function getDeletion(user) {
 }
 
 export function requestDeletion(user, { reason }, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const metadata = await metadataOf(tx, user.id)
     if (isPending(metadata)) return { request: deletionOf(metadata) }
     const request = {
@@ -32,11 +31,11 @@ export function requestDeletion(user, { reason }, ctx) {
       ctx
     })
     return { request }
-  }, SERIAL)
+  })
 }
 
 export function cancelDeletion(user, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const metadata = await metadataOf(tx, user.id)
     if (!deletionOf(metadata)) return { request: null }
     await tx.users.update({
@@ -51,5 +50,5 @@ export function cancelDeletion(user, ctx) {
       ctx
     })
     return { request: null }
-  }, SERIAL)
+  })
 }

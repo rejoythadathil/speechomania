@@ -1,6 +1,5 @@
 import { audit } from '../../../../../common-service/audit/service/index.js'
-import { SERIAL } from '../../../../../common-service/db/constants/index.js'
-import { db } from '../../../../../common-service/db/service/index.js'
+import { db, serial } from '../../../../../common-service/db/service/index.js'
 
 async function stats(user) {
   if (user.role === 'mentor') {
@@ -43,7 +42,7 @@ export async function profile(user) {
 }
 
 export async function updateProfile(user, body, ctx) {
-  await db.$transaction(async (tx) => {
+  await serial(async (tx) => {
     const current = await tx.users.findUnique({
       where: { id: user.id },
       select: { metadata: true }
@@ -65,6 +64,6 @@ export async function updateProfile(user, body, ctx) {
       diff: { fields: Object.keys(body) },
       ctx
     })
-  }, SERIAL)
+  })
   return profile(user)
 }

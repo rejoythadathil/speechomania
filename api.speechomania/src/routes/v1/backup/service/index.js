@@ -1,7 +1,6 @@
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { valkey } from '../../../../../common-service/cache/service/index.js'
-import { SERIAL } from '../../../../../common-service/db/constants/index.js'
-import { db } from '../../../../../common-service/db/service/index.js'
+import { db, serial } from '../../../../../common-service/db/service/index.js'
 import {
   deleteAuthUser,
   setAuthUserDisabled
@@ -222,7 +221,7 @@ const RESTORE = {
 }
 
 export async function restore(user, type, id, ctx) {
-  const after = await db.$transaction(async (tx) => {
+  const after = await serial(async (tx) => {
     const row = await findDeleted(tx, type, id)
     const then = await RESTORE[type](tx, row)
     await audit(tx, {
@@ -234,7 +233,7 @@ export async function restore(user, type, id, ctx) {
       ctx
     })
     return then
-  }, SERIAL)
+  })
   await after?.()
   return { id, type, restored: true }
 }
@@ -288,7 +287,7 @@ export async function purgeExpired(now = new Date()) {
     const rows = await expired(type, before)
     if (!rows.length) continue
     const ids = rows.map((row) => row.id)
-    await db.$transaction(async (tx) => {
+    await serial(async (tx) => {
       purged[type] = (await PURGE[type](tx, ids)).count
       await audit(tx, {
         actor: null,
@@ -298,7 +297,7 @@ export async function purgeExpired(now = new Date()) {
         diff: { type, ids },
         ctx: {}
       })
-    }, SERIAL)
+    })
     logins.push(...rows.map((row) => row.firebase_uid).filter(Boolean))
   }
   for (const uid of logins) await deleteAuthUser(uid)

@@ -3,12 +3,19 @@ import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
 import { requestId } from 'hono/request-id'
 import { secureHeaders } from 'hono/secure-headers'
+import { valkey } from '../common-service/cache/service/index.js'
 import { db } from '../common-service/db/service/index.js'
 import { config } from '../config/index.js'
 import { context } from './middleware/context.js'
 import { onError } from './middleware/error.js'
 import { rateLimit } from './middleware/rate-limit.js'
 import { v1 } from './routes/v1/index.js'
+
+let accepting = true
+
+export const stopAccepting = () => {
+  accepting = false
+}
 
 export const app = new Hono()
   .use(requestId())
@@ -31,7 +38,9 @@ export const app = new Hono()
   .use('/v1/*', bodyLimit({ maxSize: 1024 * 1024 }))
   .use('/v1/*', rateLimit)
   .get('/health', async (c) => {
+    if (!accepting) return c.json({ status: 'stopping' }, 503)
     await db.users.findFirst({ select: { id: true } })
+    await valkey.ping()
     return c.json({ status: 'ok' })
   })
   .route('/v1', v1)

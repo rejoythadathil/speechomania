@@ -1,6 +1,5 @@
 import { audit } from '../../../../../common-service/audit/service/index.js'
-import { SERIAL } from '../../../../../common-service/db/constants/index.js'
-import { db } from '../../../../../common-service/db/service/index.js'
+import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { recordPlay } from '../../../../../common-service/rollup/service/index.js'
 import { mediaUrl } from '../../../../../common-service/storage/service/index.js'
 import { signAudio } from '../../../../../common-service/voice/service/index.js'
@@ -356,7 +355,7 @@ function assessmentEvents(events, assessment) {
 }
 
 export function recordProgress(user, attemptId, body, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const attempt = await tx.attempts.findFirst({
       where: { id: attemptId, child: { parent_id: user.id, deleted_at: null } },
       select: {
@@ -367,12 +366,18 @@ export function recordProgress(user, attemptId, body, ctx) {
         events: true,
         metadata: true,
         child_id: true,
+        assessment_id: true,
         child: { select: { timezone: true } },
-        lesson: { select: { slug: true, content: true } },
-        assessment: { select: { items: true, settings: true } }
+        lesson: { select: { slug: true, content: true } }
       }
     })
     if (!attempt) throw attemptNotFound()
+    attempt.assessment = attempt.assessment_id
+      ? await tx.assessments.findUnique({
+          where: { id: attempt.assessment_id },
+          select: { items: true, settings: true }
+        })
+      : null
     if (attempt.status !== 'in_progress') {
       if (!body.completed) throw attemptFinished()
       return tx.attempts.findUnique({ where: { id: attemptId }, select: attemptFields })
@@ -462,7 +467,7 @@ export function recordProgress(user, attemptId, body, ctx) {
       : null
     if (result && settings.visibility.child_score) return { ...saved, result }
     return reward ? { ...saved, reward } : saved
-  }, SERIAL)
+  })
 }
 
 export async function exitLearning(user, id, pin) {
