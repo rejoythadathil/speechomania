@@ -5,7 +5,7 @@ One-time setup of the prod VM, following the `xam-reloaded/server` pattern. See 
 ## Before you start
 - [ ] Ubuntu 24.04 LTS VM with a public IP, and a `deploy` user with sudo
 - [ ] Domain on Cloudflare, plus an API token with `Zone:DNS:Edit`
-- [ ] S3 buckets: `speechomania-prod-media`, `speechomania-prod-reports` (versioning on, media replicated to a second region)
+- [ ] Media needs no outside bucket: it is RustFS on the VM (`MEDIA_BUCKET`), copied nightly to the backup bucket
 - [ ] Backup bucket in a **different region and a different account** from prod, with its own access key
 - [ ] Firebase project `speechomania-prod`: enable Email/Password sign-in and download a service account key
 - [ ] Discord webhook URL for alerts
@@ -44,9 +44,10 @@ One-time setup of the prod VM, following the `xam-reloaded/server` pattern. See 
    sudo sh backup/scripts/backup-lifecycle.sh
    sudo sh scripts/install-cron.sh
    ```
-9. Create the API env file (mode 600, never committed) from `api.speechomania/.env.production.example`, using the passwords from step 2:
+9. Create the API env file (mode 600, never committed) from `api.speechomania/.env.production.example`, using the passwords from step 2. Set `S3_PUBLIC_ENDPOINT=https://<domain>` and `S3_MEDIA_BUCKET` to `MEDIA_BUCKET`; leave `S3_ENDPOINT=http://speechomania-storage:9000`. Then give the API its own storage user, which writes its key into that file:
    ```bash
    install -m 600 /opt/speechomania/api.speechomania/.env.production.example /opt/speechomania/api.speechomania/.env
+   sudo sh scripts/storage-api-user.sh
    ```
 10. First deploy: log in to GHCR, then deploy the API and the frontend ([deploy.md](deploy.md)).
 11. Create the first admin. Invite them from the Firebase console, then insert the matching row:

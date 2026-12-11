@@ -16,10 +16,14 @@ export const mediaReady = Boolean(
   settings.endpoint && settings.accessKeyId && settings.secretAccessKey
 )
 export const media = mediaReady ? new S3Client(settings) : null
+const signer =
+  media && config.S3_PUBLIC_ENDPOINT
+    ? new S3Client({ ...settings, endpoint: config.S3_PUBLIC_ENDPOINT })
+    : media
 
 export function mediaUrl(key) {
-  if (!media || !signableKey(key)) return null
-  return media.presign(key, { expiresIn: config.MEDIA_URL_TTL_SECONDS })
+  if (!signer || !signableKey(key)) return null
+  return signer.presign(key, { expiresIn: config.MEDIA_URL_TTL_SECONDS })
 }
 
 export async function ensureMediaBucket() {

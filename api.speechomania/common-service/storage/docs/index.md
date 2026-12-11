@@ -1,6 +1,6 @@
 # storage
 
-The private media bucket (`S3_MEDIA_BUCKET`) through Bun's S3 client. Locally it is RustFS on `S3_ENDPOINT`; in prod RustFS on the same VM, reached through nginx at `https://<domain>/<bucket>/`.
+The private media bucket (`S3_MEDIA_BUCKET`) through Bun's S3 client. Locally it is RustFS on `S3_ENDPOINT`. In prod it is RustFS on the same VM: the API reads and writes it on the Docker network (`S3_ENDPOINT=http://speechomania-storage:9000`), and signs URLs for the browser with `S3_PUBLIC_ENDPOINT=https://<domain>`, where nginx serves `/<bucket>/` read-only. Without `S3_PUBLIC_ENDPOINT`, URLs are signed for `S3_ENDPOINT`.
 
 | File | Exports |
 |---|---|

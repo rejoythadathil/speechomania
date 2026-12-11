@@ -27,6 +27,24 @@ describe('bucket signing', () => {
     ).not.toBe(first.headers.authorization)
   })
 
+  test('URLs are signed for the public address when one is set', () => {
+    const sign = (env) =>
+      Bun.spawnSync({
+        cmd: [
+          'bun',
+          '-e',
+          "const { mediaUrl } = await import('./common-service/storage/service/index.js'); console.log(mediaUrl('audio/0123456789abcdef01234567.mp3'))"
+        ],
+        env: { ...process.env, S3_ENDPOINT: 'http://storage.internal:9000', ...env }
+      })
+        .stdout.toString()
+        .trim()
+    expect(sign({ S3_PUBLIC_ENDPOINT: 'https://media.example.test' })).toStartWith(
+      'https://media.example.test/'
+    )
+    expect(sign({ S3_PUBLIC_ENDPOINT: '' })).toStartWith('http://storage.internal:9000/')
+  })
+
   test('no key gives no URL', () => {
     expect(mediaUrl(null)).toBeNull()
   })

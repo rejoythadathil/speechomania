@@ -251,3 +251,9 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - `--sse AES256` is dropped: we encrypt ourselves, and not every S3-compatible provider accepts it.
 - Dumps move to `database/dumps/YYYY/MM/DD/` and a lifecycle rule (`backup-lifecycle.sh`) expires them, and the old `pg-dump/` folder, after 30 days.
 
+## 2026-12-11: The media location is read-only from outside
+- nginx passed `/<bucket>/` to RustFS with every method and a 50 MB body, so a leaked key could list, overwrite and delete from anywhere. Now it allows GET and HEAD only, a 1 KB body, and returns 404 for the bucket root, so there is no listing.
+- The API used the public domain for uploads too, so it could not be locked without a second address. RustFS joins `speechomania-network`; the API writes to `S3_ENDPOINT=http://speechomania-storage:9000` and signs browser URLs with `S3_PUBLIC_ENDPOINT`. Signed URLs carry the host, so they must be signed for the address the browser uses. Without the setting nothing changes, so the API change is safe to deploy before the server steps.
+- The media rate limit is 100 requests a second per address with a burst of 400. A lesson start fetches about 35 lines, and a school or clinic puts many tablets behind one address; 30 a second cut off 115 of 200 requests in a burst test.
+- The API had the RustFS root key. `storage-api-user.sh` makes a `speechomania-api` user allowed get, put and list on the media bucket only: no delete, no other bucket, no admin. It runs `mcli` in a pinned `alpine:3.24` container, so the VM needs nothing installed. Pruning old recordings will need delete, and runs with the root key from a script.
+
