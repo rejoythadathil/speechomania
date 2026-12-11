@@ -366,12 +366,18 @@ export function recordProgress(user, attemptId, body, ctx) {
         events: true,
         metadata: true,
         child_id: true,
+        assessment_id: true,
         child: { select: { timezone: true } },
-        lesson: { select: { slug: true, content: true } },
-        assessment: { select: { items: true, settings: true } }
+        lesson: { select: { slug: true, content: true } }
       }
     })
     if (!attempt) throw attemptNotFound()
+    attempt.assessment = attempt.assessment_id
+      ? await tx.assessments.findUnique({
+          where: { id: attempt.assessment_id },
+          select: { items: true, settings: true }
+        })
+      : null
     if (attempt.status !== 'in_progress') {
       if (!body.completed) throw attemptFinished()
       return tx.attempts.findUnique({ where: { id: attemptId }, select: attemptFields })

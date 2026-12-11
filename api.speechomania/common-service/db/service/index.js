@@ -14,7 +14,7 @@ export async function serial(run) {
       return await db.$transaction(run, SERIAL)
     } catch (error) {
       if (tries >= SERIAL_RETRIES || !isSerialClash(error)) throw error
-      await Bun.sleep(25 * 2 ** tries + Math.random() * 25)
+      await Bun.sleep(Math.random() * 50 * 2 ** tries)
     }
   }
 }

@@ -9,4 +9,4 @@ export const PG_ERRORS = {
 }
 
 export const SERIAL = { isolationLevel: 'Serializable' }
-export const SERIAL_RETRIES = 3
+export const SERIAL_RETRIES = 5

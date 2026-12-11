@@ -46,8 +46,8 @@ export async function listRequests(user, { status, ...window }) {
   return { ...page, items: page.items.map(requestView) }
 }
 
-export async function getRequest(user, id, tx = db) {
-  const request = await tx.change_requests.findFirst({
+export async function getRequest(user, id) {
+  const request = await db.change_requests.findFirst({
     where: { id, ...scope(user) },
     select: fields
   })
@@ -55,8 +55,8 @@ export async function getRequest(user, id, tx = db) {
   return requestView(request)
 }
 
-export function createRequest(user, body, ctx) {
-  return db.$transaction(async (tx) => {
+export async function createRequest(user, body, ctx) {
+  const id = await db.$transaction(async (tx) => {
     const lesson = await findLesson(tx, { role: 'mentor' }, body.lesson_id)
     const { id } = await tx.change_requests.create({
       data: {
@@ -75,12 +75,13 @@ export function createRequest(user, body, ctx) {
       diff: { lesson_id: lesson.id },
       ctx
     })
-    return getRequest(user, id, tx)
+    return id
   })
+  return getRequest(user, id)
 }
 
-export function reviewRequest(user, id, { decision, review_note }, ctx) {
-  return serial(async (tx) => {
+export async function reviewRequest(user, id, { decision, review_note }, ctx) {
+  await serial(async (tx) => {
     const current = await tx.change_requests.findUnique({
       where: { id },
       include: { lesson: { select: { slug: true } } }
@@ -115,6 +116,6 @@ export function reviewRequest(user, id, { decision, review_note }, ctx) {
       diff: { draft_lesson_id: draft?.id ?? null },
       ctx
     })
-    return getRequest(user, id, tx)
   })
+  return getRequest(user, id)
 }
