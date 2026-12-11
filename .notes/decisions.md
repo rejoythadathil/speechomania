@@ -245,3 +245,9 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - No `--delete`: a file removed from RustFS by mistake stays in the backup. Pruning old recordings is its own later step.
 - The backup provider is not chosen yet, so the scripts take any S3-compatible endpoint. `BACKUP_S3_SCHEME` (default `https`) exists so the same scripts run against a local RustFS over http in testing.
 
+## 2026-12-11: The nightly dump is checked, encrypted and expires
+- The dump was piped straight into the upload, and `sh` (dash) has no `pipefail`, so a failed `pg_dump` still uploaded an empty file and reported success. It now dumps to a temp file, checks the exit code and that the file is not empty, and uploads only then.
+- It is encrypted by us with `openssl enc -aes-256-cbc -pbkdf2 -iter 200000` and `BACKUP_ENCRYPTION_PASSPHRASE`, the same passphrase pgBackRest uses, so anyone with only the bucket key can't read children's records. openssl is already on every host, unlike age or gpg. The passphrase stays in the Droplet's `.env` for now.
+- `--sse AES256` is dropped: we encrypt ourselves, and not every S3-compatible provider accepts it.
+- Dumps move to `database/dumps/YYYY/MM/DD/` and a lifecycle rule (`backup-lifecycle.sh`) expires them, and the old `pg-dump/` folder, after 30 days.
+

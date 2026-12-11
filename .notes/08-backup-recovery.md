@@ -23,7 +23,7 @@ We run on a single VM, so it is a single point of failure. We accept that only w
 - The VM is disposable: everything needed to rebuild it lives in `deploy.speechomania` (Docker Compose, provisioning script, config templates).
 - Production secrets are backed up separately in a secrets store.
 - Nightly VM disk snapshots are a convenience on top of this, not the recovery plan.
-- A nightly `pg_dump` to S3 is kept as a second, independent copy (as in xam).
+- A nightly `pg_dump` to S3 is kept as a second, independent copy (as in xam). `pg-dump-fallback.sh` writes it to a temp file, checks the exit code and size, encrypts it with `BACKUP_ENCRYPTION_PASSPHRASE` (AES-256, PBKDF2) and uploads `database/dumps/YYYY/MM/DD/<HHMMSS>.dump.enc`; a failure uploads nothing and posts to Discord. `backup-lifecycle.sh` expires dumps after 30 days.
 
 **Proof**
 - pgBackRest is installed inside the Postgres image (`deploy.speechomania/database/postgres/Dockerfile`), because Postgres itself runs `archive_command` to push WAL. There is no separate backup container.

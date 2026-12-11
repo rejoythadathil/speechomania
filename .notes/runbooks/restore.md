@@ -25,7 +25,17 @@ Use when data is lost or corrupted, or the VM is gone.
 9. **Record** the start and end times and the actual RTO in the wiki.
 
 ## If pgBackRest is unusable
-Restore the nightly `pg_dump` from the backup bucket (`s3://<bucket>/pg-dump/YYYY/MM/DD/`) with `pg_restore`. This loses everything since that dump (up to 24 hours), so it is the last resort.
+Restore the nightly `pg_dump`. This loses everything since that dump (up to 24 hours), so it is the last resort.
+
+Dumps are in `s3://<backup bucket>/database/dumps/YYYY/MM/DD/<HHMMSS>.dump.enc`, encrypted with `BACKUP_ENCRYPTION_PASSPHRASE` (kept in the Droplet's `.env`; a lost Droplet needs that value from wherever it was saved). They expire after 30 days. Dumps from before 2026-12-11 are under `pg-dump/`, unencrypted.
+
+1. Download and decrypt the newest dump (or pass a key to pick one):
+   ```bash
+   sudo sh /opt/speechomania/deploy.speechomania/backup/scripts/dump-fetch.sh
+   ```
+   It writes `/tmp/db.dump`.
+2. Check it: `docker cp /tmp/db.dump speechomania-db:/tmp/db.dump && docker exec speechomania-db pg_restore --list /tmp/db.dump | head`.
+3. Restore into an empty database with `pg_restore -U "$PG_ADMIN_USER" -d <database> /tmp/db.dump`, check row counts, then delete `/tmp/db.dump*`.
 
 ## Restore lesson media
 Recorded lesson audio lives in RustFS on the Droplet. `media-backup.sh` copies it every night at 04:15 UTC to `s3://<backup bucket>/media/`, keeping the same paths, and never deletes anything there. It keeps a local mirror in `/var/backups/speechomania/media`.
