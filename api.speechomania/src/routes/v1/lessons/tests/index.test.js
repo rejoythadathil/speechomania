@@ -5,6 +5,7 @@ import { editedInAdmin } from '../service/index.js'
 import { learnCards, perPlay, versionSummary } from '../utils/index.js'
 import { audioKey, voiceReady } from '../../../../../common-service/voice/service/index.js'
 import { media } from '../../../../../common-service/storage/service/index.js'
+import { removeDemo } from '../../../../../seeds/demo-remove.js'
 
 let admin, mentor, parent
 
@@ -110,7 +111,7 @@ describe('lessons', () => {
   })
 
   test('a draft opened with signed voice and picture links saves back without them', async () => {
-    const audio = { key: 'audio/x.mp3', duration: 1, words: [] }
+    const audio = { key: 'audio/0123456789abcdef01234567.mp3', duration: 1, words: [] }
     const draft = await call(admin, 'POST', '/lessons', {
       slug: `signed-${crypto.randomUUID().slice(0, 8)}`,
       title: 'Signed',
@@ -122,6 +123,7 @@ describe('lessons', () => {
     }
     const saved = await call(admin, 'PATCH', `/lessons/${draft.body.id}`, { content: signed })
     expect(saved.status).toBe(200)
+    if (media) expect(saved.body.content.steps[0].audio.url).toStartWith('http')
     const row = await db.lessons.findUnique({ where: { id: draft.body.id } })
     expect(row.content.steps[0]).toEqual({ text: 'One', audio })
     expect(row.content.lines.intro.audio).toEqual(audio)
@@ -134,6 +136,74 @@ describe('lessons', () => {
     expect(await editedInAdmin(lesson.slug)).toBe(false)
     await call(admin, 'PATCH', `/lessons/${draft.body.id}`, { title: 'Chitra’s version' })
     expect(await editedInAdmin(lesson.slug)).toBe(true)
+  })
+
+  test('saving a draft with nothing changed is not an admin edit', async () => {
+    const lesson = await makePublishedLesson(admin)
+    const draft = await call(admin, 'POST', `/lessons/${lesson.id}/draft`)
+    const same = await call(admin, 'PATCH', `/lessons/${draft.body.id}`, {
+      title: draft.body.title,
+      content: draft.body.content
+    })
+    expect(same.status).toBe(200)
+    expect(await editedInAdmin(lesson.slug)).toBe(false)
+  })
+
+  test('changing the check on the published version carries to its open draft', async () => {
+    const lesson = await makePublishedLesson(admin)
+    const draft = await call(admin, 'POST', `/lessons/${lesson.id}/draft`)
+    await call(admin, 'PATCH', `/lessons/${lesson.id}/check`, { enabled: true, questions: 3 })
+    const published = await call(admin, 'POST', `/lessons/${draft.body.id}/publish`)
+    expect(published.body.check).toEqual({ questions: 3 })
+  })
+
+  test('deleted drafts are not versions, and an older draft cannot replace a newer version', async () => {
+    const v1 = await makePublishedLesson(admin)
+    const v2 = await call(admin, 'POST', `/lessons/${v1.id}/draft`)
+    await call(admin, 'DELETE', `/lessons/${v2.body.id}`)
+    const versions = await call(admin, 'GET', `/lessons/${v1.id}/versions`)
+    expect(versions.body.items.map((row) => row.version)).toEqual([1])
+    const list = await call(admin, 'GET', '/lessons', undefined, { q: v1.slug })
+    expect(list.body.items[0].version_count).toBe(1)
+    const v3 = await call(admin, 'POST', `/lessons/${v1.id}/draft`)
+    expect(v3.body.version).toBe(3)
+    await call(admin, 'POST', `/lessons/${v3.body.id}/publish`)
+    await db.lessons.update({ where: { id: v2.body.id }, data: { status: 'draft' } })
+    const stale = await call(admin, 'POST', `/lessons/${v2.body.id}/publish`)
+    expect(stale.status).toBe(409)
+    expect(stale.body.error.message).toContain('newer version')
+  })
+
+  test('a new lesson can reuse the slug of a deleted one', async () => {
+    const slug = `reuse-${crypto.randomUUID().slice(0, 8)}`
+    const first = await call(admin, 'POST', '/lessons', { slug, title: 'First' })
+    await call(admin, 'DELETE', `/lessons/${first.body.id}`)
+    const again = await call(admin, 'POST', '/lessons', { slug, title: 'Again' })
+    expect(again.status).toBe(201)
+    expect(again.body.version).toBe(2)
+  })
+
+  test('publishing a draft made from an archived lesson leaves one current row', async () => {
+    const v1 = await makePublishedLesson(admin)
+    await call(admin, 'DELETE', `/lessons/${v1.id}`)
+    const v2 = await call(admin, 'POST', `/lessons/${v1.id}/draft`)
+    await call(admin, 'POST', `/lessons/${v2.body.id}/publish`)
+    const list = await call(admin, 'GET', '/lessons', undefined, { q: v1.slug })
+    expect(list.body.items.map((row) => row.id)).toEqual([v2.body.id])
+  })
+
+  test('lesson audio and picture keys must point at lesson files', async () => {
+    const create = (step) =>
+      call(admin, 'POST', '/lessons', {
+        slug: `keys-${crypto.randomUUID().slice(0, 8)}`,
+        title: 'Keys',
+        content: { steps: [step] }
+      })
+    expect((await create({ text: 'A', image_key: 'lessons/colours/red.jpg' })).status).toBe(201)
+    expect((await create({ text: 'A', image_key: 'pg-dump/latest.sql' })).status).toBe(400)
+    expect((await create({ text: 'A', image_key: 'lessons/../pg-dump/x' })).status).toBe(400)
+    const audio = { key: 'audio/../../x.mp3', duration: 1, words: [] }
+    expect((await create({ text: 'A', audio })).status).toBe(400)
   })
 
   test('publishing a new version supersedes the old one', async () => {
@@ -270,6 +340,47 @@ describe('lessons', () => {
   test('the app database role cannot change the audit log', async () => {
     const error = await db.audit_logs.deleteMany().catch((e) => e)
     expect(error.meta.driverAdapterError.cause.originalCode).toBe('42501')
+  })
+
+  test('the demo can be removed by the app role, keeping the audit log', async () => {
+    const demoUser = (role) =>
+      db.users.create({
+        data: {
+          email: `demo.${role}.${crypto.randomUUID().slice(0, 8)}@test.speechomania.local`,
+          full_name: `Demo ${role}`,
+          role,
+          metadata: { demo: true }
+        }
+      })
+    const mentorRow = await demoUser('mentor')
+    const parentRow = await demoUser('parent')
+    const child = await db.children.create({
+      data: {
+        parent_id: parentRow.id,
+        mentor_id: mentorRow.id,
+        display_name: 'Demo child',
+        consent_version: 'test',
+        metadata: { demo: true }
+      }
+    })
+    await db.audit_logs.create({
+      data: {
+        actor_id: mentorRow.id,
+        action: 'child.viewed',
+        entity_type: 'child',
+        entity_id: child.id,
+        metadata: { demo: true }
+      }
+    })
+    const counts = await removeDemo(db)
+    expect(counts).toMatchObject({ users: 2, children: 1 })
+    expect(await db.children.count({ where: { id: child.id } })).toBe(0)
+    expect(await db.users.count({ where: { id: parentRow.id } })).toBe(0)
+    const kept = await db.users.findUnique({ where: { id: mentorRow.id } })
+    expect(kept).toMatchObject({ status: 'disabled', firebase_uid: null })
+    expect(kept.deleted_at).not.toBeNull()
+    expect(kept.metadata.demo).toBeUndefined()
+    expect(await db.audit_logs.count({ where: { actor_id: mentorRow.id } })).toBe(1)
   })
 })
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { ensureMediaBucket, media, mediaReady, mediaUrl } from '../service/index.js'
-import { createBucketRequest } from '../utils/index.js'
+import { createBucketRequest, signableKey } from '../utils/index.js'
 
 const settings = {
   endpoint: 'http://127.0.0.1:7103',
@@ -30,13 +30,24 @@ describe('bucket signing', () => {
   test('no key gives no URL', () => {
     expect(mediaUrl(null)).toBeNull()
   })
+
+  test('only lesson audio and pictures can be signed', () => {
+    expect(signableKey('audio/0123456789abcdef01234567.mp3')).toBe(true)
+    expect(signableKey('lessons/colours/red-apple.jpg')).toBe(true)
+    expect(signableKey('pg-dump/latest.sql')).toBe(false)
+    expect(signableKey('audio/../pg-dump/latest.sql')).toBe(false)
+    expect(signableKey('lessons/../../x')).toBe(false)
+    expect(signableKey('/audio/x.mp3')).toBe(false)
+    expect(signableKey(null)).toBe(false)
+    expect(mediaUrl('pg-dump/latest.sql')).toBeNull()
+  })
 })
 
 describe.if(mediaReady)('media bucket', () => {
   test('bucket creation is repeatable and signed URLs serve the file', async () => {
     await ensureMediaBucket()
     await ensureMediaBucket()
-    const key = `test/${crypto.randomUUID()}.txt`
+    const key = `audio/test-${crypto.randomUUID()}.txt`
     await media.write(key, 'hello')
     const response = await fetch(mediaUrl(key))
     expect(await response.text()).toBe('hello')

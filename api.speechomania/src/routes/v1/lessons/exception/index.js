@@ -23,6 +23,12 @@ export const voiceUnavailable = () =>
 export const onlyCurrentChecks = () =>
   new HttpError(409, 'Only the draft or the published version can change its check')
 
+export const staleDraft = () =>
+  new HttpError(
+    409,
+    'A newer version of this lesson was made after this draft. Delete this draft and edit the newest version.'
+  )
+
 export const alreadyDraft = () => new HttpError(409, 'This version is already a draft')
 
 export const draftExists = () =>

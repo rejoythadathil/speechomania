@@ -62,6 +62,7 @@ export async function speechFor(text, style) {
   if (!response.ok) throw voiceFailed(response.status, text)
   const body = await response.json()
   const alignment = body.normalized_alignment ?? body.alignment
+  if (!alignment) throw voiceFailed(response.status, text)
   const result = {
     duration: alignment.character_end_times_seconds.at(-1),
     words: wordTimings(text, alignment)

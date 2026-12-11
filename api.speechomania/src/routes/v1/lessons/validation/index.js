@@ -22,7 +22,9 @@ import {
 const text = Joi.string().trim().min(1).max(500)
 
 const audio = Joi.object({
-  key: Joi.string().max(300).required(),
+  key: Joi.string()
+    .pattern(/^audio\/[0-9a-f]{24}\.mp3$/)
+    .required(),
   duration: Joi.number().min(0).max(600).required(),
   words: Joi.array()
     .items(
@@ -45,7 +47,10 @@ const art = Joi.array().items(Joi.string().pattern(ART_NAME).max(40)).min(1).max
 const storyStep = Joi.object({
   text: text.required(),
   art,
-  image_key: Joi.string().max(300).allow(null, ''),
+  image_key: Joi.string()
+    .max(300)
+    .pattern(/^lessons\/[a-z0-9]+(?:-[a-z0-9]+)*\/[\w-][\w.-]*$/)
+    .allow(null, ''),
   image_url: Joi.any().strip(),
   audio_key: Joi.any().strip(),
   audio
@@ -196,14 +201,12 @@ export const createBody = Joi.object({
     .required()
     .messages({ 'string.pattern.base': 'Use lowercase letters, numbers and single hyphens' }),
   title: Joi.string().trim().min(1).max(160).required(),
-  content: content.default({ steps: [] }),
-  metadata: Joi.object().unknown(true)
+  content: content.default({ steps: [] })
 })
 
 export const updateBody = Joi.object({
   title: Joi.string().trim().min(1).max(160),
-  content,
-  metadata: Joi.object().unknown(true)
+  content
 }).min(1)
 
 export const pageOnly = Joi.object(pageQuery)
