@@ -8,7 +8,8 @@ import {
   signOut
 } from 'firebase/auth'
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { api } from '@/services/api.js'
+import { useSessionTimeout } from '@/hooks/use-session-timeout.js'
+import { api, onSessionEnd } from '@/services/api.js'
 import { auth } from '@/services/firebase.js'
 
 const AuthContext = createContext(null)
@@ -37,6 +38,14 @@ export function AuthProvider({ children }) {
       setState({ status: 'signed-out', user: null, error: error.message })
     }
   }, [])
+
+  const end = useCallback((message) => {
+    setState({ status: 'signed-out', user: null, error: message })
+    signOut(auth)
+  }, [])
+
+  useEffect(() => onSessionEnd(end), [end])
+  useSessionTimeout(state.user?.session, end)
 
   useEffect(
     () =>
@@ -78,9 +87,16 @@ export function AuthProvider({ children }) {
         })
         await loadProfile(auth.currentUser)
       },
-      setUser: (user) => setState((current) => ({ ...current, user })),
+      setUser: (user) =>
+        setState((current) => ({
+          ...current,
+          user: { ...user, session: current.user?.session }
+        })),
       resetPassword: (email) => sendPasswordResetEmail(auth, email),
-      signOut: () => signOut(auth)
+      signOut: async () => {
+        await api('/auth/logout', { method: 'POST' }).catch(() => null)
+        await signOut(auth)
+      }
     }),
     [loadProfile, state]
   )

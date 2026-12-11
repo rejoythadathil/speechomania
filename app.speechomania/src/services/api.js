@@ -8,6 +8,15 @@ export class ApiError extends Error {
   }
 }
 
+let lastCall = Date.now()
+let sessionEnded = () => null
+
+export const lastApiCall = () => lastCall
+
+export function onSessionEnd(handler) {
+  sessionEnded = handler
+}
+
 async function request(path, { method = 'GET', body, query } = {}) {
   const url = new URL(`${import.meta.env.VITE_API_URL}/v1${path}`, window.location.origin)
   for (const [key, value] of Object.entries(query ?? {})) {
@@ -16,6 +25,7 @@ async function request(path, { method = 'GET', body, query } = {}) {
   const token = await auth.currentUser?.getIdToken()
   const headers = { 'content-type': 'application/json' }
   if (token) headers.authorization = `Bearer ${token}`
+  lastCall = Date.now()
   try {
     return await fetch(url, {
       method,
@@ -29,11 +39,13 @@ async function request(path, { method = 'GET', body, query } = {}) {
 
 async function failure(response) {
   const data = await response.json().catch(() => null)
-  return new ApiError(
+  const error = new ApiError(
     response.status,
     data?.error?.message ?? 'Something went wrong. Try again.',
     data?.error?.details ?? []
   )
+  if (error.details[0]?.field === 'session') sessionEnded(error.message)
+  return error
 }
 
 export async function api(path, options) {
