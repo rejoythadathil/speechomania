@@ -18,6 +18,7 @@ import {
 } from '../exception/index.js'
 import {
   assignmentOf,
+  assignedCounts,
   hideScore,
   itemPoints,
   lastAnswers,
@@ -77,7 +78,7 @@ async function assignedChildren(tx, user, id, q) {
   })
 }
 
-function attemptsFor(tx, assessmentIds, childIds) {
+function attemptsFor(tx, assessmentIds, childIds, { events = false } = {}) {
   return tx.attempts.findMany({
     where: { assessment_id: { in: assessmentIds }, child_id: { in: childIds } },
     select: {
@@ -85,7 +86,7 @@ function attemptsFor(tx, assessmentIds, childIds) {
       child_id: true,
       assessment_id: true,
       status: true,
-      events: true,
+      events,
       metadata: true,
       started_at: true,
       completed_at: true
@@ -132,12 +133,13 @@ export async function listAssessments(user, { status, q, ...window }) {
     window
   )
   const ids = page.items.map((assessment) => assessment.id)
-  const [assigned, completed] = await Promise.all([
-    Promise.all(
-      ids.map((id) =>
-        db.children.count({ where: { deleted_at: null, ...childScope(user), ...assignedTo(id) } })
-      )
-    ),
+  const [children, completed] = await Promise.all([
+    ids.length
+      ? db.children.findMany({
+          where: { deleted_at: null, ...childScope(user), OR: ids.map(assignedTo) },
+          select: { assigned_assessments: true }
+        })
+      : [],
     db.attempts.groupBy({
       by: ['assessment_id', 'child_id'],
       where: {
@@ -148,11 +150,16 @@ export async function listAssessments(user, { status, q, ...window }) {
     })
   ])
   const done = groupBy(completed, 'assessment_id')
+  const assigned = assignedCounts(children, ids)
   return {
     ...page,
-    items: page.items.map((assessment, index) => {
+    items: page.items.map((assessment) => {
       const { items: _items, settings: _settings, ...view } = assessmentView(assessment)
-      return { ...view, assigned: assigned[index], completed: done.get(assessment.id)?.length ?? 0 }
+      return {
+        ...view,
+        assigned: assigned.get(assessment.id),
+        completed: done.get(assessment.id)?.length ?? 0
+      }
     })
   }
 }
@@ -339,13 +346,14 @@ export async function unassignAssessment(user, id, childId, ctx) {
   })
 }
 
-async function childResults(user, assessment, q) {
+async function childResults(user, assessment, q, options) {
   const children = await assignedChildren(db, user, assessment.id, q)
   const attempts = groupBy(
     await attemptsFor(
       db,
       [assessment.id],
-      children.map((child) => child.id)
+      children.map((child) => child.id),
+      options
     ),
     'child_id'
   )
@@ -364,17 +372,20 @@ async function childResults(user, assessment, q) {
   })
 }
 
-export async function listResults(user, id, { status, q, ...window }) {
+export async function resultRows(user, id, { status, q }) {
   const assessment = await findAssessment(db, user, id)
-  const rows = (await childResults(user, assessment, q))
+  return (await childResults(user, assessment, q))
     .filter((row) => !status || row.status === status)
     .map(({ latest_attempt: _attempt, ...row }) => row)
-  return pageArray(rows, window)
+}
+
+export async function listResults(user, id, { status, q, ...window }) {
+  return pageArray(await resultRows(user, id, { status, q }), window)
 }
 
 export async function resultSummary(user, id) {
   const assessment = await findAssessment(db, user, id)
-  const rows = await childResults(user, assessment)
+  const rows = await childResults(user, assessment, undefined, { events: true })
   const finished = rows.filter((row) => row.latest)
   const average = (values) =>
     values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : null

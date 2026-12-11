@@ -13,7 +13,7 @@ import {
   sheetOf,
   wordsOf
 } from '../../../../../common-service/reports/utils/index.js'
-import { getAssessment, listResults, resultSummary } from '../../assessments/service/index.js'
+import { getAssessment, resultRows, resultSummary } from '../../assessments/service/index.js'
 import { listChildren } from '../../children/service/index.js'
 
 async function logExport(user, kind, entityId, rows, filters, ctx) {
@@ -59,7 +59,7 @@ export async function resultsWorkbook(user, id, filters, ctx) {
   await limitExports(user)
   const assessment = await getAssessment(user, id)
   const [rows, summary] = await Promise.all([
-    everyRow((page, size) => listResults(user, id, { ...filters, page, page_size: size })),
+    resultRows(user, id, filters),
     resultSummary(user, id)
   ])
   const hidden = (row) => row.latest && row.latest.score === undefined

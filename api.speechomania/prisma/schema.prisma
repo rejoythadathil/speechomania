@@ -59,6 +59,7 @@ model children {
 
   @@index([parent_id], map: "children_parent_idx")
   @@index([mentor_id], map: "children_mentor_idx")
+  @@index([assigned_assessments(ops: JsonbPathOps)], map: "children_assessments_idx", type: Gin)
 }
 
 model lessons {
@@ -102,6 +103,7 @@ model attempts {
 
   @@index([child_id, started_at(sort: Desc)], map: "attempts_child_idx")
   @@index([assessment_id], map: "attempts_assessment_idx")
+  @@index([lesson_id], map: "attempts_lesson_idx")
 }
 
 model assessments {
@@ -139,6 +141,8 @@ model remarks {
   author     users     @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([child_id, created_at(sort: Desc)], map: "remarks_child_idx")
+  @@index([author_id, created_at(sort: Desc)], map: "remarks_author_idx")
+  @@index([created_at(sort: Desc)], map: "remarks_created_idx")
   @@index([created_at], map: "remarks_unseen_idx", where: raw("(seen_at IS NULL)"))
 }
 
@@ -159,6 +163,7 @@ model change_requests {
   reviewer        users?    @relation("request_reviewer", fields: [reviewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([created_at], map: "change_requests_pending_idx", where: raw("(status = 'pending'::text)"))
+  @@index([requested_by, created_at(sort: Desc)], map: "change_requests_requester_idx")
 }
 
 model audit_logs {
@@ -177,6 +182,7 @@ model audit_logs {
   @@index([entity_type, entity_id, created_at(sort: Desc)], map: "audit_logs_entity_idx")
   @@index([actor_id, created_at(sort: Desc)], map: "audit_logs_actor_idx")
   @@index([action, created_at(sort: Desc)], map: "audit_logs_action_idx")
+  @@index([created_at(sort: Desc)], map: "audit_logs_created_idx")
 }
 
 model play_weeks {
