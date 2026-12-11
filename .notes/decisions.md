@@ -238,3 +238,10 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - **The SQL copies of the schema are gone.** `schema.sql` (in the root and in `.notes`) described 7 of today's 10 tables. `prisma/schema.prisma` and the migrations are the only schema.
 - **Dependency advisories are fixed by updating within the same major version, or by `overrides` for packages that only come in through another one** (websocket-driver, fast-xml-parser, cross-spawn). The advisories left are in build tools or code the app never loads; taking them would mean a major-version jump under eslint or Prisma.
 - **Storage is organised as a library:** `library/voices/<voice>/<model>/<hash>` with a self-describing `.json`, a per-lesson catalog, and a README in each bucket. The backup bucket mirrors it under `database/` and `media/`. Paths live in code constants; bucket names stay in env.
+
+## 2026-12-11: Lesson audio is backed up off the Droplet
+- Every recorded line lived only in RustFS on the Droplet, so losing the Droplet lost them all, and re-recording costs more than a month of voice credits.
+- `media-backup.sh` runs nightly. RustFS and the backup provider use different keys, so one `aws s3 sync` can't copy between them; the script syncs RustFS into a local mirror, then the mirror up to `media/` in the backup bucket. Both steps only copy new or changed files, so a night with no new recordings takes seconds. The library is about 100 MB, so the mirror costs little disk.
+- No `--delete`: a file removed from RustFS by mistake stays in the backup. Pruning old recordings is its own later step.
+- The backup provider is not chosen yet, so the scripts take any S3-compatible endpoint. `BACKUP_S3_SCHEME` (default `https`) exists so the same scripts run against a local RustFS over http in testing.
+

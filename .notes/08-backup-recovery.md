@@ -13,7 +13,8 @@ We run on a single VM, so it is a single point of failure. We accept that only w
 - Backups are encrypted.
 
 **Media and reports**
-- S3 versioning on, plus cross-region replication for the lesson-media bucket.
+- Lesson audio is in RustFS on the Droplet (`MEDIA_BUCKET`). `backup/scripts/media-backup.sh` runs nightly at 04:15 UTC: it mirrors the bucket to `/var/backups/speechomania/media`, then copies the mirror to `s3://$BACKUP_S3_BUCKET/media/` with the same paths. It never deletes from the backup, and a failure posts to Discord.
+- `backup/scripts/media-restore.sh [bucket]` copies the backup back into RustFS. Steps are in [runbooks/restore.md](runbooks/restore.md).
 
 **Valkey**
 - AOF persistence on, so queued jobs survive a restart. Valkey holds nothing that can't be rebuilt.
