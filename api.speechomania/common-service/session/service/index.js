@@ -2,9 +2,13 @@ import { config } from '../../../config/index.js'
 import { valkey } from '../../cache/service/index.js'
 import { logger } from '../../logger/service/index.js'
 import { ACTIVE, ENDED, SESSION_PREFIX } from '../constants/index.js'
-import { expiresAt, sessionExpired } from '../utils/index.js'
+import { expiresAt, maxHoursFor, sessionExpired } from '../utils/index.js'
 
-const limits = { idleMinutes: config.SESSION_IDLE_MINUTES, maxHours: config.SESSION_MAX_HOURS }
+const limits = {
+  idleMinutes: config.SESSION_IDLE_MINUTES,
+  maxHours: config.SESSION_MAX_HOURS,
+  adminMaxHours: config.ADMIN_SESSION_MAX_HOURS
+}
 const keyOf = (uid, signedInAt) => `${SESSION_PREFIX}:${uid}:${signedInAt}`
 
 export async function touchSession(uid, signedInAt, now = Date.now(), starting = false) {
@@ -29,7 +33,10 @@ export async function endSession(uid, signedInAt) {
   await valkey.set(keyOf(uid, signedInAt), ENDED, 'EX', limits.maxHours * 3600)
 }
 
-export const sessionInfo = (signedInAt) => ({
+export const roleExpired = (role, signedInAt, now = Date.now()) =>
+  now - signedInAt > maxHoursFor(role, limits) * 3600000
+
+export const sessionInfo = (signedInAt, role) => ({
   idle_minutes: limits.idleMinutes,
-  expires_at: expiresAt(signedInAt, limits.maxHours)
+  expires_at: expiresAt(signedInAt, maxHoursFor(role, limits))
 })

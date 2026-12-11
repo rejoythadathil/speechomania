@@ -1,13 +1,27 @@
 import { describe, expect, test } from 'bun:test'
 import { call, makeUser } from '../../../test/helpers.js'
-import { touchSession } from '../service/index.js'
-import { sessionExpired } from '../utils/index.js'
+import { roleExpired, sessionInfo, touchSession } from '../service/index.js'
+import { maxHoursFor, sessionExpired } from '../utils/index.js'
 
 const limits = { idleMinutes: 30, maxHours: 12 }
 const now = Date.parse('2026-12-08T12:00:00Z')
 const ago = (minutes) => now - minutes * 60000
 
 describe('session rules', () => {
+  test('admins get a shorter maximum session than everyone else', () => {
+    const caps = { maxHours: 12, adminMaxHours: 8 }
+    expect(maxHoursFor('admin', caps)).toBe(8)
+    expect(maxHoursFor('mentor', caps)).toBe(12)
+    expect(maxHoursFor('parent', caps)).toBe(12)
+    expect(maxHoursFor('admin', { maxHours: 6, adminMaxHours: 8 })).toBe(6)
+    expect(roleExpired('admin', ago(9 * 60), now)).toBe(true)
+    expect(roleExpired('mentor', ago(9 * 60), now)).toBe(false)
+    expect(roleExpired('admin', ago(7 * 60), now)).toBe(false)
+    const signedInAt = ago(0)
+    expect(sessionInfo(signedInAt, 'admin').expires_at.getTime() - signedInAt).toBe(8 * 3600000)
+    expect(sessionInfo(signedInAt, 'parent').expires_at.getTime() - signedInAt).toBe(12 * 3600000)
+  })
+
   test('a fresh sign-in is open before it has been seen', () => {
     expect(sessionExpired({ signedInAt: ago(2), now, mark: null, ...limits })).toBe(false)
   })
