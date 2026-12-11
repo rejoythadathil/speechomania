@@ -84,7 +84,7 @@ export async function listAudit({ entity_type, entity_id, actor_id, action, ...w
         actor_id: true,
         actor: { select: { full_name: true, role: true } }
       },
-      orderBy: { id: 'desc' }
+      orderBy: [{ created_at: 'desc' }, { id: 'desc' }]
     },
     window
   )

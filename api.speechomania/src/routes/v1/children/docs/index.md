@@ -6,7 +6,7 @@ Child profiles. Scoped in the query: admins see every child, mentors their assig
 |---|---|---|---|---|
 | GET | `/children` | all | `status`, `mentor_id`, `parent_id`, `unassigned`, `q`, `page`, `page_size` | page of children |
 | POST | `/children` | admin, parent | `display_name`, `date_of_birth`, `timezone` (IANA name, default `Asia/Kolkata`), `sensory_settings` (`motion` normal/reduced, `sound` normal/quiet/off, `colour` normal/low), `consent_given: true`, `parent_id` (admin only) | child |
-| GET | `/children/:id` | all | | child (view is audited) |
+| GET | `/children/:id` | all | | child plus `lessons` (`id`, `slug`, `title`, `player`, `tag` of its published assigned lessons); the view is audited |
 | PATCH | `/children/:id` | admin, parent | `display_name`, `date_of_birth`, `timezone`, `sensory_settings`, `status` (admin only), `pin` (parent only, 4 digits or `null`) | child |
 | PUT | `/children/:id/mentor` | admin | `mentor_id` or `null` | child |
 | PUT | `/children/:id/lessons` | admin, mentor | `slugs` (published lessons, in order) | child |

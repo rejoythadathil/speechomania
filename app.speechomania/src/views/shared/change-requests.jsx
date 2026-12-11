@@ -137,7 +137,7 @@ export function ChangeRequestsView() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex flex-col gap-0.5">
                     <Link
-                      to={`/lessons/${request.lesson_id}`}
+                      to={`/lessons/${request.current_lesson_id ?? request.lesson_id}`}
                       className="text-headline-semibold text-text-primary hover:text-accent-700"
                     >
                       {request.lesson_title} · v{request.lesson_version}
@@ -182,7 +182,7 @@ export function ChangeRequestsView() {
             ))}
           </ul>
         ) : null}
-        {requests.data?.items.length ? (
+        {requests.data?.total ? (
           <div className="surface px-3 py-2">
             <ListFooter
               data={requests.data}
@@ -194,7 +194,7 @@ export function ChangeRequestsView() {
             />
           </div>
         ) : null}
-        {requests.data && !requests.data.items.length ? (
+        {requests.data && !requests.data.total ? (
           <div className="surface">
             <EmptyState
               icon={RiEditBoxLine}

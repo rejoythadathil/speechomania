@@ -10,7 +10,7 @@ import {
   chooseParent,
   lessonsNotPublished
 } from '../exception/index.js'
-import { childScope, childView } from '../utils/index.js'
+import { assignedLessonView, childScope, childView } from '../utils/index.js'
 
 const fields = {
   id: true,
@@ -71,8 +71,12 @@ export async function listChildren(
 export function getChild(user, id, ctx) {
   return db.$transaction(async (tx) => {
     const child = await findScopedChild(tx, user, id)
+    const lessons = await tx.lessons.findMany({
+      where: { status: 'published', slug: { in: child.assigned_lessons } },
+      select: { id: true, slug: true, title: true, content: true }
+    })
     await audit(tx, { actor: user, action: 'child.viewed', entityType: 'child', entityId: id, ctx })
-    return child
+    return { ...child, lessons: lessons.map(assignedLessonView) }
   })
 }
 
@@ -87,7 +91,7 @@ export function createChild(user, body, ctx) {
   const parentId = user.role === 'parent' ? user.id : body.parent_id
   if (!parentId) throw chooseParent()
   if (user.role === 'parent' && body.parent_id && body.parent_id !== user.id) throw forbidden()
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     await requireRole(tx, parentId, 'parent', 'parent')
     const { id } = await tx.children.create({
       data: {

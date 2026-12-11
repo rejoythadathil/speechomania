@@ -5,7 +5,8 @@ import {
   RiLockLine,
   RiPencilLine,
   RiPlayLine,
-  RiPrinterLine
+  RiPrinterLine,
+  RiSearchLine
 } from '@remixicon/react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -19,6 +20,7 @@ import { DataState } from '@/components/shared/data-state.jsx'
 import { ExportButton } from '@/components/shared/export-button.jsx'
 import { EmptyState } from '@/components/shared/empty-state.jsx'
 import { FormAlert } from '@/components/shared/form-alert.jsx'
+import { ListFooter } from '@/components/shared/list-footer.jsx'
 import { Modal } from '@/components/shared/modal.jsx'
 import { Panel } from '@/components/shared/panel.jsx'
 import { PersonPicker } from '@/components/shared/person-picker.jsx'
@@ -26,6 +28,7 @@ import { SelectField } from '@/components/shared/select-field.jsx'
 import { StatusChip } from '@/components/shared/status-chip.jsx'
 import { useToast } from '@/components/shared/toast.jsx'
 import { useAuth } from '@/hooks/use-auth.jsx'
+import { useDebounced } from '@/hooks/use-debounced.js'
 import { useResource } from '@/hooks/use-resource.js'
 import { api, fieldErrors } from '@/services/api.js'
 import { age, formatDate, initials, titleCase } from '@/utils/format'
@@ -108,10 +111,27 @@ function MentorModal({ child, isOpen, onOpenChange, onSaved }) {
   )
 }
 
-function LessonsModal({ child, published, isOpen, onOpenChange, onSaved }) {
-  const [selected, setSelected] = useState(() => new Set(child.assigned_lessons))
+function LessonsModal({ child, isOpen, onOpenChange, onSaved }) {
+  const [selected, setSelected] = useState(
+    () =>
+      new Set(
+        child.assigned_lessons.filter((slug) =>
+          child.lessons.some((lesson) => lesson.slug === slug)
+        )
+      )
+  )
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const q = useDebounced(search.trim(), 200)
+  const lessons = useResource('/lessons', {
+    status: 'published',
+    q: q || undefined,
+    page,
+    page_size: 10
+  })
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(null)
+  const shown = lessons.data?.items ?? []
 
   function toggle(slug, on) {
     setSelected((current) => {
@@ -126,8 +146,12 @@ function LessonsModal({ child, published, isOpen, onOpenChange, onSaved }) {
     setPending(true)
     setError(null)
     try {
-      const slugs = published.map((lesson) => lesson.slug).filter((slug) => selected.has(slug))
-      onSaved(await api(`/children/${child.id}/lessons`, { method: 'PUT', body: { slugs } }))
+      onSaved(
+        await api(`/children/${child.id}/lessons`, {
+          method: 'PUT',
+          body: { slugs: [...selected] }
+        })
+      )
       onOpenChange(false)
     } catch (caught) {
       setError(caught)
@@ -141,37 +165,56 @@ function LessonsModal({ child, published, isOpen, onOpenChange, onSaved }) {
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={`Lessons for ${child.display_name}`}
-      description="Only published lessons can be assigned. The child sees them in this order."
+      description={`Only published lessons can be assigned. ${selected.size} chosen.`}
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={save} disabled={pending}>
+          <Button onClick={save} disabled={pending || !lessons.data}>
             {pending ? 'Saving…' : 'Save lessons'}
           </Button>
         </>
       }
     >
       <FormAlert error={error} />
-      {published.length ? (
-        <div className="flex flex-col gap-2">
-          {published.map((lesson) => (
-            <Checkbox
-              key={lesson.slug}
-              isSelected={selected.has(lesson.slug)}
-              onChange={(on) => toggle(lesson.slug, on)}
-            >
-              {lesson.title}{' '}
-              <span className="text-text-tertiary">
-                · {lesson.tag ?? sceneFor(lesson.player).tag} · {lesson.step_count} steps
-              </span>
-            </Checkbox>
-          ))}
-        </div>
-      ) : (
-        <p className="text-body-regular text-text-secondary">There are no published lessons yet.</p>
-      )}
+      <Input
+        aria-label="Search lessons"
+        placeholder="Search lessons"
+        leadingIcon={RiSearchLine}
+        value={search}
+        onChange={(value) => {
+          setSearch(value)
+          setPage(1)
+        }}
+      />
+      <DataState
+        loading={lessons.loading && !lessons.data}
+        error={lessons.error}
+        onRetry={lessons.reload}
+      >
+        {shown.length ? (
+          <div className="flex flex-col gap-2">
+            {shown.map((lesson) => (
+              <Checkbox
+                key={lesson.slug}
+                isSelected={selected.has(lesson.slug)}
+                onChange={(on) => toggle(lesson.slug, on)}
+              >
+                {lesson.title}{' '}
+                <span className="text-text-tertiary">
+                  · {lesson.tag ?? sceneFor(lesson.player).tag} · {lesson.step_count} steps
+                </span>
+              </Checkbox>
+            ))}
+          </div>
+        ) : (
+          <p className="text-body-regular text-text-secondary">
+            {q ? 'No published lesson matches.' : 'There are no published lessons yet.'}
+          </p>
+        )}
+        <ListFooter data={lessons.data} page={page} onPage={setPage} noun="lessons" />
+      </DataState>
     </Modal>
   )
 }
@@ -240,10 +283,8 @@ export function ChildDetailView() {
   const navigate = useNavigate()
   const notify = useToast()
   const child = useResource(`/children/${id}`)
-  const lessons = useResource('/lessons', { status: 'published', page_size: 100 })
   const [modal, setModal] = useState(null)
-  const published = (lessons.data?.items ?? []).filter((lesson) => lesson.status === 'published')
-  const lessonFor = (slug) => published.find((lesson) => lesson.slug === slug)
+  const lessonFor = (slug) => child.data?.lessons?.find((lesson) => lesson.slug === slug)
   const titleFor = (slug) => lessonFor(slug)?.title ?? titleCase(slug.replaceAll('-', ' '))
   const data = child.data
   const canEditProfile = user.role === 'admin' || user.role === 'parent'
@@ -371,12 +412,7 @@ export function ChildDetailView() {
                   title="Assigned lessons"
                   actions={
                     canAssignLessons ? (
-                      <Button
-                        variant="secondary"
-                        size="small"
-                        onClick={() => setModal('lessons')}
-                        disabled={lessons.loading}
-                      >
+                      <Button variant="secondary" size="small" onClick={() => setModal('lessons')}>
                         Change
                       </Button>
                     ) : null
@@ -467,7 +503,6 @@ export function ChildDetailView() {
                 isOpen
                 onOpenChange={() => setModal(null)}
                 child={data}
-                published={published}
                 onSaved={saved('Lessons updated')}
               />
             ) : null}

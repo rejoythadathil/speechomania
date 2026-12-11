@@ -8,7 +8,6 @@ export const changeRequestsRoute = new Hono()
   .use(allow('admin', 'mentor'))
   .get('/', validate({ query: listQuery }), controller.list)
   .post('/', allow('mentor'), validate({ body: createBody }), controller.create)
-  .get('/:id', validate({ params: idParams }), controller.get)
   .post(
     '/:id/review',
     allow('admin'),

@@ -36,7 +36,7 @@ export function BackupView() {
   const notify = useToast()
   const [type, setType] = useState('children')
   const [restoring, setRestoring] = useState(null)
-  const { page, pageSize, setPage, setPageSize } = usePageParams(25)
+  const { page, pageSize, setPage, setPageSize } = usePageParams(20)
   const summary = useResource('/backup')
   const items = useResource(`/backup/${type}`, { page, page_size: pageSize })
   const days = summary.data?.retention_days

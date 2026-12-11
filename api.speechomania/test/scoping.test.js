@@ -23,7 +23,6 @@ describe('pagination contract', () => {
       '/lessons',
       '/change-requests',
       '/audit',
-      '/remarks/unread',
       `/children/${child.id}/remarks`,
       '/dashboard/follow-up'
     ]) {

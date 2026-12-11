@@ -1,6 +1,6 @@
 import Joi from 'joi'
 import { pageQuery } from '../../../../../common-service/http/validation/index.js'
-import { CHILD_STATUSES } from '../constants/index.js'
+import { CHILD_STATUSES, LATEST_UTC_OFFSET_MS } from '../constants/index.js'
 
 const sensorySettings = Joi.object({
   motion: Joi.string().valid('normal', 'reduced'),
@@ -17,7 +17,15 @@ const timezone = Joi.string()
     }
   })
   .messages({ 'any.invalid': 'Choose a time zone from the list' })
-const dateOfBirth = Joi.date().iso().max('now').raw().allow(null)
+const dateOfBirth = Joi.date()
+  .iso()
+  .custom((value, helpers) =>
+    value.getTime() > Date.now() + LATEST_UTC_OFFSET_MS
+      ? helpers.error('date.max', { limit: 'today' })
+      : value
+  )
+  .raw()
+  .allow(null)
 const slug = Joi.string()
   .trim()
   .lowercase()

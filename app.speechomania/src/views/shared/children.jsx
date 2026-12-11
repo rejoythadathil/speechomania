@@ -190,7 +190,7 @@ function ChildrenList() {
           ) : (
             <EmptyState
               icon={RiUserHeartLine}
-              title={q || unassigned ? 'No children match' : 'No children yet'}
+              title={q || unassigned || status !== 'all' ? 'No children match' : 'No children yet'}
               description={
                 user.role === 'mentor'
                   ? 'Children assigned to you by Speechomania will appear here.'

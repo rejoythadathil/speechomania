@@ -5,7 +5,6 @@ import * as controller from '../controller/index.js'
 import { childParams, createBody, idParams, pageOnly, updateBody } from '../validation/index.js'
 
 export const remarksRoute = new Hono()
-  .get('/remarks/unread', allow('admin'), validate({ query: pageOnly }), controller.unread)
   .get(
     '/children/:childId/remarks',
     validate({ params: childParams, query: pageOnly }),
@@ -29,4 +28,3 @@ export const remarksRoute = new Hono()
     validate({ params: idParams }),
     controller.remove
   )
-  .post('/remarks/:id/seen', allow('admin'), validate({ params: idParams }), controller.seen)

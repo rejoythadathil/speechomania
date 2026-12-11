@@ -191,7 +191,7 @@ const RESTORE = {
     const children = row.metadata?.deleted?.unassigned_children ?? []
     if (children.length)
       await tx.children.updateMany({
-        where: { id: { in: children }, mentor_id: null, deleted_at: null },
+        where: { id: { in: children }, mentor_id: null },
         data: { mentor_id: row.id, updated_at: new Date() }
       })
     return () => row.firebase_uid && setAuthUserDisabled(row.firebase_uid, status === 'disabled')

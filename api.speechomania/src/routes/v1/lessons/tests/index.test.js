@@ -319,7 +319,6 @@ describe('change requests', () => {
         .status
     ).toBe(400)
     const other = await makeUser('mentor')
-    expect((await call(other, 'GET', `/change-requests/${body.id}`)).status).toBe(404)
     expect((await call(other, 'GET', '/change-requests')).body.total).toBe(0)
   })
 })
