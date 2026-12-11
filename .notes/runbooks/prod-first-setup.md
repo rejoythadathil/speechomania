@@ -23,7 +23,7 @@ One-time setup of the prod VM, following the `xam-reloaded/server` pattern. See 
    sudo sh scripts/setup.sh
    ```
    Store the printed Dozzle password and `BACKUP_ENCRYPTION_PASSPHRASE` in the team password manager now.
-3. Fill the empty values in `/opt/speechomania/deploy.speechomania/.env`: domain, backup S3 keys, Cloudflare token, Discord webhook.
+3. Fill the empty values in `/opt/speechomania/deploy.speechomania/.env`: domain, backup S3 keys, Cloudflare token, and the alert email (`ALERT_EMAIL`, plus `SMTP_URL`, `SMTP_USER`, `SMTP_PASSWORD`; for Gmail use an app password). Check alerts arrive with `sudo sh scripts/alert-test.sh`.
 4. Put the Firebase key in place:
    ```bash
    sudo install -m 600 firebase-admin.json /opt/speechomania/secrets/firebase-admin.json

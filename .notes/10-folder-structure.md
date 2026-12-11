@@ -120,7 +120,7 @@ deploy.speechomania/
   backup/scripts/
     init-stanza.sh               #first-time: create stanza, check archiving, first full backup
     backup.sh                    #full (Sunday) or diff (other days), from cron
-    pg-dump-fallback.sh          #nightly second copy: pg_dump, checked, encrypted, to database/dumps/
+    pg-dump-fallback.sh          #nightly: pg_dump, checked, encrypted, kept 14 days on the server, uploaded when a bucket is set
     backup-lifecycle.sh          #first-time: dumps in the backup bucket expire after 30 days
     dump-fetch.sh                #download and decrypt a dump (newest by default) to /tmp/db.dump
     verify-restore.sh            #monthly: restore latest backup in a throwaway container, count rows, post to Discord
@@ -134,6 +134,7 @@ deploy.speechomania/
   scripts/
     lib/common.sh                #env loading, service list, Discord notify
     setup.sh, issue-certs.sh, install-nginx-sites.sh, install-cron.sh
+    alert-test.sh                #sends a test alert to ALERT_EMAIL (and Discord if set)
     storage-api-user.sh          #the API's own RustFS user: get, put, list on the media bucket; writes its key to the API .env
     start.sh, stop.sh
     build-push.sh                #workstation fallback for CI: build and push the API image
