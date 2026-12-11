@@ -10,7 +10,8 @@
     "format": "prettier --write .",
     "prepare": "git config core.hooksPath .githooks",
     "boardui:add": "BOARDUI_TELEMETRY_DISABLED=1 bunx boardui@latest add -y",
-    "boardui:jsx": "bun scripts/boardui-to-jsx.js"
+    "boardui:jsx": "bun scripts/boardui-to-jsx.js",
+    "test": "bun test src"
   },
   "dependencies": {
     "@dicebear/core": "10.7.0",

@@ -188,3 +188,7 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - The API enforces it, not just the app: every request checks the session in Valkey (`common-service/session`), so a copied token stops working too. Sign out marks the session ended on the server, without revoking Firebase refresh tokens, so other devices of the same person stay signed in.
 - The app also signs out on its own after the idle time with no taps or keys, so a screen left open does not keep showing a child's data. While someone is active but not calling the API (typing a long remark), the app pings `/auth/session` every few minutes so the session does not end under them.
 - If Valkey is down the idle check is skipped and logged rather than locking everyone out; the 12-hour limit still applies because it needs no store.
+
+## 2026-12-08: Releases wait for CI
+- `api-release` and `app-release` used to start on every push to `main`, at the same time as CI, so a red build still reached prod and ran its migrations. They now start from `workflow_run` when `api-ci`/`app-ci` finish on `main`, run only when CI succeeded on a push, and build the exact commit CI tested (`head_sha`).
+- The app's own `bun:test` files now run in `app-ci` (`bun run test`); before, nothing ran them.
