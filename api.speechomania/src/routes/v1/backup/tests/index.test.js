@@ -85,7 +85,7 @@ describe('soft delete and restore', () => {
     expect((await inBackup('people', other.id)).detail).toBe('Mentor')
     await call(admin, 'POST', `/backup/people/${other.id}/restore`)
     expect((await call(admin, 'GET', `/children/${child.id}`)).body.mentor_id).toBe(other.id)
-    expect((await call(admin, 'GET', `/users/${other.id}`)).body.status).toBe('active')
+    expect((await db.users.findUnique({ where: { id: other.id } })).status).toBe('active')
   })
 
   test('a child still in Backup gets its mentor back when the mentor is restored', async () => {

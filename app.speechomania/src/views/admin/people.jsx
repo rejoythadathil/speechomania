@@ -1,6 +1,6 @@
 import { RiFileCopyLine, RiSearchLine, RiUserAddLine, RiUserLine } from '@remixicon/react'
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { Chip } from '@/components/base/badges/chip'
 import { Button } from '@/components/base/buttons/button'
 import { Input } from '@/components/base/input/input'
@@ -157,11 +157,12 @@ function InviteModal({ role, onClose, onInvited }) {
   )
 }
 
-function EditModal({ person, onClose, onSaved }) {
+function EditModal({ person, self, onClose, onSaved }) {
+  const access = person.status === 'disabled' ? 'disabled' : 'active'
   const [form, setForm] = useState({
     full_name: person.full_name,
     phone: person.phone ?? '',
-    status: person.status === 'disabled' ? 'disabled' : 'active'
+    status: access
   })
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(null)
@@ -173,7 +174,9 @@ function EditModal({ person, onClose, onSaved }) {
     setPending(true)
     setError(null)
     try {
-      onSaved(await api(`/users/${person.id}`, { method: 'PATCH', body: form }))
+      const { status, ...rest } = form
+      const body = status === access ? rest : form
+      onSaved(await api(`/users/${person.id}`, { method: 'PATCH', body }))
     } catch (caught) {
       setError(caught)
       setPending(false)
@@ -215,15 +218,17 @@ function EditModal({ person, onClose, onSaved }) {
           isInvalid={Boolean(errors.phone)}
           hint={errors.phone}
         />
-        <SelectField
-          label="Access"
-          options={[
-            { id: 'active', label: 'Can sign in' },
-            { id: 'disabled', label: 'Blocked from signing in' }
-          ]}
-          value={form.status}
-          onChange={set('status')}
-        />
+        {self ? null : (
+          <SelectField
+            label="Access"
+            options={[
+              { id: 'active', label: 'Can sign in' },
+              { id: 'disabled', label: 'Blocked from signing in' }
+            ]}
+            value={form.status}
+            onChange={set('status')}
+          />
+        )}
       </form>
     </Modal>
   )
@@ -297,6 +302,11 @@ function DeclineModal({ person, onClose, onDeclined }) {
 
 export function PeopleView() {
   const { role } = useParams()
+  const [params] = useSearchParams()
+  return <PeopleList key={`${role}:${params.get('q') ?? ''}`} role={role} />
+}
+
+function PeopleList({ role }) {
   const { user } = useAuth()
   const notify = useToast()
   const { page, pageSize, setPage, setPageSize, params } = usePageParams(20)
@@ -482,6 +492,7 @@ export function PeopleView() {
       {modal?.type === 'edit' ? (
         <EditModal
           person={modal.person}
+          self={modal.person.id === user.id}
           onClose={() => setModal(null)}
           onSaved={() => {
             setModal(null)

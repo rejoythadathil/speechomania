@@ -1,3 +1,4 @@
+import { ERASED_EMAIL } from '../../backup/constants/index.js'
 import { deletedMark } from '../../backup/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
@@ -10,6 +11,7 @@ import {
 import { containsText, pageOf } from '../../../../../common-service/http/utils/index.js'
 import {
   cannotDisableSelf,
+  emailInBackup,
   emailTaken,
   cannotRemoveSelf,
   noDeletionRequest,
@@ -50,15 +52,12 @@ export function listUsers({ role, status, q, deletion, ...window }) {
   )
 }
 
-export async function getUser(id) {
-  const user = await db.users.findFirst({ where: { id, deleted_at: null }, select: fields })
-  if (!user) throw userNotFound()
-  return user
-}
-
 export async function createUser(actor, body, ctx) {
-  const taken = await db.users.findFirst({ where: { email: body.email }, select: { id: true } })
-  if (taken) throw emailTaken()
+  const taken = await db.users.findFirst({
+    where: { email: body.email },
+    select: { deleted_at: true }
+  })
+  if (taken) throw taken.deleted_at ? emailInBackup() : emailTaken()
   const firebaseUid = await createAuthUser({ email: body.email, fullName: body.full_name })
   const user = await db.$transaction(async (tx) => {
     const created = await tx.users.create({
@@ -67,8 +66,7 @@ export async function createUser(actor, body, ctx) {
         email: body.email,
         full_name: body.full_name,
         phone: body.phone || null,
-        role: body.role,
-        metadata: body.metadata ?? {}
+        role: body.role
       },
       select: fields
     })
@@ -96,7 +94,6 @@ export async function updateUser(actor, id, body, ctx) {
         full_name: body.full_name,
         phone: body.phone === undefined ? undefined : body.phone || null,
         status: body.status,
-        metadata: { ...current.metadata, ...body.metadata },
         updated_at: new Date()
       },
       select: fields
@@ -114,8 +111,8 @@ export async function updateUser(actor, id, body, ctx) {
     })
     return { before: current, after: updated }
   })
-  if (before.firebase_uid && before.status !== after.status)
-    await setAuthUserDisabled(before.firebase_uid, after.status === 'disabled')
+  if (before.firebase_uid && body.status)
+    await setAuthUserDisabled(before.firebase_uid, body.status === 'disabled')
   return after
 }
 
@@ -187,7 +184,7 @@ export async function eraseParent(actor, id, ctx) {
       where: { id },
       data: {
         firebase_uid: null,
-        email: `erased-${id}@erased.invalid`,
+        email: `erased-${id}${ERASED_EMAIL}`,
         full_name: 'Erased account',
         phone: null,
         status: 'disabled',

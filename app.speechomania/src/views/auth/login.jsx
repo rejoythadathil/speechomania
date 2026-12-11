@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { Button } from '@/components/base/buttons/button'
 import { LinkButton } from '@/components/base/buttons/link-button'
 import { Input } from '@/components/base/input/input'
@@ -20,16 +20,23 @@ const SIGN_IN_ERRORS = {
 }
 const QUIET = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request']
 
+const sameApp = (from) =>
+  from?.pathname?.startsWith('/') && !from.pathname.startsWith('//')
+    ? `${from.pathname}${from.search ?? ''}`
+    : null
+
 export function LoginView() {
   const auth = useAuth()
+  const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
 
-  if (auth.status === 'signed-in' || auth.status === 'new')
-    return <Navigate to={homeFor(auth)} replace />
+  if (auth.status === 'new') return <Navigate to={homeFor(auth)} replace />
+  if (auth.status === 'signed-in')
+    return <Navigate to={sameApp(location.state?.from) ?? homeFor(auth)} replace />
 
   async function submit(event) {
     event.preventDefault()

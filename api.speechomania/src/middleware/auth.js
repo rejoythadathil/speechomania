@@ -1,6 +1,9 @@
 import { audit } from '../../common-service/audit/service/index.js'
 import { db } from '../../common-service/db/service/index.js'
+import { USER_DISABLED } from '../../common-service/firebase/constants/index.js'
+import { authUnavailable } from '../../common-service/firebase/exception/index.js'
 import { verifyToken } from '../../common-service/firebase/service/index.js'
+import { isTokenProblem } from '../../common-service/firebase/utils/index.js'
 import {
   accountInactive,
   accountUnknown,
@@ -11,13 +14,18 @@ import {
 import { requestCtx } from '../../common-service/http/utils/index.js'
 import { touchSession } from '../../common-service/session/service/index.js'
 
-async function decodedToken(c) {
+const inactive = () =>
+  Object.assign(accountInactive(), { details: [{ field: 'account', message: 'inactive' }] })
+
+async function decodedToken(c, checkRevoked = false) {
   const [scheme, token] = (c.req.header('authorization') ?? '').split(' ')
   if (scheme !== 'Bearer' || !token) throw signInRequired()
   try {
-    return await verifyToken(token)
-  } catch {
-    throw sessionExpired()
+    return await verifyToken(token, checkRevoked)
+  } catch (error) {
+    if (error.code === USER_DISABLED) throw inactive()
+    if (isTokenProblem(error)) throw sessionExpired()
+    throw authUnavailable()
   }
 }
 
@@ -30,7 +38,7 @@ export async function requireAuth(c, next) {
     select: { id: true, email: true, full_name: true, role: true, status: true }
   })
   if (!user) throw accountUnknown()
-  if (user.status === 'disabled') throw accountInactive()
+  if (user.status === 'disabled') throw inactive()
   if (user.status === 'invited') {
     await db.$transaction(async (tx) => {
       const { count } = await tx.users.updateMany({
@@ -54,9 +62,12 @@ export async function requireAuth(c, next) {
 }
 
 export async function requireNewGoogle(c, next) {
-  const decoded = await decodedToken(c)
+  const decoded = await decodedToken(c, true)
   if (decoded.firebase?.sign_in_provider !== 'google.com' || !decoded.email_verified) {
     throw accountUnknown()
+  }
+  if (!(await touchSession(decoded.uid, decoded.auth_time * 1000, Date.now(), true))) {
+    throw sessionExpired()
   }
   const member = await db.users.findFirst({
     where: { firebase_uid: decoded.uid },

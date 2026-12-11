@@ -61,7 +61,12 @@ describe('sign-in checks', () => {
 
     const disabled = await makeUser('mentor')
     await db.users.update({ where: { id: disabled.id }, data: { status: 'disabled' } })
-    expect((await me(disabled.token)).status).toBe(403)
+    const refused = await me(disabled.token)
+    expect(refused.status).toBe(403)
+    expect((await refused.json()).error.details[0]).toEqual({
+      field: 'account',
+      message: 'inactive'
+    })
 
     const invited = await makeUser('mentor')
     await db.users.update({ where: { id: invited.id }, data: { status: 'invited' } })

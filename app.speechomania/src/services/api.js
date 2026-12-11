@@ -20,12 +20,27 @@ export function onSessionEnd(handler) {
 const TIMEOUT_MS = 30000
 const DOWNLOAD_TIMEOUT_MS = 120000
 
-async function request(path, { method = 'GET', body, query, timeout = TIMEOUT_MS } = {}) {
+const OFFLINE = 'We could not reach the server. Check your connection and try again.'
+
+async function tokenOrFailure() {
+  try {
+    return await auth.currentUser?.getIdToken()
+  } catch (error) {
+    if (error.code === 'auth/network-request-failed') throw new ApiError(0, OFFLINE)
+    const ended = new ApiError(401, 'Your session has expired. Sign in again.', [
+      { field: 'session', message: 'expired' }
+    ])
+    sessionEnded(ended)
+    throw ended
+  }
+}
+
+async function request(path, { method = 'GET', body, query, timeoutMs = TIMEOUT_MS } = {}) {
   const url = new URL(`${import.meta.env.VITE_API_URL}/v1${path}`, window.location.origin)
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, value)
   }
-  const token = await auth.currentUser?.getIdToken()
+  const token = await tokenOrFailure()
   const headers = { 'content-type': 'application/json' }
   if (token) headers.authorization = `Bearer ${token}`
   lastCall = Date.now()
@@ -34,13 +49,13 @@ async function request(path, { method = 'GET', body, query, timeout = TIMEOUT_MS
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(timeout)
+      signal: AbortSignal.timeout(timeoutMs)
     })
   } catch (error) {
     if (error.name === 'TimeoutError') {
       throw new ApiError(0, 'The server is taking too long. Try again in a moment.')
     }
-    throw new ApiError(0, 'We could not reach the server. Check your connection and try again.')
+    throw new ApiError(0, OFFLINE)
   }
 }
 
@@ -51,7 +66,7 @@ async function failure(response) {
     data?.error?.message ?? 'Something went wrong. Try again.',
     data?.error?.details ?? []
   )
-  if (error.details[0]?.field === 'session') sessionEnded(error.message)
+  if (['session', 'account'].includes(error.details[0]?.field)) sessionEnded(error)
   return error
 }
 
@@ -63,7 +78,7 @@ export async function api(path, options) {
 }
 
 export async function download(path, options) {
-  const response = await request(path, { timeout: DOWNLOAD_TIMEOUT_MS, ...options })
+  const response = await request(path, { timeoutMs: DOWNLOAD_TIMEOUT_MS, ...options })
   if (!response.ok) throw await failure(response)
   const fileName =
     response.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1] ?? 'download'

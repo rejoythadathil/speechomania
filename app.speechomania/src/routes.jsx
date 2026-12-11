@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react'
-import { Navigate, Outlet, createBrowserRouter } from 'react-router'
+import { Navigate, Outlet, createBrowserRouter, useLocation } from 'react-router'
+import { DataState } from '@/components/shared/data-state.jsx'
 import { homeFor, useAuth } from '@/hooks/use-auth.jsx'
 import { NotFoundView } from '@/views/shared/not-found.jsx'
 import { RouteErrorView } from '@/views/shared/route-error.jsx'
@@ -22,17 +23,29 @@ function Loading() {
   )
 }
 
+function Offline() {
+  const { error, retry } = useAuth()
+  return (
+    <div className="flex min-h-dvh items-center justify-center">
+      <DataState error={{ message: error }} onRetry={retry} />
+    </div>
+  )
+}
+
 function RequireAuth() {
   const { status } = useAuth()
+  const location = useLocation()
   if (status === 'loading') return <Loading />
+  if (status === 'offline') return <Offline />
   if (status === 'new') return <Navigate to="/welcome" replace />
-  if (status !== 'signed-in') return <Navigate to="/login" replace />
+  if (status !== 'signed-in') return <Navigate to="/login" replace state={{ from: location }} />
   return <Outlet />
 }
 
 function Front() {
   const auth = useAuth()
   if (auth.status === 'loading') return <Loading />
+  if (auth.status === 'offline') return <Offline />
   if (auth.status === 'signed-in' || auth.status === 'new')
     return <Navigate to={homeFor(auth)} replace />
   return (

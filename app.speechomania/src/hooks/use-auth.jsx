@@ -34,8 +34,12 @@ export function AuthProvider({ children }) {
         })
         return
       }
-      await signOut(auth)
-      setState({ status: 'signed-out', user: null, error: error.message })
+      if (error.status === 401 || error.status === 403) {
+        await signOut(auth)
+        setState({ status: 'signed-out', user: null, error: error.message })
+        return
+      }
+      setState({ status: 'offline', user: null, error: error.message })
     }
   }, [])
 
@@ -44,8 +48,28 @@ export function AuthProvider({ children }) {
     signOut(auth)
   }, [])
 
-  useEffect(() => onSessionEnd(end), [end])
-  useSessionTimeout(state.user?.session, end)
+  const expire = useCallback(
+    async (message) => {
+      await api('/auth/logout', { method: 'POST' }).catch(() => null)
+      end(message)
+    },
+    [end]
+  )
+
+  const status = useRef(state.status)
+  useEffect(() => {
+    status.current = state.status
+  }, [state.status])
+
+  useEffect(
+    () =>
+      onSessionEnd((error) => {
+        if (error.details[0].field === 'account' && status.current !== 'signed-in') return
+        end(error.message)
+      }),
+    [end]
+  )
+  useSessionTimeout(state.user?.session, expire)
 
   useEffect(
     () =>
@@ -62,6 +86,11 @@ export function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       ...state,
+      retry: () => {
+        setState({ status: 'loading', user: null, error: null })
+        if (auth.currentUser) loadProfile(auth.currentUser)
+        else setState({ status: 'signed-out', user: null, error: null })
+      },
       signIn: async (email, password) => {
         setState((current) => ({ ...current, error: null }))
         const { user } = await signInWithEmailAndPassword(auth, email, password)

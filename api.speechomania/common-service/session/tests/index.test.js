@@ -38,6 +38,14 @@ describe('session store', () => {
     expect(await touchSession(uid, fresh, Date.now() + 40 * 60000)).toBe(true)
   })
 
+  test('a new family signing up starts the session even after a long wait on the form', async () => {
+    const uid = `new-${crypto.randomUUID()}`
+    const signedInAt = Date.now() - 40 * 60000
+    expect(await touchSession(uid, signedInAt)).toBe(false)
+    expect(await touchSession(uid, signedInAt, Date.now(), true)).toBe(true)
+    expect(await touchSession(uid, signedInAt)).toBe(true)
+  })
+
   test('signing out closes the token straight away', async () => {
     const parent = await makeUser('parent')
     const me = await call(parent, 'GET', '/auth/me')
