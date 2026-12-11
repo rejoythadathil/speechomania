@@ -6,5 +6,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  server: { port: 5173, strictPort: true }
+  server: { port: 5173, strictPort: true },
+  build: { assetsInlineLimit: (file) => (file.endsWith('.svg') ? false : undefined) }
 })
