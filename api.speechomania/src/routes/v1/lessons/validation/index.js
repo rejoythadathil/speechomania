@@ -23,7 +23,7 @@ const text = Joi.string().trim().min(1).max(500)
 
 const audio = Joi.object({
   key: Joi.string()
-    .pattern(/^audio\/[0-9a-f]{24}\.mp3$/)
+    .pattern(/^(?:audio|library\/voices\/[\w-]+\/[\w.-]+)\/[0-9a-f]{24}\.mp3$/)
     .required(),
   duration: Joi.number().min(0).max(600).required(),
   words: Joi.array()

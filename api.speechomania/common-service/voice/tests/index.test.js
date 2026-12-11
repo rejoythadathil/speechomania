@@ -12,6 +12,10 @@ import {
 } from '../service/index.js'
 import {
   audioBase,
+  audioHash,
+  legacyAudioBase,
+  relocateContent,
+  relocationPlan,
   creditsOf,
   estimateCredits,
   lessonLines,
@@ -39,7 +43,10 @@ describe('voice utils', () => {
 
   test('the audio name depends on voice, model and text', () => {
     const base = audioBase('Hello', { voiceId: 'v', model: 'm' })
-    expect(base).toMatch(/^audio\/[0-9a-f]{24}$/)
+    expect(base).toMatch(/^library\/voices\/v\/m\/[0-9a-f]{24}$/)
+    expect(legacyAudioBase('Hello', { voiceId: 'v', model: 'm' })).toBe(
+      `audio/${audioHash('Hello', { voiceId: 'v', model: 'm' })}`
+    )
     expect(audioBase('Hello', { voiceId: 'v', model: 'm' })).toBe(base)
     expect(audioBase('Hello!', { voiceId: 'v', model: 'm' })).not.toBe(base)
     expect(audioBase('Hello', { voiceId: 'w', model: 'm' })).not.toBe(base)
@@ -49,6 +56,38 @@ describe('voice utils', () => {
     const base = audioBase('Hello', { voiceId: 'v', model: 'm' })
     expect(audioBase('Hello', { voiceId: 'v', model: 'm', style: 'unknown' })).toBe(base)
     expect(audioBase('Hello', { voiceId: 'v', model: 'm', style: 'lively' })).not.toBe(base)
+  })
+
+  test('old recordings are planned into the library by voice and model', () => {
+    const voice = { voiceId: 'v', model: 'm' }
+    const plain = `audio/${audioHash('Hello', voice)}.mp3`
+    const lively = `audio/${audioHash('Well done', { ...voice, style: 'lively' })}.mp3`
+    const other = `audio/${audioHash('Bye', { voiceId: 'old', model: 'm' })}.mp3`
+    const content = {
+      lines: { intro: { text: 'Hello', audio: { key: plain } } },
+      steps: [
+        {
+          text: 'Well done',
+          audio: { key: lively },
+          praise: { text: 'Hello', audio: { key: plain } }
+        },
+        { text: 'Bye', audio: { key: other } },
+        { text: 'New', audio: { key: `library/voices/v/m/${'a'.repeat(24)}.mp3` } }
+      ]
+    }
+    const moves = relocationPlan(content, voice)
+    expect(moves.size).toBe(3)
+    expect(moves.get(plain)).toMatchObject({
+      to: `library/voices/v/m/${audioHash('Hello', voice)}.mp3`,
+      text: 'Hello',
+      voice: 'v'
+    })
+    expect(moves.get(lively).to).toStartWith('library/voices/v/m/')
+    expect(moves.get(other).to).toStartWith('library/voices/unknown/unknown/')
+    const moved = relocateContent(content, moves)
+    expect(moved.steps[0].praise.audio.key).toBe(moves.get(plain).to)
+    expect(moved.steps[2].audio.key).toBe(content.steps[2].audio.key)
+    expect(relocationPlan(moved, voice).size).toBe(0)
   })
 
   test('every spoken line of a lesson is collected', () => {

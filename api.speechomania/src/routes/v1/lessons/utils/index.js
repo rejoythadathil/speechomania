@@ -52,3 +52,14 @@ export function learnCards(content) {
 
 export const checkOf = (metadata) =>
   metadata?.check?.enabled ? { questions: metadata.check.questions ?? CHECK_QUESTIONS } : null
+
+export const catalogOf = (lesson, lines) => ({
+  slug: lesson.slug,
+  title: lesson.title,
+  version: lesson.version,
+  level: lesson.content?.level ?? null,
+  published_at: lesson.published_at,
+  lines: lines
+    .filter((line) => line.audio?.key)
+    .map((line) => ({ text: line.text, file: line.audio.key }))
+})

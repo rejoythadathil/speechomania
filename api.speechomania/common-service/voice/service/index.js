@@ -6,6 +6,7 @@ import { ELEVENLABS_URL, GENERATED_ACTION, OUTPUT_FORMAT, settingsFor } from '..
 import { voiceBudgetSpent, voiceFailed, voiceNotConfigured } from '../exception/index.js'
 import {
   audioBase,
+  legacyAudioBase,
   creditsOf,
   estimateCredits,
   lessonLines,
@@ -15,15 +16,23 @@ import {
 
 export const voiceReady = Boolean(config.ELEVENLABS_API_KEY && media)
 
-export const audioKey = (text, style) =>
-  `${audioBase(text, { voiceId: config.ELEVENLABS_VOICE_ID, model: config.ELEVENLABS_MODEL, style })}.mp3`
+const voiceOf = (style) => ({
+  voiceId: config.ELEVENLABS_VOICE_ID,
+  model: config.ELEVENLABS_MODEL,
+  style
+})
+
+export const audioKey = (text, style) => `${audioBase(text, voiceOf(style))}.mp3`
 
 export async function storedSpeech(text, style) {
   if (!media) throw voiceNotConfigured()
-  const base = audioKey(text, style).replace(/\.mp3$/, '')
-  const timings = media.file(`${base}.json`)
-  if (!(await timings.exists())) return null
-  return { key: `${base}.mp3`, ...(await timings.json()) }
+  for (const base of [audioBase(text, voiceOf(style)), legacyAudioBase(text, voiceOf(style))]) {
+    const timings = media.file(`${base}.json`)
+    if (!(await timings.exists())) continue
+    const { duration, words } = await timings.json()
+    return { key: `${base}.mp3`, duration, words }
+  }
+  return null
 }
 
 export async function creditsUsed(now = new Date()) {
@@ -68,7 +77,18 @@ export async function speechFor(text, style) {
     words: wordTimings(text, alignment)
   }
   await media.write(`${base}.mp3`, Buffer.from(body.audio_base64, 'base64'), { type: 'audio/mpeg' })
-  await media.write(`${base}.json`, JSON.stringify(result), { type: 'application/json' })
+  await media.write(
+    `${base}.json`,
+    JSON.stringify({
+      ...result,
+      text,
+      voice: config.ELEVENLABS_VOICE_ID,
+      model: config.ELEVENLABS_MODEL,
+      settings: settingsFor(style),
+      recorded_at: new Date().toISOString()
+    }),
+    { type: 'application/json' }
+  )
   await audit(db, {
     action: GENERATED_ACTION,
     entityType: 'voice',

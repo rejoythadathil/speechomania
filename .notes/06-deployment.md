@@ -75,7 +75,7 @@ sudo docker compose run --rm --no-deps -T -v $PWD/seeds:/app/seeds:ro api-1 sh -
 ```
 Removal runs as the database owner because the app role cannot delete audit entries.
 
-**Lesson audio on prod.** Audio is stored by a hash of the text and voice (`audio/<hash>.mp3` plus `.json` word timings), so clips recorded locally are reused on prod at no ElevenLabs cost. The server's `ELEVENLABS_VOICE_ID` and `ELEVENLABS_MODEL` must match the machine that recorded them (default Jessica, `cgSgspJ2msm6clMCkdW9`, `eleven_multilingual_v2`); `grep ELEVENLABS .env` on the server shows any override.
+**Lesson audio on prod.** Audio is stored by a hash of the text and voice (`library/voices/<voice id>/<model>/<hash>.mp3` plus a `.json` with the text and word timings; older recordings were `audio/<hash>`), so clips recorded locally are reused on prod at no ElevenLabs cost. The server's `ELEVENLABS_VOICE_ID` and `ELEVENLABS_MODEL` must match the machine that recorded them (default Jessica, `cgSgspJ2msm6clMCkdW9`, `eleven_multilingual_v2`); `grep ELEVENLABS .env` on the server shows any override.
 1. Locally, after `bun run audio <slug>` for every changed lesson: `cd api.speechomania && bun run audio:export ~/voice` (every recording the published lessons use, plus `manifest.json` naming the voice).
 2. Copy it up: `rsync -a ~/voice/ <server>:/opt/speechomania/voice/`.
 3. On the server, from `/opt/speechomania/api.speechomania`:
@@ -84,3 +84,10 @@ sudo docker compose run --rm --no-deps -T -v /opt/speechomania/voice:/voice:ro a
 sudo docker compose run --rm --no-deps -T -v $PWD/seeds:/app/seeds:ro -e ELEVENLABS_API_KEY=reuse-only api-1 bun scripts/lessons-sync.js --voice --publish --assign
 ```
 The import refuses to run when the manifest's voice differs from the server's and skips files already in the bucket; it only creates the bucket locally (on prod the bucket exists and the storage key cannot create buckets). Take a database dump first (`docker exec speechomania-db pg_dump -Fc …` into `/opt/speechomania/backups/`), because nightly backups are not scheduled yet. Done on 2026-11-24: 1,326 files uploaded, 40 lessons published, all 1,293 lines voiced. `--voice` attaches stored recordings to every line missing them and never calls ElevenLabs (also on lessons the sync keeps because they were edited in the admin screens); a line with no recording stays on the device voice and the sync prints `(N lines without voice)`. Assignments are by slug, so children keep their lessons and progress. Assessments copy their questions when saved, so re-save any assessment built before the voice arrived.
+
+**Moving recordings into the library** (once, after the release that brings `audio:relocate`). From `/opt/speechomania/api.speechomania`, take a database dump first, then:
+```bash
+sudo docker compose run --rm --no-deps -T api-1 bun scripts/audio-relocate.js
+sudo docker compose run --rm --no-deps -T api-1 bun scripts/audio-relocate.js --apply
+```
+The first prints what would move; `--apply` copies each file to its library path, then updates every lesson and assessment row in `serial()` with a `*.media_moved` audit row, and writes the bucket's `README.txt`. It changes no row if a file is missing, and running it again does nothing. The old `audio/` files stay until a nightly media backup holds the new paths and they are pruned.

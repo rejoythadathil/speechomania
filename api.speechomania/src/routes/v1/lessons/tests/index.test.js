@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { db } from '../../../../../common-service/db/service/index.js'
 import { call, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
 import { editedInAdmin } from '../service/index.js'
-import { learnCards, perPlay, versionSummary } from '../utils/index.js'
+import { catalogOf, learnCards, perPlay, versionSummary } from '../utils/index.js'
 import { audioKey, voiceReady } from '../../../../../common-service/voice/service/index.js'
 import { media } from '../../../../../common-service/storage/service/index.js'
 import { removeDemo } from '../../../../../seeds/demo-remove.js'
@@ -308,6 +308,16 @@ describe('lessons', () => {
     expect((await create(card({ keys: ['in'], colours: ['blue', 'red'] }))).status).toBe(400)
     expect((await create(card({ layout: 'sideways' }))).status).toBe(400)
     expect((await create({ text: 'No picture' })).status).toBe(400)
+  })
+
+  test('the catalog lists each recorded line with its library file', () => {
+    const file = `library/voices/v/m/${'b'.repeat(24)}.mp3`
+    const catalog = catalogOf(
+      { slug: 's', title: 'T', version: 3, content: { level: 'red' }, published_at: null },
+      [{ text: 'Hi', audio: { key: file } }, { text: 'Not yet recorded' }]
+    )
+    expect(catalog).toMatchObject({ slug: 's', version: 3, level: 'red' })
+    expect(catalog.lines).toEqual([{ text: 'Hi', file }])
   })
 
   test('versionSummary counts versions and spots a draft', () => {

@@ -257,3 +257,11 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - The media rate limit is 100 requests a second per address with a burst of 400. A lesson start fetches about 35 lines, and a school or clinic puts many tablets behind one address; 30 a second cut off 115 of 200 requests in a burst test.
 - The API had the RustFS root key. `storage-api-user.sh` makes a `speechomania-api` user allowed get, put and list on the media bucket only: no delete, no other bucket, no admin. It runs `mcli` in a pinned `alpine:3.24` container, so the VM needs nothing installed. Pruning old recordings will need delete, and runs with the root key from a script.
 
+## 2026-12-11: Recordings live in a library grouped by voice and model
+- The media bucket was one flat `audio/<hash>.mp3` folder: a file said nothing about its voice, its words or where it was used. Now a recording is `library/voices/<voice id>/<model>/<hash>.mp3`, and its `.json` carries the text, voice, model, settings and when it was recorded, so the bucket can be read without the database. A voice or model change starts a new folder, which can be pruned as a whole later.
+- The folder is the ElevenLabs voice id, not a name: ids never change, and the name is one lookup away.
+- The hash is unchanged, so the move is a copy to a new prefix. Old recordings whose hash doesn't match the configured voice under any style (recorded with older settings) go to `library/voices/unknown/unknown/` instead of being guessed.
+- New code records into the library but `storedSpeech` also looks at the old path, so between the release and the move nothing is recorded twice (re-recording costs voice credits).
+- `audio:relocate` is a dry run unless given `--apply`, copies before it touches a row, refuses to change rows if a file is missing, replans inside `serial()` for each row, and does nothing on a second run. Old files are kept for the prune step.
+- Publishing writes `catalog/lessons/<slug>.json` (every line and its file) for people opening the bucket; the app never reads it, and a failed write is logged, not an error.
+
