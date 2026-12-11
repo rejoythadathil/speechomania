@@ -25,3 +25,9 @@ Speechomania operates in India, so the Digital Personal Data Protection Act 2023
 - Parents can export their child's data and request erasure.
 - A defined retention period for archived children, after which data is deleted.
 - Confirm with Speechomania whether they also serve users outside India (GDPR/COPPA would then apply).
+
+**Security headers** (nginx `snippets/security-headers.conf` and `hsts.conf`, the API's Hono `secureHeaders`):
+- Every response: HSTS (1 year, subdomains).
+- App pages, assets and media: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy` with camera, microphone, geolocation, payment, USB and browsing-topics off. The app page also sends its CSP and `Cross-Origin-Opener-Policy: same-origin-allow-popups`. Assets and media send `Cross-Origin-Resource-Policy: same-origin`.
+- API: Hono's set, with `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, COOP and CORP `same-origin`, and `Cache-Control: no-store` on every response.
+

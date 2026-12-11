@@ -79,3 +79,14 @@ describe('sign-in checks', () => {
     ).toBe(1)
   })
 })
+
+describe('security headers', () => {
+  test('the API sends one strict set, and nginx adds HSTS', async () => {
+    const response = await app.request('/health')
+    expect(response.headers.get('x-frame-options')).toBe('DENY')
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer')
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(response.headers.get('strict-transport-security')).toBeNull()
+  })
+})
