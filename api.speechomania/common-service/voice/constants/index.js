@@ -24,6 +24,12 @@ export const OUTPUT_FORMAT = 'mp3_44100_128'
 
 export const AUDIO_FOLDER = 'audio'
 
+export const LIBRARY_FOLDER = 'library/voices'
+
+export const UNKNOWN_VOICE = 'unknown'
+
+export const LEGACY_KEY = /^audio\/([0-9a-f]{24})\.mp3$/
+
 export const CREDITS_PER_CHARACTER = 0.5
 
 export const GENERATED_ACTION = 'voice.generated'

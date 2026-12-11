@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { db } from '../common-service/db/service/index.js'
 import { media } from '../common-service/storage/service/index.js'
 import { signableKey } from '../common-service/storage/utils/index.js'
@@ -14,7 +15,7 @@ const keys = new Set()
 const collect = (value) => {
   if (Array.isArray(value)) return value.forEach(collect)
   if (!value || typeof value !== 'object') return
-  if (signableKey(value.audio?.key) && value.audio.key.startsWith('audio/'))
+  if (signableKey(value.audio?.key) && /^(?:audio|library)\//.test(value.audio.key))
     keys.add(value.audio.key)
   Object.values(value).forEach(collect)
 }
@@ -29,7 +30,6 @@ const assessments = await db.assessments.findMany({
 lessons.forEach((row) => collect(row.content))
 assessments.forEach((row) => collect(row.items))
 
-await mkdir(`${out}/audio`, { recursive: true })
 let missing = 0
 for (const key of keys) {
   for (const name of [key, key.replace(/\.mp3$/, '.json')]) {
@@ -39,6 +39,7 @@ for (const key of keys) {
       console.error(`missing    ${name}`)
       continue
     }
+    await mkdir(dirname(`${out}/${name}`), { recursive: true })
     await writeFile(`${out}/${name}`, Buffer.from(await file.arrayBuffer()))
   }
 }

@@ -1,4 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { ensureMediaBucket, media } from '../common-service/storage/service/index.js'
 import { config } from '../config/index.js'
 
@@ -21,15 +22,21 @@ if (config.APP_ENV === 'local') await ensureMediaBucket()
 
 let uploaded = 0
 let present = 0
-for (const name of await readdir(`${from}/audio`)) {
-  const key = `audio/${name}`
+const names = []
+for (const folder of ['audio', 'library']) {
+  if (!existsSync(`${from}/${folder}`)) continue
+  for (const entry of await readdir(`${from}/${folder}`, { recursive: true, withFileTypes: true }))
+    if (entry.isFile())
+      names.push(`${entry.parentPath.slice(from.length + 1)}/${entry.name}`.replace(/^\/+/, ''))
+}
+for (const key of names) {
   const file = media.file(key)
   if (await file.exists()) {
     present += 1
     continue
   }
-  const type = name.endsWith('.json') ? 'application/json' : 'audio/mpeg'
-  await media.write(key, await readFile(`${from}/audio/${name}`), { type })
+  const type = key.endsWith('.json') ? 'application/json' : 'audio/mpeg'
+  await media.write(key, await readFile(`${from}/${key}`), { type })
   uploaded += 1
 }
 console.log(`${uploaded} files uploaded, ${present} already there`)

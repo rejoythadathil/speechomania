@@ -9,6 +9,9 @@ import {
   voiceReady
 } from '../../../../../common-service/voice/service/index.js'
 import { lessonLines } from '../../../../../common-service/voice/utils/index.js'
+import { logger } from '../../../../../common-service/logger/service/index.js'
+import { media } from '../../../../../common-service/storage/service/index.js'
+import { CATALOG_FOLDER } from '../../../../../common-service/storage/constants/index.js'
 import { containsText, pageOf } from '../../../../../common-service/http/utils/index.js'
 import {
   alreadyDraft,
@@ -25,7 +28,14 @@ import {
   voiceUnavailable
 } from '../exception/index.js'
 import { MIN_ACTIVITIES } from '../constants/index.js'
-import { assignedSlugs, lessonView, perPlay, stepCount, versionSummary } from '../utils/index.js'
+import {
+  assignedSlugs,
+  catalogOf,
+  lessonView,
+  perPlay,
+  stepCount,
+  versionSummary
+} from '../utils/index.js'
 
 const fields = {
   id: true,
@@ -247,8 +257,20 @@ export async function editedInAdmin(slug) {
   return edits > 0
 }
 
-export function publishLesson(user, id, ctx) {
-  return serial(async (tx) => {
+async function writeCatalog(lesson) {
+  if (!media) return
+  try {
+    const catalog = catalogOf(lesson, lessonLines(lesson.content ?? {}))
+    await media.write(`${CATALOG_FOLDER}/${lesson.slug}.json`, JSON.stringify(catalog, null, 2), {
+      type: 'application/json'
+    })
+  } catch (error) {
+    logger.warn({ err: error, slug: lesson.slug }, 'lesson catalog not written')
+  }
+}
+
+export async function publishLesson(user, id, ctx) {
+  const lesson = await serial(async (tx) => {
     const current = await findRaw(tx, id)
     if (current.status !== 'draft') throw onlyDraftsPublishable()
     const steps = stepCount(current.content)
@@ -277,6 +299,8 @@ export function publishLesson(user, id, ctx) {
     })
     return findLesson(tx, user, id)
   })
+  await writeCatalog(lesson)
+  return lesson
 }
 
 export function setCheck(user, id, { enabled, questions }, ctx) {

@@ -58,6 +58,12 @@ describe('bucket signing', () => {
   test('only lesson audio and pictures can be signed', () => {
     expect(signableKey('audio/0123456789abcdef01234567.mp3')).toBe(true)
     expect(signableKey('lessons/colours/red-apple.jpg')).toBe(true)
+    expect(
+      signableKey(
+        'library/voices/cgSgspJ2msm6clMCkdW9/eleven_multilingual_v2/0123456789abcdef01234567.mp3'
+      )
+    ).toBe(true)
+    expect(signableKey('library/../pg-dump/latest.sql')).toBe(false)
     expect(signableKey('pg-dump/latest.sql')).toBe(false)
     expect(signableKey('audio/../pg-dump/latest.sql')).toBe(false)
     expect(signableKey('lessons/../../x')).toBe(false)
