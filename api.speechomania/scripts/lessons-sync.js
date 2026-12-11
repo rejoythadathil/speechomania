@@ -1,5 +1,5 @@
 import { audit } from '../common-service/audit/service/index.js'
-import { db } from '../common-service/db/service/index.js'
+import { db, serial } from '../common-service/db/service/index.js'
 import { audioKey, storedSpeech } from '../common-service/voice/service/index.js'
 import { lessonLines } from '../common-service/voice/utils/index.js'
 import { LESSONS } from '../seeds/lessons.js'
@@ -71,16 +71,28 @@ async function give(slug, wanted) {
   let added = 0
   const children = await db.children.findMany({
     where: { deleted_at: null, NOT: { assigned_lessons: { equals: [] } } },
-    select: { id: true, assigned_lessons: true }
+    select: { id: true }
   })
-  for (const child of children) {
-    const lessons = child.assigned_lessons ?? []
-    if (lessons.includes(slug) || !wanted(lessons)) continue
-    await db.children.update({
-      where: { id: child.id },
-      data: { assigned_lessons: [...lessons, slug] }
+  for (const { id } of children) {
+    added += await serial(async (tx) => {
+      const { assigned_lessons: lessons } = await tx.children.findUnique({
+        where: { id },
+        select: { assigned_lessons: true }
+      })
+      if (lessons.includes(slug) || !wanted(lessons)) return 0
+      await tx.children.update({
+        where: { id },
+        data: { assigned_lessons: [...lessons, slug], updated_at: new Date() }
+      })
+      await audit(tx, {
+        actor: owner,
+        action: 'child.lessons_assigned',
+        entityType: 'child',
+        entityId: id,
+        diff: { from: lessons, to: [...lessons, slug] }
+      })
+      return 1
     })
-    added += 1
   }
   if (added) console.log(`assigned   ${slug} to ${added} more children`)
   return added

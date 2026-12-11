@@ -8,10 +8,10 @@ export const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: config.DATABASE_URL, max: config.DATABASE_POOL_MAX })
 })
 
-export async function serial(run) {
+export async function serial(run, options = SERIAL) {
   for (let tries = 0; ; tries += 1) {
     try {
-      return await db.$transaction(run, SERIAL)
+      return await db.$transaction(run, options)
     } catch (error) {
       if (tries >= SERIAL_RETRIES || !isSerialClash(error)) throw error
       await Bun.sleep(Math.random() * 50 * 2 ** tries)

@@ -10,6 +10,7 @@ import {
 import { containsText, pageOf } from '../../../../../common-service/http/utils/index.js'
 import {
   cannotDisableSelf,
+  emailTaken,
   cannotRemoveSelf,
   noDeletionRequest,
   parentHasChildren,
@@ -56,6 +57,8 @@ export async function getUser(id) {
 }
 
 export async function createUser(actor, body, ctx) {
+  const taken = await db.users.findFirst({ where: { email: body.email }, select: { id: true } })
+  if (taken) throw emailTaken()
   const firebaseUid = await createAuthUser({ email: body.email, fullName: body.full_name })
   const user = await db.$transaction(async (tx) => {
     const created = await tx.users.create({

@@ -44,3 +44,33 @@ describe('request ids', () => {
     expect(row.request_id).not.toBe(forged)
   })
 })
+
+describe('sign-in checks', () => {
+  const me = (token) =>
+    app.request('/v1/auth/me', { headers: { authorization: `Bearer ${token}` } })
+
+  test('a missing or broken token is 401', async () => {
+    expect((await app.request('/v1/auth/me')).status).toBe(401)
+    expect((await me('not-a-token')).status).toBe(401)
+  })
+
+  test('a removed or disabled account is refused, an invited one becomes active and is audited', async () => {
+    const removed = await makeUser('parent')
+    await db.users.update({ where: { id: removed.id }, data: { deleted_at: new Date() } })
+    expect((await me(removed.token)).status).toBe(403)
+
+    const disabled = await makeUser('mentor')
+    await db.users.update({ where: { id: disabled.id }, data: { status: 'disabled' } })
+    expect((await me(disabled.token)).status).toBe(403)
+
+    const invited = await makeUser('mentor')
+    await db.users.update({ where: { id: invited.id }, data: { status: 'invited' } })
+    expect((await me(invited.token)).status).toBe(200)
+    expect((await me(invited.token)).status).toBe(200)
+    const row = await db.users.findUnique({ where: { id: invited.id }, select: { status: true } })
+    expect(row.status).toBe('active')
+    expect(
+      await db.audit_logs.count({ where: { action: 'user.activated', entity_id: invited.id } })
+    ).toBe(1)
+  })
+})

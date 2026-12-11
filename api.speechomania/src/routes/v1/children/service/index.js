@@ -148,7 +148,7 @@ export async function updateChild(user, id, body, ctx) {
 }
 
 export function assignMentor(user, id, mentorId, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const current = await findScopedChild(tx, user, id)
     if (mentorId) await requireRole(tx, mentorId, 'mentor', 'mentor')
     await tx.children.update({
@@ -168,7 +168,7 @@ export function assignMentor(user, id, mentorId, ctx) {
 }
 
 export function assignLessons(user, id, slugs, ctx) {
-  return db.$transaction(async (tx) => {
+  return serial(async (tx) => {
     const current = await findScopedChild(tx, user, id)
     const found = await tx.lessons.findMany({
       where: { status: 'published', slug: { in: slugs } },
@@ -194,9 +194,8 @@ export function assignLessons(user, id, slugs, ctx) {
 }
 
 export async function deleteChild(user, id, ctx) {
-  await db.$transaction(async (tx) => {
-    await findScopedChild(tx, user, id)
-    const current = await tx.children.findUnique({ where: { id } })
+  await serial(async (tx) => {
+    const current = await findScopedChild(tx, user, id)
     await tx.children.update({
       where: { id },
       data: {
