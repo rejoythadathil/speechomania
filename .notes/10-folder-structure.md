@@ -120,7 +120,9 @@ deploy.speechomania/
   backup/scripts/
     init-stanza.sh               #first-time: create stanza, check archiving, first full backup
     backup.sh                    #full (Sunday) or diff (other days), from cron
-    pg-dump-fallback.sh          #nightly second copy to S3
+    pg-dump-fallback.sh          #nightly second copy: pg_dump, checked, encrypted, to database/dumps/
+    backup-lifecycle.sh          #first-time: dumps in the backup bucket expire after 30 days
+    dump-fetch.sh                #download and decrypt a dump (newest by default) to /tmp/db.dump
     verify-restore.sh            #monthly: restore latest backup in a throwaway container, count rows, post to Discord
     restore-pitr.sh              #restore to a timestamp
     health-check.sh              #every 15 min: disk, WAL archiving, both API replicas

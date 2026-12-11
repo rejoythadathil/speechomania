@@ -41,6 +41,7 @@ One-time setup of the prod VM, following the `xam-reloaded/server` pattern. See 
 8. Start backups and check that WAL archiving reaches S3:
    ```bash
    sudo sh backup/scripts/init-stanza.sh
+   sudo sh backup/scripts/backup-lifecycle.sh
    sudo sh scripts/install-cron.sh
    ```
 9. Create the API env file (mode 600, never committed) from `api.speechomania/.env.production.example`, using the passwords from step 2:
