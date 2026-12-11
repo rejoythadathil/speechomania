@@ -47,7 +47,7 @@ const storyStep = Joi.object({
   art,
   image_key: Joi.string().max(300).allow(null, ''),
   image_url: Joi.any().strip(),
-  audio_key: Joi.string().max(300).allow(null, ''),
+  audio_key: Joi.any().strip(),
   audio
 })
 

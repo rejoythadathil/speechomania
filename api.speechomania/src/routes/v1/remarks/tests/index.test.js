@@ -34,6 +34,14 @@ describe('remarks', () => {
     ).toBe(403)
   })
 
+  test('a remark cannot carry client metadata', async () => {
+    const response = await call(mentor, 'POST', `/children/${child.id}/remarks`, {
+      body: 'Tagged',
+      metadata: { demo: true }
+    })
+    expect(response.status).toBe(400)
+  })
+
   test('parents only see shared remarks', async () => {
     const forParent = await call(parent, 'GET', `/children/${child.id}/remarks`)
     expect(forParent.body.items.length).toBe(1)

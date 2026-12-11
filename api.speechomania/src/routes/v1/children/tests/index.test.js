@@ -32,6 +32,23 @@ describe('children', () => {
     await call(parent, 'PATCH', `/children/${child.id}`, { timezone: 'Asia/Kolkata' })
   })
 
+  test('server-owned fields cannot be written by the client', async () => {
+    const created = await call(parent, 'POST', '/children', {
+      display_name: 'Tagged',
+      consent_given: true,
+      metadata: { demo: true }
+    })
+    expect(created.status).toBe(400)
+    expect(created.body.error.details[0].field).toBe('metadata')
+    const updated = await call(parent, 'PATCH', `/children/${child.id}`, {
+      metadata: { demo: true }
+    })
+    expect(updated.status).toBe(400)
+    expect(
+      (await call(parent, 'PATCH', `/children/${child.id}`, { avatar_key: 'pg-dump/x' })).status
+    ).toBe(400)
+  })
+
   test('a parent cannot add a child for another parent', async () => {
     expect(
       (
