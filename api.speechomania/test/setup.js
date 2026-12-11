@@ -2,7 +2,7 @@ import { SQL } from 'bun'
 
 const ownerBase = new URL(process.env.DATABASE_OWNER_URL)
 const appBase = new URL(process.env.DATABASE_URL)
-const TEST_DB = 'speechomania_test'
+const TEST_DB = process.env.TEST_DB_NAME ?? 'speechomania_test'
 
 const admin = new SQL({ url: ownerBase.toString(), prepare: false, max: 1 })
 await admin.unsafe(`DROP DATABASE IF EXISTS ${TEST_DB} WITH (FORCE)`)
