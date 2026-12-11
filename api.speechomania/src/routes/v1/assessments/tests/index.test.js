@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
+import { db } from '../../../../../common-service/db/service/index.js'
 import { call, makeChild, makeUser, publishFixture } from '../../../../../test/helpers.js'
 import { DEFAULT_SETTINGS } from '../constants/index.js'
 import {
   assignedCounts,
+  childSeesScore,
   keepCollected,
   questionStats,
   scoreAttempt,
@@ -126,6 +128,20 @@ describe('assessment rules', () => {
     })
     expect(questionStats(items, attempts)[1].accuracy).toBeNull()
   })
+
+  test('a stored first_try decides right-first-try even when wrong tries were not collected', () => {
+    const attempts = [
+      { events: [{ step: 'assess', index: 0, correct: true, first_try: false }] },
+      { events: [{ step: 'assess', index: 0, correct: true, first_try: true }] }
+    ]
+    expect(questionStats(items, attempts)[0]).toMatchObject({ right_first_try: 1, accuracy: 50 })
+  })
+
+  test('the child sees the score only when parents can see it too', () => {
+    expect(childSeesScore(withDefaults())).toBe(true)
+    expect(childSeesScore(withDefaults({ visibility: { parent_score: false } }))).toBe(false)
+    expect(childSeesScore(withDefaults({ visibility: { child_score: false } }))).toBe(false)
+  })
 })
 
 describe('assessments', () => {
@@ -207,6 +223,72 @@ describe('assessments', () => {
       assigned: 1,
       completed: 0
     })
+    expect(
+      (await call(mentor, 'DELETE', `/assessments/${body.id}/assignments/${otherChild.id}`)).status
+    ).toBe(404)
+    const theirs = await call(otherMentor, 'GET', `/assessments/${body.id}/summary`)
+    expect(theirs.body).toMatchObject({ assigned: 1, started: 0 })
+    expect((await call(mentor, 'GET', `/assessments/${body.id}/summary`)).body.assigned).toBe(1)
+  })
+
+  test('re-assigning keeps the due date unless a new one is sent', async () => {
+    const { body } = await build()
+    await call(admin, 'POST', `/assessments/${body.id}/publish`)
+    const assign = (extra) =>
+      call(mentor, 'POST', `/assessments/${body.id}/assignments`, {
+        child_ids: [child.id],
+        ...extra
+      })
+    await assign({ due_on: '2026-12-20' })
+    await assign({})
+    const due = async () =>
+      (await call(mentor, 'GET', `/assessments/${body.id}/results`)).body.items[0].due_on
+    expect(await due()).toBe('2026-12-20')
+    await assign({ due_on: null })
+    expect(await due()).toBeNull()
+  })
+
+  test('only active children can be given an assessment', async () => {
+    const { body } = await build()
+    await call(admin, 'POST', `/assessments/${body.id}/publish`)
+    const paused = await makeChild(parent, admin, mentor)
+    await db.children.update({ where: { id: paused.id }, data: { status: 'inactive' } })
+    expect(
+      (
+        await call(mentor, 'POST', `/assessments/${body.id}/assignments`, {
+          child_ids: [paused.id]
+        })
+      ).status
+    ).toBe(409)
+  })
+
+  test('the child score switch needs the parent score switch', async () => {
+    const refused = await build({ visibility: { parent_score: false, child_score: true } })
+    expect(refused.status).toBe(400)
+    expect(JSON.stringify(refused.body.error.details)).toContain('parents can see it too')
+  })
+
+  test('a draft still saves after a source lesson is republished, keeping its copied questions', async () => {
+    const source = await publishedLesson(admin, yesNo)
+    const { body } = await call(admin, 'POST', '/assessments', {
+      title: 'Kept',
+      items: [{ lesson_id: source.id, step_index: 0 }]
+    })
+    await db.lessons.update({ where: { id: source.id }, data: { status: 'superseded' } })
+    const saved = await call(admin, 'PATCH', `/assessments/${body.id}`, {
+      title: 'Kept and renamed',
+      items: [{ lesson_id: source.id, step_index: 0, points: 3 }]
+    })
+    expect(saved.status).toBe(200)
+    expect(saved.body.items[0]).toMatchObject({ step: yesNo.steps[0], points: 3 })
+    const added = await call(admin, 'PATCH', `/assessments/${body.id}`, {
+      items: [
+        { lesson_id: source.id, step_index: 0 },
+        { lesson_id: source.id, step_index: 1 }
+      ]
+    })
+    expect(added.status).toBe(400)
+    expect(added.body.error.details.map((detail) => detail.field)).toEqual(['items.1'])
   })
 
   test('a child plays it, the score is kept, and parents see it unless hidden', async () => {
@@ -275,6 +357,12 @@ describe('assessments', () => {
     const summary = await call(mentor, 'GET', `/assessments/${body.id}/summary`)
     expect(summary.body).toMatchObject({ assigned: 1, completed: 1, average_percent: 33 })
     expect(summary.body.questions.map((question) => question.accuracy)).toEqual([100, 0])
+    await call(mentor, 'DELETE', `/assessments/${body.id}/assignments/${child.id}`)
+    const listed = await call(mentor, 'GET', '/assessments', undefined, { page_size: 100 })
+    expect(listed.body.items.find((row) => row.id === body.id)).toMatchObject({
+      assigned: 0,
+      completed: 0
+    })
     expect((await call(parent, 'GET', `/children/${otherChild.id}/assessments`)).status).toBe(404)
   })
 
@@ -294,7 +382,11 @@ describe('assessments', () => {
     const row = (await call(parent, 'GET', `/children/${child.id}/assessments`)).body.items.find(
       (item) => item.assessment_id === body.id
     )
-    expect(row).toMatchObject({ score_hidden: true, status: 'completed' })
+    expect(row).toMatchObject({
+      score_hidden: true,
+      status: 'published',
+      result_status: 'completed'
+    })
     expect(row.latest.score).toBeUndefined()
     expect(
       (await call(parent, 'GET', `/assessment-attempts/${attempt.body.id}`)).body

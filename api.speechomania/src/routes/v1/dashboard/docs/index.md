@@ -4,7 +4,7 @@ Role-aware counts built around "which child needs attention today".
 
 | Method | Path | Roles | Input | Returns |
 |---|---|---|---|---|
-| GET | `/dashboard` | all | | admin and mentor: KPIs (including `learning_this_week`, children who finished a game this week, read from the `play_weeks` rollup) and caseload; parent: their summary. Charts come from `/dashboard/charts` (see the charts module) |
+| GET | `/dashboard` | all | | admin and mentor: KPIs (including `learning_this_week`, active children who finished a game this week, read from the `play_weeks` rollup) and caseload; parent: their summary. Charts come from `/dashboard/charts` (see the charts module) |
 | GET | `/dashboard/badges` | all | | sidebar counts `{ '/children': n, '/change-requests': n }`, plus `'/people/parent'` (pending deletion requests) for admins; empty for parents |
 | GET | `/dashboard/follow-up` | admin, mentor | `page`, `page_size` | page of children needing follow-up, most urgent first |
 

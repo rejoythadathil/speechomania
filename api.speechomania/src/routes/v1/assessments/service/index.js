@@ -10,6 +10,7 @@ import {
   assessmentNotFound,
   attemptNotFound,
   cannotRemove,
+  childNotActive,
   noItems,
   notAssignable,
   onlyDraftsEditable,
@@ -98,13 +99,22 @@ function attemptsFor(tx, assessmentIds, childIds, { events = false } = {}) {
 const groupBy = (rows, key) =>
   rows.reduce((map, row) => map.set(row[key], [...(map.get(row[key]) ?? []), row]), new Map())
 
-async function resolveItems(tx, inputs) {
+const itemKey = (item) => `${item.lesson_id}:${item.step_index}`
+
+async function resolveItems(tx, inputs, current = []) {
+  const stored = new Map(current.map((item) => [itemKey(item), item]))
+  const fresh = inputs.filter((input) => !stored.has(itemKey(input)))
   const lessons = await tx.lessons.findMany({
-    where: { id: { in: [...new Set(inputs.map((input) => input.lesson_id))] }, status: 'published' }
+    where: { id: { in: [...new Set(fresh.map((input) => input.lesson_id))] }, status: 'published' }
   })
   const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]))
   const problems = []
   const items = inputs.map((input, index) => {
+    const kept = stored.get(itemKey(input))
+    if (kept) {
+      const { points: _points, ...snapshot } = kept
+      return { ...snapshot, ...(input.points ? { points: input.points } : {}) }
+    }
     const lesson = byId.get(input.lesson_id)
     const item = lesson ? snapshotItem(lesson, input.step_index, input.points) : null
     if (!item)
@@ -137,7 +147,7 @@ export async function listAssessments(user, { status, q, ...window }) {
     ids.length
       ? db.children.findMany({
           where: { deleted_at: null, ...childScope(user), OR: ids.map(assignedTo) },
-          select: { assigned_assessments: true }
+          select: { id: true, assigned_assessments: true }
         })
       : [],
     db.attempts.groupBy({
@@ -149,7 +159,11 @@ export async function listAssessments(user, { status, q, ...window }) {
       }
     })
   ])
-  const done = groupBy(completed, 'assessment_id')
+  const byChild = new Map(children.map((child) => [child.id, child]))
+  const done = groupBy(
+    completed.filter((row) => assignmentOf(byChild.get(row.child_id) ?? {}, row.assessment_id)),
+    'assessment_id'
+  )
   const assigned = assignedCounts(children, ids)
   return {
     ...page,
@@ -163,6 +177,8 @@ export async function listAssessments(user, { status, q, ...window }) {
     })
   }
 }
+
+export { findAssessment }
 
 export async function getAssessment(user, id) {
   const assessment = await findAssessment(db, user, id)
@@ -212,7 +228,7 @@ export function updateAssessment(user, id, body, ctx) {
         title: body.title,
         description: body.description === undefined ? undefined : body.description || null,
         settings: body.settings,
-        items: body.items ? await resolveItems(tx, body.items) : undefined,
+        items: body.items ? await resolveItems(tx, body.items, current.items) : undefined,
         updated_at: new Date()
       }
     })
@@ -290,6 +306,7 @@ export function assignAssessment(user, id, { child_ids: childIds, due_on: dueOn 
     if (assessment.status !== 'published') throw notAssignable()
     for (const childId of childIds) {
       const child = await findScopedChild(tx, user, childId)
+      if (child.status !== 'active') throw childNotActive()
       const others = (child.assigned_assessments ?? []).filter(
         (entry) => entry.assessment_id !== id
       )
@@ -301,7 +318,7 @@ export function assignAssessment(user, id, { child_ids: childIds, due_on: dueOn 
             ...others,
             {
               assessment_id: id,
-              due_on: dueOn ?? null,
+              due_on: dueOn === undefined ? (previous?.due_on ?? null) : dueOn,
               assigned_by: previous?.assigned_by ?? user.id,
               assigned_at: previous?.assigned_at ?? new Date().toISOString()
             }
@@ -430,7 +447,7 @@ export async function listForChild(user, childId, window) {
     .map((entry) => {
       const assessment = byId.get(entry.assessment_id)
       const settings = withDefaults(assessment.settings)
-      const result = resultOf(attempts.get(assessment.id) ?? [])
+      const { status: resultStatus, ...rest } = resultOf(attempts.get(assessment.id) ?? [])
       const hidden = user.role === 'parent' && !settings.visibility.parent_score
       return {
         assessment_id: assessment.id,
@@ -441,7 +458,8 @@ export async function listForChild(user, childId, window) {
         due_on: entry.due_on ?? null,
         assigned_at: entry.assigned_at ?? null,
         score_hidden: hidden,
-        ...(hidden ? hideScore(result) : result)
+        ...(hidden ? hideScore(rest) : rest),
+        result_status: resultStatus
       }
     })
   return pageArray(rows, window)

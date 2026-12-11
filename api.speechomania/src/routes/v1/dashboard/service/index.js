@@ -66,7 +66,7 @@ async function learningThisWeek(user) {
     where: {
       level: ALL_LEVELS,
       week: new Date(weekKey(new Date())),
-      child: { deleted_at: null, ...childScope(user) }
+      child: { deleted_at: null, status: 'active', ...childScope(user) }
     }
   })
 }

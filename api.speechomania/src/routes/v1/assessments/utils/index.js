@@ -52,6 +52,9 @@ export function snapshotItem(lesson, index, points) {
   }
 }
 
+export const childSeesScore = (settings) =>
+  settings.visibility.child_score && settings.visibility.parent_score
+
 export const itemPoints = (item, settings) => item.points ?? settings.scoring.points
 
 export const maxScore = (items, settings) =>
@@ -105,7 +108,9 @@ export function questionStats(items, attempts) {
     const answers = attempts
       .map((attempt) => lastAnswers(attempt.events).get(index))
       .filter(Boolean)
-    const firstTry = answers.filter((answer) => answer.correct && !answer.wrongs).length
+    const firstTry = answers.filter((answer) =>
+      answer.first_try === undefined ? answer.correct && !answer.wrongs : answer.first_try
+    ).length
     return {
       index,
       text: item.step.text,

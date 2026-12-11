@@ -13,7 +13,7 @@ import {
   sheetOf,
   wordsOf
 } from '../../../../../common-service/reports/utils/index.js'
-import { getAssessment, resultRows, resultSummary } from '../../assessments/service/index.js'
+import { findAssessment, resultRows, resultSummary } from '../../assessments/service/index.js'
 import { listChildren } from '../../children/service/index.js'
 
 async function logExport(user, kind, entityId, rows, filters, ctx) {
@@ -57,19 +57,18 @@ export async function childrenWorkbook(user, filters, ctx) {
 
 export async function resultsWorkbook(user, id, filters, ctx) {
   await limitExports(user)
-  const assessment = await getAssessment(user, id)
+  const assessment = await findAssessment(db, user, id)
   const [rows, summary] = await Promise.all([
     resultRows(user, id, filters),
     resultSummary(user, id)
   ])
-  const hidden = (row) => row.latest && row.latest.score === undefined
   const children = [
     { label: 'Child', width: 26, value: (row) => row.display_name },
     { label: 'Mentor', width: 24, value: (row) => row.mentor_name ?? 'No mentor' },
     { label: 'Status', width: 14, value: (row) => wordsOf(row.status) },
-    { label: 'Score', width: 10, value: (row) => (hidden(row) ? 'Hidden' : row.latest?.score) },
-    { label: 'Out of', width: 10, value: (row) => (hidden(row) ? null : row.latest?.max_score) },
-    { label: 'Percent', width: 10, value: (row) => (hidden(row) ? null : row.latest?.percent) },
+    { label: 'Score', width: 10, value: (row) => row.latest?.score },
+    { label: 'Out of', width: 10, value: (row) => row.latest?.max_score },
+    { label: 'Percent', width: 10, value: (row) => row.latest?.percent },
     {
       label: 'Passed',
       width: 10,

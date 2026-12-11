@@ -44,6 +44,8 @@ const answerOf = (step) => {
 
 export const keyOf = (item) => `${item.lesson_id}:${item.step_index}`
 
+const sameQuestion = (item) => `${item.lesson_slug}:${item.step_index}`
+
 function LessonQuestions({ lessonId, taken, picked, onToggle }) {
   const lesson = useResource(`/lessons/${lessonId}`)
   const [page, setPage] = useState(1)
@@ -74,13 +76,18 @@ function LessonQuestions({ lessonId, taken, picked, onToggle }) {
             <>
               <ul className="hairlines flex flex-col">
                 {data.items.map((step, offset) => {
-                  const item = { lesson_id: lesson.data.id, step_index: start + offset }
+                  const item = {
+                    lesson_id: lesson.data.id,
+                    lesson_slug: lesson.data.slug,
+                    step_index: start + offset
+                  }
                   const key = keyOf(item)
+                  const added = taken.has(sameQuestion(item))
                   return (
                     <li key={key} className="py-1.5">
                       <Checkbox
-                        isSelected={taken.has(key) || picked.has(key)}
-                        isDisabled={taken.has(key)}
+                        isSelected={added || picked.has(key)}
+                        isDisabled={added}
                         onChange={(on) =>
                           onToggle({ ...item, lesson_title: lesson.data.title, player, step }, on)
                         }
@@ -89,7 +96,7 @@ function LessonQuestions({ lessonId, taken, picked, onToggle }) {
                           <span className="text-body-2-medium text-text-primary">{step.text}</span>
                           <span className="text-caption-1-medium text-text-tertiary">
                             Answer: {answerOf(step)}
-                            {taken.has(key) ? ' · already added' : ''}
+                            {added ? ' · already added' : ''}
                           </span>
                         </span>
                       </Checkbox>
@@ -219,9 +226,9 @@ function QuestionPicker({ taken, onAdd, onClose }) {
   )
 }
 
-export function QuestionsEditor({ items, defaultPoints, onChange }) {
+export function QuestionsEditor({ items, defaultPoints, errors = {}, onChange }) {
   const [picking, setPicking] = useState(false)
-  const taken = new Set(items.map(keyOf))
+  const taken = new Set(items.map(sameQuestion))
 
   const move = (index, delta) => {
     const next = [...items]
@@ -270,6 +277,11 @@ export function QuestionsEditor({ items, defaultPoints, onChange }) {
                 <p className="mt-1 text-caption-1-medium text-text-tertiary">
                   From {item.lesson_title}
                 </p>
+                {errors[index] ? (
+                  <p role="alert" className="mt-1 text-caption-1-medium text-text-error-primary">
+                    {errors[index]}
+                  </p>
+                ) : null}
               </div>
               <div className="flex w-24 shrink-0 flex-col gap-1">
                 <Input

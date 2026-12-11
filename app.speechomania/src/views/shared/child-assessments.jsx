@@ -58,7 +58,7 @@ export function ChildAssessmentsPanel({ childId }) {
                     {row.due_on ? ` · due ${formatDate(row.due_on)}` : ''}
                   </span>
                   <span className="text-body-2-regular">
-                    {row.score_hidden && row.status === 'completed' ? (
+                    {row.score_hidden && row.result_status === 'completed' ? (
                       <span className="text-text-tertiary">
                         Finished. The score is kept for the mentor.
                       </span>
@@ -68,7 +68,8 @@ export function ChildAssessmentsPanel({ childId }) {
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5">
-                  <StatusChip value={row.status} />
+                  {row.status === 'archived' ? <StatusChip value="archived" /> : null}
+                  <StatusChip value={row.result_status} />
                   {row.latest && !row.score_hidden ? (
                     <IconButton
                       size="small"

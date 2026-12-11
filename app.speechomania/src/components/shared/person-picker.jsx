@@ -59,7 +59,7 @@ export function PersonPicker({
         const item = items.find((option) => option.id === key)
         setText(item?.label ?? '')
         setSelectedLabel(item?.label ?? '')
-        onChange(key)
+        onChange(key, item)
       }}
       menuTrigger="focus"
       allowsEmptyCollection

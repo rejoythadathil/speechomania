@@ -203,14 +203,20 @@ describe('progress data', () => {
   test('scores a check-in hides from parents stay hidden', () => {
     const data = shape({
       assessments: [
-        { title: 'A', status: 'completed', score_hidden: true, latest: {} },
-        { title: 'B', status: 'completed', latest: { score: 6, max_score: 8, percent: 75 } },
-        { title: 'C', status: 'not_started', latest: null }
+        { title: 'A', result_status: 'completed', score_hidden: true, latest: {} },
+        {
+          title: 'B',
+          result_status: 'completed',
+          latest: { score: 6, max_score: 8, percent: 75 }
+        },
+        { title: 'C', result_status: 'not_started', latest: null },
+        { title: 'D', result_status: 'completed', latest: { attempt_id: 'x' } }
       ]
     })
     expect(data.assessments.map((row) => row.result)).toEqual([
       'Seen by the mentor',
       '6 of 8 (75%)',
+      '—',
       '—'
     ])
   })

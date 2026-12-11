@@ -262,7 +262,8 @@ function MyChildren() {
 
 export function DashboardView() {
   const { user } = useAuth()
-  const stats = useResource('/dashboard')
+  const parent = user.role === 'parent'
+  const stats = useResource(parent ? null : '/dashboard')
   const data = stats.data
   const admin = user.role === 'admin'
   return (
@@ -284,7 +285,7 @@ export function DashboardView() {
         large
       />
       <DataState loading={stats.loading && !data} error={stats.error} onRetry={stats.reload}>
-        {data && user.role !== 'parent' ? (
+        {data ? (
           <>
             <Kpis data={data} role={user.role} />
             {admin ? (
@@ -303,8 +304,8 @@ export function DashboardView() {
             )}
           </>
         ) : null}
-        {data && user.role === 'parent' ? <MyChildren /> : null}
       </DataState>
+      {parent ? <MyChildren /> : null}
     </>
   )
 }
