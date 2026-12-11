@@ -772,6 +772,13 @@
   width: min(220px, 30vh);
 }
 
+:global([data-motion='gentle']) .hint,
+:global([data-motion='gentle']) .bob,
+:global([data-motion='gentle']) .balloon:not(.shake),
+:global([data-motion='gentle']) .animal > .prop {
+  animation: none;
+}
+
 :global([data-motion='off']) .stage *,
 :global([data-motion='off']) .stage {
   animation: none !important;

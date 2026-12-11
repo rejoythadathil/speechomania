@@ -131,6 +131,7 @@ export function assessmentPages(items, settings) {
       step_data: item.step,
       steps: [item.step, ...(item.context ?? [])],
       contrast: item.contrast,
+      labels: item.labels,
       lines: { ...LINES, ...item.lines }
     }
   })
@@ -221,6 +222,8 @@ export function PlaySession({
   const [leaving, setLeaving] = useState(false)
   const [starting, setStarting] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [settled, setSettled] = useState(-1)
+  const opening = useRef(false)
   const answers = useRef([])
   const scored = useRef(new Set())
   const live = useRef({ at: 0, pages: null })
@@ -237,8 +240,16 @@ export function PlaySession({
     []
   )
 
+  const gone = () => live.current.at === -1
+
+  function leave() {
+    stop()
+    onLeave()
+  }
+
   async function open() {
-    if (starting) return
+    if (opening.current) return
+    opening.current = true
     setStarting(true)
     setError(null)
     celebrate.reset()
@@ -248,6 +259,7 @@ export function PlaySession({
       setError(caught.message)
       return
     } finally {
+      opening.current = false
       setStarting(false)
     }
     answers.current = []
@@ -255,6 +267,7 @@ export function PlaySession({
     finishing.current = false
     setResult(null)
     setWaiting(false)
+    setSettled(-1)
     setAt(0)
     setPages(plan())
   }
@@ -266,6 +279,7 @@ export function PlaySession({
       setSaving(true)
       setWaiting(false)
       const saved = await send({ events: [], steps_completed: total, completed: true })
+      if (gone()) return
       const summary = summarise(saved, answers.current)
       const prize = prizeOf(summary.got, summary.total)
       setResult({ ...summary, prize, unsaved: saved === false })
@@ -273,7 +287,7 @@ export function PlaySession({
       setPages(null)
       if (lines.outro) await speak(lines.outro)
       const reward = lines[prize.line] ?? lines.reward
-      if (reward) speak(reward)
+      if (reward && !gone()) speak(reward)
     },
     [lines, send, speak, summarise]
   )
@@ -311,7 +325,7 @@ export function PlaySession({
   }
 
   function skip() {
-    if (finishing.current) return
+    if (finishing.current || settled === at) return
     record({ correct: false, wrongs: 0, skipped: true, latency_ms: 0 })
     next()
   }
@@ -319,6 +333,7 @@ export function PlaySession({
   function back() {
     stop()
     setWaiting(false)
+    setSettled(-1)
     setAt(at - 1)
   }
 
@@ -353,6 +368,7 @@ export function PlaySession({
           celebrate={celebrate}
           tally={tallyOf(answers.current)}
           onDone={done}
+          onSettled={() => setSettled(at)}
         />
       ) : null}
       <TopBar
@@ -360,7 +376,7 @@ export function PlaySession({
         onBack={() => {
           celebrate.reset()
           if (pages && !result) setLeaving(true)
-          else onLeave()
+          else leave()
         }}
         centre={
           page && !resting ? <Progress pages={pages} at={at} answers={answers.current} /> : null
@@ -432,8 +448,13 @@ export function PlaySession({
               This play was not saved. Check the internet, then play again.
             </p>
           ) : null}
+          {error ? (
+            <p className={child.error} role="alert">
+              {error}
+            </p>
+          ) : null}
           <span className={styles.actions}>
-            <button type="button" className={child.pill} onClick={onLeave}>
+            <button type="button" className={child.pill} onClick={leave}>
               {leaveLabel}
             </button>
             {result.again === false ? null : (
@@ -461,7 +482,7 @@ export function PlaySession({
         }
         backLabel={page?.step === 'play' ? 'Previous round' : 'Previous card'}
         next={
-          saving ? null : page?.step === 'play' ? (
+          saving ? null : page?.step === 'play' && settled !== at ? (
             <button type="button" className={child.pill} onClick={skip} aria-label="Skip this one">
               <span className={child.label}>Skip</span>
               <NextIcon size={34} />
@@ -484,9 +505,8 @@ export function PlaySession({
         <LeaveGameSheet
           onStay={() => setLeaving(false)}
           onLeave={() => {
-            stop()
             setLeaving(false)
-            onLeave()
+            leave()
           }}
         />
       ) : null}

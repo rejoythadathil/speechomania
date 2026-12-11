@@ -21,16 +21,22 @@ export function LearningLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const learner = useResource(`/learning/children/${childId}`)
+  const [kept, setKept] = useState(null)
+  if (learner.data && learner.data !== kept) setKept(learner.data)
+  const data = learner.data ?? (kept?.id === childId && learner.error?.status !== 404 ? kept : null)
   const reduced = useSyncExternalStore(subscribe, prefersReduced)
   const [muted, setMuted] = useState(false)
   const [sheet, setSheet] = useState(null)
-  const sensory = learner.data?.sensory_settings ?? {}
+  const sensory = data?.sensory_settings ?? {}
   const motion = reduced ? 'off' : sensory.motion === 'normal' ? 'full' : 'gentle'
   const voice = useVoice({ sound: sensory.sound, muted })
   const celebrate = useCelebrate({ motion, sound: sensory.sound, muted })
   const { stop } = voice
   const time = useScreenTime(childId)
   const interrupted = time.resting || time.nudge
+  const resting = time.resting && sheet !== 'grown-up'
+  const nudging = time.nudge && !sheet && !resting
+  const covered = Boolean(sheet) || resting || nudging
 
   useEffect(() => {
     if (interrupted) stop()
@@ -66,17 +72,19 @@ export function LearningLayout() {
 
   return (
     <div className={styles.root} data-motion={motion} data-colour={sensory.colour ?? 'normal'}>
-      {learner.data ? (
-        <Outlet
-          context={{
-            learner: learner.data,
-            reloadLearner: learner.reload,
-            voice,
-            bar,
-            motion,
-            celebrate
-          }}
-        />
+      {data ? (
+        <div className={styles.page} inert={covered}>
+          <Outlet
+            context={{
+              learner: data,
+              reloadLearner: learner.reload,
+              voice,
+              bar,
+              motion,
+              celebrate
+            }}
+          />
+        </div>
       ) : (
         <div className={styles.state} role={learner.error ? 'alert' : 'status'}>
           {learner.error ? (
@@ -101,11 +109,9 @@ export function LearningLayout() {
           )}
         </div>
       )}
-      {sheet === 'break' ? <BreakSheet onClose={closeSheet} /> : null}
-      {time.resting && sheet !== 'grown-up' ? (
-        <RestSheet left={time.restLeft} onGrownUp={() => setSheet('grown-up')} />
-      ) : null}
-      {time.nudge && !sheet ? (
+      {sheet === 'break' && !resting ? <BreakSheet onClose={closeSheet} /> : null}
+      {resting ? <RestSheet left={time.restLeft} onGrownUp={() => setSheet('grown-up')} /> : null}
+      {nudging ? (
         <NudgeSheet
           onKeepPlaying={time.keepPlaying}
           onStop={() => {
@@ -115,7 +121,7 @@ export function LearningLayout() {
         />
       ) : null}
       {sheet === 'grown-up' ? (
-        <GrownUpSheet hasPin={learner.data?.has_pin} onUnlock={leave} onClose={closeSheet} />
+        <GrownUpSheet hasPin={data?.has_pin} onUnlock={leave} onClose={closeSheet} />
       ) : null}
     </div>
   )

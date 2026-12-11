@@ -45,6 +45,7 @@ export function snapshotItem(lesson, index, points) {
     step_index: index,
     player,
     contrast: lesson.content.contrast ?? null,
+    labels: lesson.content.labels !== false,
     step,
     context: CONTEXT_PLAYERS.includes(player) ? contextFor(steps, index) : [],
     lines,
@@ -53,7 +54,7 @@ export function snapshotItem(lesson, index, points) {
 }
 
 export const childSeesScore = (settings) =>
-  settings.visibility.child_score && settings.visibility.parent_score
+  Boolean(settings.visibility.child_score && settings.visibility.parent_score)
 
 export const itemPoints = (item, settings) => item.points ?? settings.scoring.points
 

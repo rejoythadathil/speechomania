@@ -52,6 +52,12 @@ describe('assessment rules', () => {
     { step: { text: 'c' } }
   ]
 
+  test('child mode shows a score only when parents may see it too', () => {
+    expect(childSeesScore(withDefaults())).toBe(true)
+    expect(childSeesScore(withDefaults({ visibility: { parent_score: false } }))).toBe(false)
+    expect(childSeesScore(withDefaults({ visibility: { child_score: false } }))).toBe(false)
+  })
+
   test('defaults fill every group', () => {
     expect(withDefaults({ play: { hints: true } }).play).toEqual({
       ...DEFAULT_SETTINGS.play,
@@ -75,6 +81,10 @@ describe('assessment rules', () => {
       points: 3,
       lesson_version: 2
     })
+    expect(snapshotItem(lesson, 0).labels).toBe(true)
+    expect(
+      snapshotItem({ ...lesson, content: { ...lesson.content, labels: false } }, 0).labels
+    ).toBe(false)
     expect(snapshotItem({ ...lesson, content: { steps: [{ text: 'x' }] } }, 0)).toBeNull()
     expect(
       snapshotItem({ ...lesson, content: { player: 'match', steps: [{}, {}, {}] } }, 0)
@@ -342,6 +352,7 @@ describe('assessments', () => {
       step: 'assess',
       index: 0,
       correct: true,
+      first_try: true,
       wrongs: 0,
       latency_ms: 800,
       points: 1
@@ -374,7 +385,9 @@ describe('assessments', () => {
       assessment_id: body.id
     })
     const done = await call(parent, 'PATCH', `/learning/attempts/${attempt.body.id}`, {
-      events: [{ step: 'assess', index: 0, correct: true, wrongs: 0, latency_ms: 500 }],
+      events: [
+        { step: 'assess', index: 0, correct: true, wrongs: 0, choice: 'yes', latency_ms: 500 }
+      ],
       steps_completed: 2,
       completed: true
     })

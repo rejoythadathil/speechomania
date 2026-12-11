@@ -25,6 +25,10 @@
   -webkit-font-smoothing: antialiased;
 }
 
+.page {
+  display: contents;
+}
+
 .root[data-motion='off'] {
   --child-t: 0ms;
 }

@@ -1,15 +1,16 @@
 import { audit } from '../../../../../common-service/audit/service/index.js'
+import { valkey } from '../../../../../common-service/cache/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { recordPlay } from '../../../../../common-service/rollup/service/index.js'
 import { mediaUrl } from '../../../../../common-service/storage/service/index.js'
 import { signAudio } from '../../../../../common-service/voice/service/index.js'
 import { pageArray, pageOf } from '../../../../../common-service/http/utils/index.js'
-import { MAX_EVENTS_PER_ATTEMPT } from '../constants/index.js'
+import { MAX_EVENTS_PER_ATTEMPT, PIN_TRIES, PIN_WINDOW_SECONDS } from '../constants/index.js'
 import { LESSON_LEVELS } from '../../lessons/constants/index.js'
 import { ASSESS_STEP } from '../../assessments/constants/index.js'
 import {
+  childSeesScore,
   keepCollected,
-  maxScore,
   pointsFor,
   resultOf,
   scoreAttempt,
@@ -23,6 +24,7 @@ import {
   learnerNotFound,
   lessonLocked,
   lessonNotFound,
+  pinLocked,
   tooManyEvents,
   wrongPin
 } from '../exception/index.js'
@@ -30,7 +32,9 @@ import {
   badgeStars,
   bestBySlug,
   coverOf,
+  firstAnswers,
   firstStep,
+  isRight,
   lockedAfter,
   levelsOf,
   friendsFor,
@@ -167,11 +171,7 @@ export async function listShelf(user, id, window) {
     },
     window
   )
-  const afters = [
-    ...new Set(
-      page.items.map((item) => lockedAfter(item.content, assigned, best, item.slug)).filter(Boolean)
-    )
-  ]
+  const afters = [...new Set(page.items.map((item) => item.content.after).filter(Boolean))]
   const titles = new Map(
     (
       await db.lessons.findMany({
@@ -180,13 +180,14 @@ export async function listShelf(user, id, window) {
       })
     ).map((lesson) => [lesson.slug, lesson.title])
   )
+  const open = assigned.filter((slug) => titles.has(slug))
   return {
     ...page,
     items: page.items.map(({ content, ...lesson }) => {
       const score = best.get(lesson.slug.toLowerCase())
-      const after = lockedAfter(content, assigned, best, lesson.slug)
+      const after = lockedAfter(content, open, best, lesson.slug)
       return {
-        locked_after: after ? { slug: after, title: titles.get(after) ?? after } : null,
+        locked_after: after ? { slug: after, title: titles.get(after) } : null,
         ...lesson,
         player: gamePlayer(content),
         level: content.level ?? null,
@@ -266,8 +267,8 @@ export async function listLearnerAssessments(user, id, window) {
         done: result.status === 'completed',
         can_start: result.status !== 'completed' || settings.play.retakes,
         score:
-          settings.visibility.child_score && result.latest
-            ? { score: result.latest.score, max_score: maxScore(assessment.items, settings) }
+          childSeesScore(settings) && result.latest
+            ? { score: result.latest.score, max_score: result.latest.max_score }
             : null
       }
     })
@@ -286,7 +287,7 @@ export async function getPlayableAssessment(user, id, assessmentId) {
       tries: assessment.settings.scoring.tries,
       hints: assessment.settings.play.hints,
       shuffle: assessment.settings.play.shuffle,
-      child_score: assessment.settings.visibility.child_score
+      child_score: childSeesScore(assessment.settings)
     }
   }
 }
@@ -304,11 +305,15 @@ async function startAssessment(tx, child, assessmentId) {
 
 async function startLesson(tx, child, lessonId) {
   const lesson = await findPlayable(tx, child, lessonId)
-  if (lesson.content.after && (child.assigned_lessons ?? []).includes(lesson.content.after)) {
+  const after = lesson.content.after
+  if (
+    after &&
+    (child.assigned_lessons ?? []).includes(after) &&
+    (await tx.lessons.count({ where: { slug: after, status: 'published' } }))
+  ) {
     const finished = (slug) =>
       tx.attempts.count({ where: { child_id: child.id, status: 'completed', lesson: { slug } } })
-    if (!(await finished(lesson.content.after)) && !(await finished(lesson.slug)))
-      throw lessonLocked()
+    if (!(await finished(after)) && !(await finished(lesson.slug))) throw lessonLocked()
   }
   return { lesson_id: lesson.id, steps_total: stepsTotal(lesson.content) }
 }
@@ -342,32 +347,36 @@ export function startAttempt(user, id, { lesson_id: lessonId, assessment_id: ass
   })
 }
 
-function assessmentEvents(events, assessment) {
+function assessmentEvents(events, assessment, saved) {
   const settings = withDefaults(assessment.settings)
-  return events
-    .filter((event) => event.step === ASSESS_STEP && assessment.items[event.index])
-    .map((event) =>
-      keepCollected(
-        { ...event, points: pointsFor(event, assessment.items[event.index], settings) },
-        settings
-      )
-    )
+  const answers = events.filter(
+    (event) => event.step === ASSESS_STEP && assessment.items[event.index]
+  )
+  return firstAnswers(saved, answers).map((event) => {
+    const item = assessment.items[event.index]
+    const correct = isRight(event, item)
+    const marked = { ...event, correct, first_try: correct && !event.wrongs }
+    return keepCollected({ ...marked, points: pointsFor(marked, item, settings) }, settings)
+  })
 }
 
 export function recordProgress(user, attemptId, body, ctx) {
   return serial(async (tx) => {
     const attempt = await tx.attempts.findFirst({
-      where: { id: attemptId, child: { parent_id: user.id, deleted_at: null } },
+      where: {
+        id: attemptId,
+        child: { parent_id: user.id, deleted_at: null, status: 'active' }
+      },
       select: {
         id: true,
         status: true,
+        assessment_id: true,
         steps_total: true,
         steps_completed: true,
         events: true,
         metadata: true,
         child_id: true,
-        assessment_id: true,
-        child: { select: { timezone: true } },
+        child: { select: { timezone: true, assigned_assessments: true } },
         lesson: { select: { slug: true, content: true } }
       }
     })
@@ -375,15 +384,21 @@ export function recordProgress(user, attemptId, body, ctx) {
     attempt.assessment = attempt.assessment_id
       ? await tx.assessments.findUnique({
           where: { id: attempt.assessment_id },
-          select: { items: true, settings: true }
+          select: { items: true, settings: true, status: true }
         })
       : null
+    if (
+      attempt.assessment &&
+      (attempt.assessment.status !== 'published' ||
+        !assignedIds(attempt.child).includes(attempt.assessment_id))
+    )
+      throw assessmentNotFound()
     if (attempt.status !== 'in_progress') {
       if (!body.completed) throw attemptFinished()
       return tx.attempts.findUnique({ where: { id: attemptId }, select: attemptFields })
     }
     const incoming = attempt.assessment
-      ? assessmentEvents(body.events, attempt.assessment)
+      ? assessmentEvents(body.events, attempt.assessment, attempt.events)
       : body.events
     const events = [...attempt.events, ...unseenEvents(attempt.events, incoming)]
     if (events.length > MAX_EVENTS_PER_ATTEMPT) throw tooManyEvents()
@@ -392,6 +407,16 @@ export function recordProgress(user, attemptId, body, ctx) {
       Math.max(attempt.steps_completed, body.steps_completed)
     )
     const settings = attempt.assessment ? withDefaults(attempt.assessment.settings) : null
+    if (body.completed && settings && !settings.play.retakes) {
+      const done = await tx.attempts.count({
+        where: {
+          child_id: attempt.child_id,
+          assessment_id: attempt.assessment_id,
+          status: 'completed'
+        }
+      })
+      if (done) throw alreadyDone()
+    }
     const result =
       attempt.assessment && body.completed
         ? scoreAttempt(events, attempt.assessment.items, settings)
@@ -468,13 +493,20 @@ export function recordProgress(user, attemptId, body, ctx) {
           new_friend: newFriend(starsBefore, stars)
         }
       : null
-    if (result && settings.visibility.child_score) return { ...saved, result }
+    if (result && childSeesScore(settings)) return { ...saved, result }
     return reward ? { ...saved, reward } : saved
   })
 }
 
 export async function exitLearning(user, id, pin) {
   const child = await findLearner(db, user, id)
-  if (child.pin_hash && !(pin && (await Bun.password.verify(pin, child.pin_hash)))) throw wrongPin()
+  if (!child.pin_hash) return { ok: true }
+  const key = `pin:${child.id}`
+  if (Number(await valkey.get(key)) >= PIN_TRIES) throw pinLocked()
+  if (!(pin && (await Bun.password.verify(pin, child.pin_hash)))) {
+    if ((await valkey.incr(key)) === 1) await valkey.expire(key, PIN_WINDOW_SECONDS)
+    throw wrongPin()
+  }
+  await valkey.del(key)
   return { ok: true }
 }

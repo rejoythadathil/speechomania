@@ -308,6 +308,11 @@
   width: 40px;
 }
 
+[data-motion='gentle'] .counting img,
+[data-motion='gentle'] .gift {
+  animation: none;
+}
+
 [data-motion='off'] .counting img,
 [data-motion='off'] .gift,
 [data-motion='off'] .friendArt,

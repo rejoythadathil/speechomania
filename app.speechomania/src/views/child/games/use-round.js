@@ -31,14 +31,22 @@ export function sample(list, count, keepOrder = false) {
   return keepOrder ? chosen : shuffle(chosen)
 }
 
-export function useRound({ page, step, lines, voice, celebrate, tally, onDone }) {
+export function useRound({ page, step, lines, voice, celebrate, tally, onDone, onSettled }) {
   const [phase, setPhase] = useState('asking')
   const [wrongs, setWrongs] = useState(0)
   const count = useRef(0)
   const chosen = useRef(undefined)
   const closed = useRef(false)
   const shownAt = useRef(0)
+  const mounted = useRef(false)
   const { speak } = voice
+
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -55,6 +63,7 @@ export function useRound({ page, step, lines, voice, celebrate, tally, onDone })
   const finish = useCallback(
     async (correct, line) => {
       closed.current = true
+      onSettled?.()
       setPhase(correct ? 'right' : 'missed')
       const result = {
         correct,
@@ -65,7 +74,7 @@ export function useRound({ page, step, lines, voice, celebrate, tally, onDone })
       if (line) await speak(line)
       setTimeout(() => onDone(result), 500)
     },
-    [onDone, speak]
+    [onDone, onSettled, speak]
   )
 
   const right = useCallback(
@@ -90,7 +99,7 @@ export function useRound({ page, step, lines, voice, celebrate, tally, onDone })
       if (page.step === 'check' || page.step === 'quiz') return finish(false, lines.skip)
       if (page.step === 'assess' && count.current >= page.tries) return finish(false, lines.skip)
       if (page.step === 'learn' && count.current > 1) return finish(false, step.teach)
-      speak(lines.retry).then(() => !closed.current && speak(step))
+      speak(lines.retry).then(() => mounted.current && !closed.current && speak(step))
     },
     [celebrate, finish, lines.retry, lines.skip, page.step, page.tries, speak, step]
   )
