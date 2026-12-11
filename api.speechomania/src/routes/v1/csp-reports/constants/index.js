@@ -1,0 +1,1 @@
+export const CSP_REPORT_MAX_BYTES = 8192

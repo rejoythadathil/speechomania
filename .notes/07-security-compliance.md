@@ -28,6 +28,6 @@ Speechomania operates in India, so the Digital Personal Data Protection Act 2023
 
 **Security headers** (nginx `snippets/security-headers.conf` and `hsts.conf`, the API's Hono `secureHeaders`):
 - Every response: HSTS (1 year, subdomains).
-- App pages, assets and media: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy` with camera, microphone, geolocation, payment, USB and browsing-topics off. The app page also sends its CSP and `Cross-Origin-Opener-Policy: same-origin-allow-popups`. Assets and media send `Cross-Origin-Resource-Policy: same-origin`.
+- App pages, assets and media: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy` with camera, microphone, geolocation, payment, USB and browsing-topics off. The app page also sends its CSP, a stricter `Content-Security-Policy-Report-Only` that reports to `/v1/csp-reports` (see `decisions.md`), and `Cross-Origin-Opener-Policy: same-origin-allow-popups`. Assets and media send `Cross-Origin-Resource-Policy: same-origin`.
 - API: Hono's set, with `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, COOP and CORP `same-origin`, and `Cache-Control: no-store` on every response.
 

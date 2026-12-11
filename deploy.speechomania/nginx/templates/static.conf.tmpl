@@ -19,6 +19,7 @@ server {
     location / {
         include /etc/nginx/snippets/security-headers.conf;
         add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self' https://api.${BASE_DOMAIN} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+        add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: https://api.${BASE_DOMAIN}; connect-src 'self' https://api.${BASE_DOMAIN} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; report-uri https://api.${BASE_DOMAIN}/v1/csp-reports" always;
         add_header Cross-Origin-Opener-Policy "same-origin-allow-popups" always;
         add_header Cross-Origin-Resource-Policy "same-origin" always;
         add_header Cache-Control "no-cache" always;

@@ -9,6 +9,7 @@ import { backupRoute } from './backup/route/index.js'
 import { changeRequestsRoute } from './change-requests/route/index.js'
 import { chartsRoute } from './charts/route/index.js'
 import { childrenRoute } from './children/route/index.js'
+import { cspReportsRoute } from './csp-reports/route/index.js'
 import { dashboardRoute } from './dashboard/route/index.js'
 import { exportsRoute } from './exports/route/index.js'
 import { searchRoute } from './search/route/index.js'
@@ -24,6 +25,8 @@ import { verifyRoute } from './verify/route/index.js'
 export const v1 = new Hono()
   .use('/signup/*', publicLimit)
   .use('/verify/*', publicLimit)
+  .use('/csp-reports', publicLimit)
+  .route('/csp-reports', cspReportsRoute)
   .route('/showcase', showcaseRoute)
   .route('/signup', signupRoute)
   .route('/verify', verifyRoute)
