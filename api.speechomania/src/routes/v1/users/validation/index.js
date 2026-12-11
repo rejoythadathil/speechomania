@@ -12,7 +12,14 @@ export const idParams = Joi.object({ id: Joi.string().uuid().required() })
 
 export const listQuery = Joi.object({
   role: Joi.string().valid(...ROLES),
-  status: Joi.string().valid(...USER_STATUSES),
+  status: Joi.string()
+    .custom((value, helpers) => {
+      const statuses = [...new Set(value.split(','))]
+      return statuses.every((status) => USER_STATUSES.includes(status))
+        ? statuses
+        : helpers.error('any.invalid')
+    })
+    .messages({ 'any.invalid': 'Unknown status' }),
   q: Joi.string().trim().max(100).allow(''),
   deletion: Joi.string().valid(...DELETION_STATUSES),
   ...pageQuery
