@@ -23,6 +23,7 @@ Live diagrams of roles, schema, flows and infra: https://claude.ai/artifact/D8tf
 9. [Database](09-database.md) and [schema.sql](schema.sql)
 10. [Folder structure](10-folder-structure.md)
 11. [Tooling](11-tooling.md)
+12. [Backup plan, next piece of work](12-backup-plan.md)
 
 [Decision log](decisions.md)
 
