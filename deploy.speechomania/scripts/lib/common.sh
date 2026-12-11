@@ -28,8 +28,18 @@ load_env() {
 }
 
 notify() {
-  [ -n "${DISCORD_WEBHOOK_URL:-}" ] || return 0
-  curl -fsS -H 'content-type: application/json' -d "{\"content\":\"[speechomania $(hostname -s)] $*\"}" "$DISCORD_WEBHOOK_URL" >/dev/null || true
+  message="[speechomania $(hostname -s)] $*"
+  stamp="${ALERT_STATE_DIR:-/var/lib/speechomania/alerts}/$(printf '%s' "$*" | cksum | cut -d' ' -f1)"
+  if [ -f "$stamp" ] && [ -z "$(find "$stamp" -mmin +360 2>/dev/null)" ]; then return 0; fi
+  mkdir -p "${stamp%/*}" 2>/dev/null && touch "$stamp" 2>/dev/null || true
+  if [ -n "${DISCORD_WEBHOOK_URL:-}" ]; then
+    curl -fsS -H 'content-type: application/json' -d "{\"content\":\"$message\"}" "$DISCORD_WEBHOOK_URL" >/dev/null || true
+  fi
+  if [ -n "${ALERT_EMAIL:-}" ] && [ -n "${SMTP_URL:-}" ]; then
+    printf 'From: %s\r\nTo: %s\r\nSubject: %s\r\n\r\n%s\r\n' "${SMTP_FROM:-$SMTP_USER}" "$ALERT_EMAIL" "$message" "$message" \
+      | curl -fsS --max-time 20 --url "$SMTP_URL" --user "${SMTP_USER:-}:${SMTP_PASSWORD:-}" \
+        --mail-from "${SMTP_FROM:-$SMTP_USER}" --mail-rcpt "$ALERT_EMAIL" --upload-file - >/dev/null || true
+  fi
 }
 
 compose() {

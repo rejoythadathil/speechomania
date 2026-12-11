@@ -2,5 +2,6 @@
 useDefault = true
 
 [allowlist]
-description = "Firebase web config is public and ships in the app bundle"
+description = "Firebase web config is public and ships in the app bundle; curl reads SMTP credentials from env variables"
 paths = ['''^app\.speechomania/\.env\.production$''']
+regexes = ['''^"?\$\{SMTP_USER:-\}:\$\{SMTP_PASSWORD:-\}"?$''']

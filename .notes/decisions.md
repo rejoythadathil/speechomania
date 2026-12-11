@@ -265,3 +265,10 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - `audio:relocate` is a dry run unless given `--apply`, copies before it touches a row, refuses to change rows if a file is missing, replans inside `serial()` for each row, and does nothing on a second run. Old files are kept for the prune step.
 - Publishing writes `catalog/lessons/<slug>.json` (every line and its file) for people opening the bucket; the app never reads it, and a failed write is logged, not an error.
 
+## 2026-12-11: Backups and alerts work before a backup bucket exists
+- Prod has no backup bucket yet: WAL archiving had failed 156,612 times, no backup cron was installed, and nothing alerted, because the Discord webhook was empty.
+- Until a provider is chosen, the nightly dump is encrypted and kept on the server for 14 days. The same script uploads it once bucket keys are set, keeping the local copy, so a restore needs no download. A local copy is lost with the Droplet, so it is a stopgap, not a backup.
+- `install-cron.sh` only adds the pgBackRest, media and restore-check jobs when the bucket keys are set, so they don't fail every night before then.
+- Alerts go by email, because that is what the team reads. curl speaks SMTP, so no mail server or package is needed. An alert repeats at most every 6 hours, since the health check runs every 15 minutes and would otherwise email for every run of a lasting problem.
+- Without a bucket the health check watches the WAL backlog, which grows until archiving works.
+
