@@ -35,7 +35,13 @@ describe('bucket signing', () => {
           '-e',
           "const { mediaUrl } = await import('./common-service/storage/service/index.js'); console.log(mediaUrl('audio/0123456789abcdef01234567.mp3'))"
         ],
-        env: { ...process.env, S3_ENDPOINT: 'http://storage.internal:9000', ...env }
+        env: {
+          ...process.env,
+          S3_ENDPOINT: 'http://storage.internal:9000',
+          S3_ACCESS_KEY_ID: 'key',
+          S3_SECRET_ACCESS_KEY: 'secret',
+          ...env
+        }
       })
         .stdout.toString()
         .trim()
