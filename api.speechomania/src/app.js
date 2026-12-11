@@ -11,6 +11,8 @@ import { onError } from './middleware/error.js'
 import { rateLimit } from './middleware/rate-limit.js'
 import { v1 } from './routes/v1/index.js'
 
+const HEALTH_TIMEOUT_MS = 3000
+
 let accepting = true
 
 export const stopAccepting = () => {
@@ -18,7 +20,7 @@ export const stopAccepting = () => {
 }
 
 export const app = new Hono()
-  .use(requestId())
+  .use(requestId({ headerName: '' }))
   .use(context)
   .use(secureHeaders({ strictTransportSecurity: false }))
   .use(
@@ -39,8 +41,15 @@ export const app = new Hono()
   .use('/v1/*', rateLimit)
   .get('/health', async (c) => {
     if (!accepting) return c.json({ status: 'stopping' }, 503)
-    await db.users.findFirst({ select: { id: true } })
-    await valkey.ping()
+    const checks = Promise.all([db.users.findFirst({ select: { id: true } }), valkey.ping()])
+    const late = Bun.sleep(HEALTH_TIMEOUT_MS).then(() =>
+      Promise.reject(new Error('health timeout'))
+    )
+    try {
+      await Promise.race([checks, late])
+    } catch {
+      return c.json({ status: 'unavailable' }, 503)
+    }
     return c.json({ status: 'ok' })
   })
   .route('/v1', v1)
