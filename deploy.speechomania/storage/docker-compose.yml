@@ -13,6 +13,8 @@ services:
       - '127.0.0.1:${STORAGE_HOST_PORT}:9000'
     volumes:
       - storage-data:/data
+    networks:
+      - speechomania-network
     logging:
       driver: json-file
       options:
@@ -21,3 +23,8 @@ services:
 
 volumes:
   storage-data:
+
+networks:
+  speechomania-network:
+    name: speechomania-network
+    external: true

@@ -134,6 +134,7 @@ deploy.speechomania/
   scripts/
     lib/common.sh                #env loading, service list, Discord notify
     setup.sh, issue-certs.sh, install-nginx-sites.sh, install-cron.sh
+    storage-api-user.sh          #the API's own RustFS user: get, put, list on the media bucket; writes its key to the API .env
     start.sh, stop.sh
     build-push.sh                #workstation fallback for CI: build and push the API image
     deploy-images.sh             #pull, validate env, migrate, rolling restart with health checks
