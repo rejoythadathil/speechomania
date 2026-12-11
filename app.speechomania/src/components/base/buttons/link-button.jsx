@@ -48,4 +48,3 @@ export function LinkButton({ variant = "primary", size = "medium", leadingIcon: 
       {content}
     </button>);
 }
-export const linkButtonStyles = styles;

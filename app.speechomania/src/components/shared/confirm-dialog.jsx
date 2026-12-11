@@ -14,6 +14,12 @@ export function ConfirmDialog({
 }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(null)
+  const [wasOpen, setWasOpen] = useState(isOpen)
+
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen)
+    if (isOpen) setError(null)
+  }
 
   async function confirm() {
     setPending(true)
@@ -31,11 +37,11 @@ export function ConfirmDialog({
   return (
     <Modal
       isOpen={isOpen}
-      onOpenChange={onOpenChange}
+      onOpenChange={(open) => !pending && onOpenChange(open)}
       title={title}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={pending}>
             Cancel
           </Button>
           <Button

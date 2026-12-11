@@ -8,7 +8,7 @@ import {
   RiSettings3Line
 } from '@remixicon/react'
 import { motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { IconButton } from '@/components/base/buttons/icon-button'
 import { BrandMark } from '@/components/shared/brand-mark.jsx'
@@ -100,7 +100,13 @@ export function WorkLayout() {
   const reloadBadges = badges.reload
 
   useEffect(() => setOpen(false), [location.pathname])
-  useEffect(() => reloadBadges(), [location.pathname, reloadBadges])
+  const badgesPath = useRef(location.pathname)
+
+  useEffect(() => {
+    if (badgesPath.current === location.pathname) return
+    badgesPath.current = location.pathname
+    reloadBadges()
+  }, [location.pathname, reloadBadges])
 
   return (
     <div className={styles.shell}>

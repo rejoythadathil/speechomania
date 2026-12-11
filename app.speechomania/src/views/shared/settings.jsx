@@ -38,32 +38,6 @@ const STATS = {
   ]
 }
 
-function Cover() {
-  return (
-    <svg
-      className="absolute inset-0 size-full"
-      viewBox="0 0 1200 160"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden
-    >
-      <defs>
-        <linearGradient id="cover-sky" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#38b6ff" />
-          <stop offset="1" stopColor="#1479bb" />
-        </linearGradient>
-      </defs>
-      <rect width="1200" height="160" fill="url(#cover-sky)" />
-      <circle cx="1040" cy="150" r="150" fill="#ffffff" opacity="0.07" />
-      <circle cx="1040" cy="150" r="96" fill="#ffffff" opacity="0.08" />
-      <rect x="980" y="62" width="22" height="64" rx="11" fill="#ffffff" opacity="0.3" />
-      <rect x="1018" y="34" width="22" height="120" rx="11" fill="#ffffff" opacity="0.45" />
-      <rect x="1056" y="48" width="22" height="92" rx="11" fill="#ffffff" opacity="0.3" />
-      <rect x="1094" y="74" width="22" height="40" rx="11" fill="#ffffff" opacity="0.2" />
-      <circle cx="120" cy="-30" r="90" fill="#ffffff" opacity="0.07" />
-    </svg>
-  )
-}
-
 function AvatarPicker({ profile, onSaved }) {
   const notify = useToast()
   const [round, setRound] = useState(0)
@@ -81,7 +55,7 @@ function AvatarPicker({ profile, onSaved }) {
     try {
       onSaved(await api('/auth/me', { method: 'PATCH', body: { avatar: seed } }), 'Avatar updated')
     } catch (failure) {
-      notify(failure.message)
+      notify(failure.message, { status: 'error' })
     } finally {
       setPending(null)
     }
@@ -277,6 +251,8 @@ function Security({ email }) {
     try {
       await resetPassword(email)
       notify(`Password reset link sent to ${email}`)
+    } catch {
+      notify('We could not send the reset link. Try again in a moment.', { status: 'error' })
     } finally {
       setPending(false)
     }
@@ -316,9 +292,7 @@ export function SettingsView() {
         {data ? (
           <>
             <section className="surface overflow-hidden">
-              <div className="relative h-32 sm:h-40">
-                <Cover />
-              </div>
+              <div className="h-32 bg-accent-500 sm:h-40" aria-hidden />
               <div className="flex flex-wrap items-end gap-4 px-4 pb-4">
                 <UserAvatar
                   seed={data.avatar}

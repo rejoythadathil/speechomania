@@ -77,7 +77,6 @@ function buildGroups(q, pages, data) {
       key: 'people',
       label: 'People',
       total: found.people.total,
-      all: `/people/${found.people.items[0].role}?q=${encodeURIComponent(q)}`,
       options: found.people.items.map((person) => ({
         id: `person-${person.id}`,
         to: `/people/${person.role}?q=${encodeURIComponent(person.email)}`,
@@ -118,13 +117,14 @@ export function GlobalSearch({ pages }) {
   const [active, setActive] = useState(0)
   const q = useDebounced(value.trim(), 200)
   const results = useResource(q.length >= 2 ? '/search' : null, { q })
+  const fresh = q.length >= 2 && q === value.trim() && !results.loading
   const groups = useMemo(
-    () =>
-      value.trim() ? buildGroups(value.trim(), pages, q.length >= 2 ? results.data : null) : [],
-    [value, q, pages, results.data]
+    () => (value.trim() ? buildGroups(value.trim(), pages, fresh ? results.data : null) : []),
+    [value, fresh, pages, results.data]
   )
   const options = groups.flatMap((group) => group.options)
-  const searching = q.length >= 2 && results.loading
+  const searching = value.trim().length >= 2 && !fresh
+  const failed = fresh && results.error
   const showPanel = open && value.trim().length > 0
 
   useEffect(() => {
@@ -266,13 +266,15 @@ export function GlobalSearch({ pages }) {
               </li>
             ))}
           </ul>
-          {!options.length ? (
+          {!options.length || failed ? (
             <p className={styles.status} role="status">
               {value.trim().length < 2
                 ? 'Keep typing to search…'
                 : searching
                   ? 'Searching…'
-                  : `Nothing matches “${value.trim()}”`}
+                  : failed
+                    ? 'Search failed. Try again in a moment.'
+                    : `Nothing matches “${value.trim()}”`}
             </p>
           ) : null}
           <div className={styles.hint} aria-hidden>

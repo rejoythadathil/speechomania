@@ -11,16 +11,14 @@ export function usePageParams(defaultSize) {
 
   const update = useCallback(
     (changes) => {
-      setParams((current) => {
-        const next = new URLSearchParams(current)
-        for (const [key, value] of Object.entries(changes)) {
-          if (value === null || value === undefined || value === '') next.delete(key)
-          else next.set(key, String(value))
-        }
-        return next
-      })
+      const next = new URLSearchParams(params)
+      for (const [key, value] of Object.entries(changes)) {
+        if (value === null || value === undefined || value === '') next.delete(key)
+        else next.set(key, String(value))
+      }
+      if (next.toString() !== params.toString()) setParams(next)
     },
-    [setParams]
+    [params, setParams]
   )
 
   const setPage = useCallback(
