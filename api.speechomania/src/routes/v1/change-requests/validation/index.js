@@ -11,7 +11,7 @@ export const listQuery = Joi.object({
 
 export const createBody = Joi.object({
   lesson_id: Joi.string().uuid().required(),
-  reason: Joi.string().trim().min(1).max(2000).required(),
+  reason: Joi.string().trim().max(2000).allow('').default(''),
   proposed_change: Joi.object({
     summary: Joi.string().trim().min(1).max(4000).required(),
     step_index: Joi.number().integer().min(0)

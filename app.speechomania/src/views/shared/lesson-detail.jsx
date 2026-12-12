@@ -322,11 +322,7 @@ function RequestChangeModal({ lesson, isOpen, onOpenChange }) {
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button
-            type="submit"
-            form="change-form"
-            disabled={pending || !reason.trim() || !summary.trim()}
-          >
+          <Button type="submit" form="change-form" disabled={pending || !summary.trim()}>
             {pending ? 'Sending…' : 'Send request'}
           </Button>
         </>
@@ -345,13 +341,13 @@ function RequestChangeModal({ lesson, isOpen, onOpenChange }) {
         />
         <Textarea
           label="Why?"
+          hint="Optional"
           placeholder="What did you see with the children?"
           value={reason}
           onChange={setReason}
           rows={3}
           autoResize
           maxLength={2000}
-          isRequired
         />
       </form>
     </Modal>

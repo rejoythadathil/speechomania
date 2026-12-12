@@ -296,3 +296,4 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - Chrome reports India's zone as `Asia/Calcutta`; the picker labels it Kolkata and keeps the value (both names are valid IANA zones).
 - `PersonPicker` takes `size="sm"` so the dashboard mentor filter matches the small dropdowns; a chart whose rows are all zero shows an empty state.
 - Validation errors name fields in words (`display_name` → "Display name") and an empty or missing required value reads "… is required", in `src/middleware/validate.js` so every form gets it. Other Joi wording is kept.
+- A lesson suggestion's reason is optional (stored as an empty string); review screens hide the reason when it is empty or repeats the proposed change. Mentors were typing the same text into both boxes.

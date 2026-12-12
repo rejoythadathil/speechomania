@@ -19,6 +19,10 @@ import { useResource } from '@/hooks/use-resource.js'
 import { api } from '@/services/api.js'
 import { formatDateTime } from '@/utils/format'
 
+const hasReason = (request) =>
+  Boolean(request.reason?.trim()) &&
+  request.reason.trim() !== request.proposed_change.summary.trim()
+
 function ReviewModal({ request, onClose, onDone }) {
   const [note, setNote] = useState('')
   const [pending, setPending] = useState(null)
@@ -65,8 +69,14 @@ function ReviewModal({ request, onClose, onDone }) {
           Proposed change
         </span>
         <p className="text-body-regular text-text-primary">{request.proposed_change.summary}</p>
-        <span className="mt-2 text-caption-1-semibold text-text-tertiary uppercase">Reason</span>
-        <p className="text-body-regular text-text-secondary">{request.reason}</p>
+        {hasReason(request) ? (
+          <>
+            <span className="mt-2 text-caption-1-semibold text-text-tertiary uppercase">
+              Reason
+            </span>
+            <p className="text-body-regular text-text-secondary">{request.reason}</p>
+          </>
+        ) : null}
       </div>
       <Textarea
         label="Note to the mentor"
@@ -151,10 +161,12 @@ export function ChangeRequestsView() {
                 <p className="text-body-regular text-text-primary">
                   {request.proposed_change.summary}
                 </p>
-                <p className="text-body-2-regular text-text-secondary">
-                  <span className="text-text-tertiary">Reason: </span>
-                  {request.reason}
-                </p>
+                {hasReason(request) ? (
+                  <p className="text-body-2-regular text-text-secondary">
+                    <span className="text-text-tertiary">Reason: </span>
+                    {request.reason}
+                  </p>
+                ) : null}
                 {request.status !== 'pending' ? (
                   <p className="rounded-2xl bg-background-secondary-default px-3 py-2 text-body-2-regular text-text-secondary">
                     {request.reviewed_by_name} {request.status} this on{' '}
