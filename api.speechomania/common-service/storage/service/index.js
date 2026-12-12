@@ -1,8 +1,14 @@
 import { S3Client } from 'bun'
 import { config } from '../../../config/index.js'
 import { BUCKET_EXISTS_STATUS } from '../constants/index.js'
-import { bucketNotCreated, storageNotConfigured } from '../exception/index.js'
-import { createBucketRequest, signableKey } from '../utils/index.js'
+import { bucketNotCreated, policyNotSet, storageNotConfigured } from '../exception/index.js'
+import {
+  createBucketRequest,
+  publicKey,
+  publicUrl,
+  publicVoicesPolicy,
+  signableKey
+} from '../utils/index.js'
 
 const settings = {
   endpoint: config.S3_ENDPOINT,
@@ -23,6 +29,8 @@ const signer =
 
 export function mediaUrl(key) {
   if (!signer || !signableKey(key)) return null
+  if (publicKey(key))
+    return publicUrl(config.S3_PUBLIC_ENDPOINT || settings.endpoint, settings.bucket, key)
   return signer.presign(key, { expiresIn: config.MEDIA_URL_TTL_SECONDS })
 }
 
@@ -30,6 +38,10 @@ export async function ensureMediaBucket() {
   if (!mediaReady) throw storageNotConfigured()
   const { url, headers } = createBucketRequest(settings)
   const response = await fetch(url, { method: 'PUT', headers })
-  if (response.ok || response.status === BUCKET_EXISTS_STATUS) return
-  throw bucketNotCreated(settings.bucket, response.status, await response.text())
+  if (!response.ok && response.status !== BUCKET_EXISTS_STATUS)
+    throw bucketNotCreated(settings.bucket, response.status, await response.text())
+  const body = publicVoicesPolicy(settings.bucket)
+  const policy = createBucketRequest(settings, new Date(), { query: 'policy', body })
+  const set = await fetch(policy.url, { method: 'PUT', headers: policy.headers, body })
+  if (!set.ok) throw policyNotSet(settings.bucket, set.status, await set.text())
 }
