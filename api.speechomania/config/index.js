@@ -7,6 +7,7 @@ const schema = Joi.object({
     .uri({ scheme: ['postgres', 'postgresql'] })
     .required(),
   DATABASE_POOL_MAX: Joi.number().integer().min(1).default(10),
+  DB_QUERY_EVENTS: Joi.boolean().default(false),
   VALKEY_URL: Joi.string()
     .uri({ scheme: ['redis', 'rediss'] })
     .required(),
