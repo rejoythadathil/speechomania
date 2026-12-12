@@ -51,6 +51,7 @@ model children {
   created_at           DateTime   @default(now()) @db.Timestamptz(6)
   updated_at           DateTime   @default(now()) @db.Timestamptz(6)
   deleted_at           DateTime?  @db.Timestamptz(6)
+  last_remark_at       DateTime?  @db.Timestamptz(6)
   parent               users      @relation("child_parent", fields: [parent_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   mentor               users?     @relation("child_mentor", fields: [mentor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   attempts             attempts[]

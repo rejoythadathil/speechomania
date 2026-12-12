@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
+import { db } from '../../../../../common-service/db/service/index.js'
 import { call, makeChild, makeUser } from '../../../../../test/helpers.js'
 
 let admin, mentor, otherMentor, parent, child
@@ -64,5 +65,30 @@ describe('remarks', () => {
       (await call(mentor, 'PATCH', `/remarks/${remark.id}`, { body: 'Edited note' })).body.body
     ).toBe('Edited note')
     expect((await call(admin, 'DELETE', `/remarks/${remark.id}`)).status).toBe(204)
+  })
+
+  test('the child keeps the time of its latest remark through delete and restore', async () => {
+    const own = await makeChild(parent, admin, mentor)
+    const lastAt = async () =>
+      (await db.children.findUnique({ where: { id: own.id }, select: { last_remark_at: true } }))
+        .last_remark_at
+    expect(await lastAt()).toBeNull()
+    const write = async (text) =>
+      (
+        await call(mentor, 'POST', `/children/${own.id}/remarks`, {
+          body: text,
+          visibility: 'internal'
+        })
+      ).body
+    const first = await write('First note')
+    const second = await write('Second note')
+    expect((await lastAt()).toISOString()).toBe(new Date(second.created_at).toISOString())
+    await call(mentor, 'DELETE', `/remarks/${second.id}`)
+    expect((await lastAt()).toISOString()).toBe(new Date(first.created_at).toISOString())
+    await call(admin, 'POST', `/backup/notes/${second.id}/restore`)
+    expect((await lastAt()).toISOString()).toBe(new Date(second.created_at).toISOString())
+    await call(mentor, 'DELETE', `/remarks/${second.id}`)
+    await call(mentor, 'DELETE', `/remarks/${first.id}`)
+    expect(await lastAt()).toBeNull()
   })
 })

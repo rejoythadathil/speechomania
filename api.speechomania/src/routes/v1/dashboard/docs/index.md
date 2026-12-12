@@ -10,6 +10,7 @@ Role-aware counts built around "which child needs attention today".
 
 ## Rules (`utils/index.js`, `constants/index.js`)
 - Reasons: `no_mentor`, `no_recent_remark` / `never_remarked` (no remark for `STALE_DAYS` = 14 days), `no_lessons`.
+- The latest remark time comes from `children.last_remark_at`, kept by the remarks service on write, delete and restore, so these rows never group the remarks table.
 - Ranking: no mentor first, then no lessons, then the longest silence (`FOLLOW_UP_WEIGHT`).
 - Caseload: per mentor, children with a recent remark vs overdue.
 - Mentors only see their own children, remarks and requests.

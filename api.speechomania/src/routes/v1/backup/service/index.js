@@ -26,6 +26,7 @@ import {
   restoreParentFirst
 } from '../exception/index.js'
 import { cutoff, daysLeft, purgeOn, snippet, withoutMark } from '../utils/index.js'
+import { refreshLastRemark } from '../../remarks/service/index.js'
 
 const markedAt = (row) => row.metadata?.deleted?.at ?? row.deleted_at ?? row.created_at
 
@@ -203,6 +204,7 @@ const RESTORE = {
       where: { id: row.id },
       data: { deleted_at: null, metadata: withoutMark(row.metadata), updated_at: new Date() }
     })
+    await refreshLastRemark(tx, row.child_id)
   },
   async lessons(tx, row) {
     if (await tx.lessons.findFirst({ where: { slug: row.slug, status: 'draft' } }))
