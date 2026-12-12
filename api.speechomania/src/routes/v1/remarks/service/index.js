@@ -41,10 +41,22 @@ export async function listForChild(user, childId, window) {
   return { ...page, items: page.items.map(remarkView) }
 }
 
+export async function refreshLastRemark(tx, childId) {
+  const latest = await tx.remarks.findFirst({
+    where: { child_id: childId, deleted_at: null },
+    orderBy: { created_at: 'desc' },
+    select: { created_at: true }
+  })
+  await tx.children.update({
+    where: { id: childId },
+    data: { last_remark_at: latest?.created_at ?? null }
+  })
+}
+
 export function createRemark(user, childId, body, ctx) {
   return db.$transaction(async (tx) => {
     await findScopedChild(tx, user, childId)
-    const { id } = await tx.remarks.create({
+    const { id, created_at } = await tx.remarks.create({
       data: {
         child_id: childId,
         author_id: user.id,
@@ -52,8 +64,9 @@ export function createRemark(user, childId, body, ctx) {
         visibility: body.visibility,
         seen_at: user.role === 'admin' ? new Date() : null
       },
-      select: { id: true }
+      select: { id: true, created_at: true }
     })
+    await tx.children.update({ where: { id: childId }, data: { last_remark_at: created_at } })
     await audit(tx, {
       actor: user,
       action: 'remark.created',
@@ -104,6 +117,7 @@ export async function deleteRemark(user, id, ctx) {
         metadata: { ...current.metadata, deleted: deletedMark(user) }
       }
     })
+    await refreshLastRemark(tx, current.child_id)
     await audit(tx, {
       actor: user,
       action: 'remark.deleted',

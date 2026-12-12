@@ -10,7 +10,7 @@ const requestScope = (user) => (user.role === 'mentor' ? { requested_by: user.id
 
 async function careRows(user) {
   const where = { deleted_at: null, status: 'active', ...childScope(user) }
-  const [children, empty, latest] = await Promise.all([
+  const [children, empty] = await Promise.all([
     db.children.findMany({
       where,
       select: {
@@ -18,32 +18,23 @@ async function careRows(user) {
         display_name: true,
         mentor_id: true,
         created_at: true,
+        last_remark_at: true,
         mentor: { select: { full_name: true } }
       }
     }),
     db.children.findMany({
       where: { ...where, assigned_lessons: { equals: [] } },
       select: { id: true }
-    }),
-    db.remarks.groupBy({
-      by: ['child_id'],
-      where: { deleted_at: null, child: where },
-      _max: { created_at: true }
     })
   ])
   const noLessons = new Set(empty.map((child) => child.id))
-  const lastAt = new Map(latest.map((row) => [row.child_id, row._max.created_at]))
   const now = new Date()
-  return children.map(({ mentor, ...child }) => {
-    const last = lastAt.get(child.id) ?? null
-    return {
-      ...child,
-      mentor_name: mentor?.full_name ?? null,
-      lessons: noLessons.has(child.id) ? 0 : 1,
-      last_remark_at: last,
-      quiet_days: quietDays(last ?? child.created_at, now)
-    }
-  })
+  return children.map(({ mentor, ...child }) => ({
+    ...child,
+    mentor_name: mentor?.full_name ?? null,
+    lessons: noLessons.has(child.id) ? 0 : 1,
+    quiet_days: quietDays(child.last_remark_at ?? child.created_at, now)
+  }))
 }
 
 async function followUp(user) {

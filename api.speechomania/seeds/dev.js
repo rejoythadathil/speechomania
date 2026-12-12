@@ -4,6 +4,7 @@ import { db } from '../common-service/db/service/index.js'
 import { LESSONS } from './lessons.js'
 import { config } from '../config/index.js'
 import { rebuildRollup } from '../common-service/rollup/service/index.js'
+import { refreshLastRemark } from '../src/routes/v1/remarks/service/index.js'
 import {
   scoreAttempt,
   snapshotItem,
@@ -497,6 +498,7 @@ for (const [order, plan] of assessmentPlans.entries()) {
 }
 
 const rollupRows = await rebuildRollup()
+for (const child of childIds) await refreshLastRemark(db, child.id)
 
 console.log(
   `Seeded ${people.length} users, ${childIds.length} children, ${lessons.length} lessons, ${assessmentCount} assessments with ${attemptCount} attempts, ${playCount} game plays over 12 weeks, 12 weeks of remarks and 26 weeks of activity, ${rollupRows} dashboard rollup rows.`
