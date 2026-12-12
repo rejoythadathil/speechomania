@@ -7,6 +7,7 @@ NGINX="$DEPLOY_DIR/nginx"
 install -d /etc/nginx/snippets
 install -m 644 "$NGINX/conf.d/connection-upgrade.conf" /etc/nginx/conf.d/connection-upgrade.conf
 install -m 644 "$NGINX/conf.d/speechomania-api.conf" /etc/nginx/conf.d/speechomania-api.conf
+install -m 644 "$NGINX/conf.d/default-server.conf" /etc/nginx/conf.d/speechomania-default.conf
 install -m 644 "$NGINX/snippets/hsts.conf" /etc/nginx/snippets/hsts.conf
 install -m 644 "$NGINX/snippets/security-headers.conf" /etc/nginx/snippets/security-headers.conf
 install -m 644 "$NGINX/snippets/cloudflare-realip.conf" /etc/nginx/snippets/cloudflare-realip.conf
