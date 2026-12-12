@@ -18,4 +18,8 @@ States: active → soft deleted (in Backup) → restored (active again) or, once
 - The purge runs in the API every hour (`startPurgeSchedule` from `server.js`); a Valkey lock lets only one container run it. Shortening the period purges the older items on the next run.
 - A parent's erasure request (`POST /users/:id/erase`) is immediate and never goes to Backup.
 
-Files: `route/index.js`, `controller/index.js`, `service/index.js`, `validation/index.js`, `constants/index.js`, `exception/index.js`, `utils/index.js` (`daysLeft`, `purgeOn`, `cutoff`). The deletion mark (`deletedMark`, `withoutMark`, `SOFT_DELETED`) lives in `common-service/soft-delete`, `tests/index.test.js`.
+## Errors (`exception/index.js`)
+- `backupItemNotFound` 404
+- `restoreParentFirst` 409 (a child whose parent is deleted), `restoreChildFirst` 409 (a note whose child is deleted), `draftExists` 409 (a lesson draft while the lesson already has a newer draft)
+
+Files: `route/index.js`, `controller/index.js`, `service/index.js`, `validation/index.js`, `constants/index.js`, `exception/index.js`, `utils/index.js` (`daysLeft`, `purgeOn`, `cutoff`), `tests/index.test.js`. The deletion mark (`deletedMark`, `withoutMark`, `SOFT_DELETED`) lives in `common-service/soft-delete`.

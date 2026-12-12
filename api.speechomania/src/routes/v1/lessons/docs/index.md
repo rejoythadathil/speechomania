@@ -36,6 +36,8 @@ Versioned lessons. One row per version (`slug` + `version`); at most one draft a
 ## Errors (`exception/index.js`)
 - `lessonNotFound` 404
 - `slugTaken`, `onlyDraftsEditable`, `onlyDraftsPublishable`, `staleDraft`, `alreadyDraft`, `draftExists`, `cannotRemove` 409
+- `onlyCurrentChecks` 409 (the check switch on a version that is neither the draft nor the published one)
+- `voiceUnavailable` 503 (voice recording is not configured on this server)
 - `noSteps`, `tooFewActivities` 400
 
 Files: `route/index.js`, `controller/index.js`, `service/index.js`, `validation/index.js`, `constants/index.js`, `exception/index.js`, `tests/index.test.js`.

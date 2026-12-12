@@ -8,17 +8,22 @@ import {
   publishFixture
 } from '../../../../../test/helpers.js'
 import {
+  answerOf,
   badgeStars,
   bestBySlug,
-  lockedAfter,
-  levelsOf,
+  firstAnswers,
   friendsFor,
+  isRight,
+  levelsOf,
+  lockedAfter,
   maxStars,
   newFriend,
   prizeOf,
+  quizResult,
   rewardOf,
   shelfSlugs,
-  starsFor
+  starsFor,
+  unseenEvents
 } from '../utils/index.js'
 import { stepsTotal } from '../../../../../common-service/lesson-play/utils/index.js'
 
@@ -1021,5 +1026,36 @@ describe('assessments in child mode', () => {
     const open = await other.start()
     await db.children.update({ where: { id: other.learner.id }, data: { status: 'inactive' } })
     expect((await send(open, [answer(0, 'yes')])).status).toBe(404)
+  })
+})
+
+describe('answer helpers', () => {
+  test('the right answer depends on the game', () => {
+    expect(answerOf({ player: 'shark', step: { word: 'fish' } })).toBe('fish')
+    expect(answerOf({ player: 'yesno', step: { answer: false } })).toBe('no')
+    expect(answerOf({ player: 'pick', step: { answer: 'cat' } })).toBe('cat')
+    const item = { player: 'yesno', step: { answer: true } }
+    expect(isRight({ choice: 'yes' }, item)).toBe(true)
+    expect(isRight({ choice: 'no' }, item)).toBe(false)
+    expect(isRight({}, item)).toBe(false)
+  })
+
+  test('only the first answer per question counts, and a resent event is not counted twice', () => {
+    const saved = [{ index: 0, step: 'assess', latency_ms: 10, correct: true }]
+    expect(firstAnswers(saved, [{ index: 0 }, { index: 1 }, { index: 1 }])).toEqual([{ index: 1 }])
+    expect(unseenEvents(saved, [saved[0], { ...saved[0], latency_ms: 20 }])).toEqual([
+      { ...saved[0], latency_ms: 20 }
+    ])
+  })
+
+  test('the quiz counts right-first-time answers, and there is none without quiz steps', () => {
+    expect(quizResult([{ step: 'play' }])).toBeNull()
+    expect(
+      quizResult([
+        { step: 'quiz', correct: true },
+        { step: 'quiz', correct: true, wrongs: 1 },
+        { step: 'quiz', correct: false }
+      ])
+    ).toEqual({ right: 1, total: 3 })
   })
 })

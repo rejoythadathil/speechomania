@@ -24,6 +24,7 @@ The API behind child mode. Parent only: the child has no login and plays inside 
 - `learnerNotFound`, `lessonNotFound`, `attemptNotFound`, `assessmentNotFound` 404
 - `attemptFinished` 409 (progress on a finished attempt that is not a repeat of the finish), `alreadyDone` 409
 - `tooManyEvents` 422 (permanent, so clients do not retry it)
+- `lessonLocked` 403 (part 1 of this game is assigned and not finished yet)
 - `pinLocked` 429
 - `wrongPin` 400
 

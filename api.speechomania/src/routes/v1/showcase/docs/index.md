@@ -17,4 +17,7 @@ Public data for the landing page. No sign-in; only published lessons; no child, 
 
 - Free games are the published lessons named in `FREE_GAMES`; nothing a visitor plays is saved.
 
+## Errors (`exception/index.js`)
+- `freeGameNotFound` 404
+
 Files: `route/index.js`, `controller/index.js`, `service/index.js`, `validation/index.js`, `constants/index.js`, `exception/index.js`, `utils/index.js`, `tests/index.test.js`.

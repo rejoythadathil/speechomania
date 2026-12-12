@@ -4,9 +4,15 @@ import { call, makeChild, makeUser, publishFixture } from '../../../../../test/h
 import { DEFAULT_SETTINGS } from '../constants/index.js'
 import {
   assignedCounts,
+  assignmentOf,
   childSeesScore,
+  contextFor,
+  hideScore,
   keepCollected,
+  maxScore,
+  pointsFor,
   questionStats,
+  resultOf,
   scoreAttempt,
   snapshotItem,
   withDefaults
@@ -429,5 +435,48 @@ describe('assessments', () => {
     const draft = await build()
     expect((await call(admin, 'DELETE', `/assessments/${draft.body.id}`)).status).toBe(204)
     expect((await call(admin, 'GET', `/assessments/${draft.body.id}`)).status).toBe(404)
+  })
+})
+
+describe('assessment helpers', () => {
+  const settings = withDefaults({
+    scoring: { points: 2, tries: 3, retry_points: 1, pass_percent: 50 }
+  })
+
+  test('points: full on a first try, retry points before the try limit, none after', () => {
+    const item = { step: {} }
+    expect(pointsFor({ correct: true }, item, settings)).toBe(2)
+    expect(pointsFor({ correct: true, wrongs: 2 }, item, settings)).toBe(1)
+    expect(pointsFor({ correct: true, wrongs: 3 }, item, settings)).toBe(0)
+    expect(pointsFor({ correct: false }, item, settings)).toBe(0)
+    expect(pointsFor(undefined, item, settings)).toBe(0)
+    expect(pointsFor({ correct: true, wrongs: 1 }, { points: 1 }, settings)).toBe(1)
+    expect(maxScore([{}, { points: 5 }], settings)).toBe(7)
+  })
+
+  test('context pictures are the next steps, wrapping round, never the step itself', () => {
+    const steps = ['a', 'b', 'c']
+    expect(contextFor(steps, 2)).toEqual(['a', 'b'])
+    expect(contextFor(['a', 'b'], 0)).toEqual(['b'])
+  })
+
+  test('a result is the newest completed attempt, and hiding drops only the score', () => {
+    expect(resultOf([])).toMatchObject({ status: 'not_started', attempts: 0, latest: null })
+    expect(resultOf([{ status: 'started' }]).status).toBe('in_progress')
+    const done = resultOf([
+      { id: 'b', status: 'completed', completed_at: 't2', metadata: { result: { score: 3 } } },
+      { id: 'a', status: 'completed', completed_at: 't1', metadata: { result: { score: 1 } } }
+    ])
+    expect(done).toMatchObject({ status: 'completed', attempts: 2 })
+    expect(done.latest).toEqual({ attempt_id: 'b', completed_at: 't2', score: 3 })
+    const full = {
+      latest: { attempt_id: 'b', score: 3, max_score: 4, percent: 75, passed: true, answered: 2 }
+    }
+    expect(hideScore(full).latest).toEqual({ attempt_id: 'b', answered: 2 })
+    expect(hideScore({ latest: null })).toEqual({ latest: null })
+    expect(assignmentOf({ assigned_assessments: [{ assessment_id: 'x' }] }, 'x')).toEqual({
+      assessment_id: 'x'
+    })
+    expect(assignmentOf({}, 'x')).toBeNull()
   })
 })
