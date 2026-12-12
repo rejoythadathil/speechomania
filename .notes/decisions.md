@@ -289,3 +289,9 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - A wrong CSP breaks sign-in or audio for everyone, so it is sent as `Content-Security-Policy-Report-Only` beside the current one. Browsers report what it would have blocked to `POST /v1/csp-reports`, which logs a trimmed record (directive, blocked address without query, page path) and answers 204.
 - After a week with no reports caused by the app, the report-only policy replaces the enforced one in a small follow-up.
 
+
+## 2026-12-12: prod QA fixes, app copy and layout
+- Wrong password on a Google-only account now suggests Continue with Google. Firebase with email enumeration protection can't tell us which method an account uses, so the hint is shown for every mismatch (`invalid-credential`, `wrong-password`, `user-not-found`).
+- A 404 from the API hides "Try again": retrying a record that doesn't exist never helps.
+- Chrome reports India's zone as `Asia/Calcutta`; the picker labels it Kolkata and keeps the value (both names are valid IANA zones).
+- `PersonPicker` takes `size="sm"` so the dashboard mentor filter matches the small dropdowns; a chart whose rows are all zero shows an empty state.

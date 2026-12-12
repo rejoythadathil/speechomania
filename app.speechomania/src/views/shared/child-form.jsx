@@ -31,7 +31,7 @@ const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone
 const zoneOptions = (current) =>
   [...new Set([...Intl.supportedValuesOf('timeZone'), current])].map((zone) => ({
     id: zone,
-    label: zone.replaceAll('_', ' ')
+    label: zone.replace('Calcutta', 'Kolkata').replaceAll('_', ' ')
   }))
 
 export function SensoryFields({ value, onChange }) {

@@ -287,7 +287,14 @@ export function SettingsView() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Your profile and sign-in details." />
+      <PageHeader
+        title="Settings"
+        description={
+          data?.role === 'admin'
+            ? 'Your profile, sign-in details and how long Backup keeps deleted items.'
+            : 'Your profile and sign-in details.'
+        }
+      />
       <DataState loading={profile.loading && !data} error={profile.error} onRetry={profile.reload}>
         {data ? (
           <>
