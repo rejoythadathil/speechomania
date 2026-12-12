@@ -1,5 +1,18 @@
 import { invalidFields, invalidJson } from '../../common-service/http/exception/index.js'
 
+const REQUIRED = ['any.required', 'string.empty']
+
+const fieldName = (label) => {
+  const words = String(label).replaceAll('_', ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+export function fieldMessage(detail) {
+  const label = detail.context?.label ?? detail.path.join('.')
+  if (REQUIRED.includes(detail.type)) return `${fieldName(label)} is required`
+  return detail.message.replaceAll('"', '').replace(label, fieldName(label))
+}
+
 async function readBody(c) {
   try {
     return await c.req.json()
@@ -26,7 +39,7 @@ export function validate(schemas) {
       if (error) {
         const details = error.details.map((detail) => ({
           field: detail.path.join('.'),
-          message: detail.message.replaceAll('"', '')
+          message: fieldMessage(detail)
         }))
         throw invalidFields(details)
       }
