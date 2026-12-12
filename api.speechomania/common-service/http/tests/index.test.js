@@ -6,6 +6,8 @@ import {
   notFound,
   tooManyRequests
 } from '../exception/index.js'
+import { joiDetails, localDay } from '../utils/index.js'
+import { idParams, pageOnly } from '../validation/index.js'
 import { containsText, isoDate, pageArray, pageMeta } from '../utils/index.js'
 import { pageQuery } from '../validation/index.js'
 import Joi from 'joi'
@@ -58,5 +60,19 @@ describe('http exceptions', () => {
       details: [{ field: 'a' }]
     })
     expect(notFound()).toBeInstanceOf(HttpError)
+  })
+})
+
+describe('shared helpers', () => {
+  test('a day is read in India unless another zone is given', () => {
+    const late = new Date('2026-11-23T20:00:00Z')
+    expect(localDay(late)).toBe('2026-11-24')
+    expect(localDay(late, 'UTC')).toBe('2026-11-23')
+  })
+
+  test('Joi errors become field messages in words', () => {
+    const { error } = idParams.validate({}, { abortEarly: false })
+    expect(joiDetails(error)).toEqual([{ field: 'id', message: 'Id is required' }])
+    expect(pageOnly.validate({}).value).toEqual({ page: 1, page_size: 25 })
   })
 })

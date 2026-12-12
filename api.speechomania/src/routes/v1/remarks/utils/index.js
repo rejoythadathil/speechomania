@@ -1,4 +1,4 @@
-export const avatarOf = (user) => user.metadata?.avatar ?? user.id
+import { avatarOf } from '../../../../../common-service/people/utils/index.js'
 
 export function remarkView({ author, ...remark }) {
   return {

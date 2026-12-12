@@ -2,8 +2,6 @@ import Joi from 'joi'
 import { pageQuery } from '../../../../../common-service/http/validation/index.js'
 import { REQUEST_STATUSES } from '../constants/index.js'
 
-export const idParams = Joi.object({ id: Joi.string().uuid().required() })
-
 export const listQuery = Joi.object({
   status: Joi.string().valid(...REQUEST_STATUSES),
   ...pageQuery

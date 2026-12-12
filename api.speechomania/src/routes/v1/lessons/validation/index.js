@@ -187,8 +187,6 @@ const content = Joi.object({
   return value
 })
 
-export const idParams = Joi.object({ id: Joi.string().uuid().required() })
-
 export const listQuery = Joi.object({
   status: Joi.string().valid(...LESSON_STATUSES),
   level: Joi.string().valid(...LESSON_LEVELS),
@@ -208,8 +206,6 @@ export const updateBody = Joi.object({
   title: Joi.string().trim().min(1).max(160),
   content
 }).min(1)
-
-export const pageOnly = Joi.object(pageQuery)
 
 export const checkBody = Joi.object({
   enabled: Joi.boolean().required(),

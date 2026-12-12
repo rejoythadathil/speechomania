@@ -8,12 +8,11 @@ import {
   attemptParams,
   childParams,
   createBody,
-  idParams,
   listQuery,
-  pageOnly,
   resultsQuery,
   updateBody
 } from '../validation/index.js'
+import { idParams, pageOnly } from '../../../../../common-service/http/validation/index.js'
 
 const staff = allow('admin', 'mentor')
 const admin = allow('admin')

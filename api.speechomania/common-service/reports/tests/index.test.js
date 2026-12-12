@@ -10,19 +10,22 @@ import {
   longDate,
   microtext,
   reportFileName,
-  sha256Hex,
   sheetOf,
   wordsOf
 } from '../utils/index.js'
+import { sha256Hex } from '../../storage/utils/index.js'
 
 describe('reports', () => {
   test('files are named speechomania_<what>_<filters>_<date>.<extension>', () => {
-    const day = new Date(2026, 10, 23)
+    const day = new Date('2026-11-23T06:00:00Z')
     expect(reportFileName('children', [], 'xlsx', day)).toBe(
       'speechomania_children_2026-11-23.xlsx'
     )
     expect(reportFileName('progress', ['Atharv K.', null], 'pdf', day)).toBe(
       'speechomania_progress_atharv-k_2026-11-23.pdf'
+    )
+    expect(reportFileName('children', [], 'xlsx', new Date('2026-11-23T20:00:00Z'))).toBe(
+      'speechomania_children_2026-11-24.xlsx'
     )
   })
 

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { sha256Hex } from '../../storage/utils/index.js'
 import {
   AUDIO_FOLDER,
   CREDITS_PER_CHARACTER,
@@ -12,10 +12,7 @@ import {
 } from '../constants/index.js'
 
 export const audioHash = (text, { voiceId, model, style }) =>
-  createHash('sha256')
-    .update(JSON.stringify([voiceId, model, settingsFor(style), text]))
-    .digest('hex')
-    .slice(0, 24)
+  sha256Hex(JSON.stringify([voiceId, model, settingsFor(style), text])).slice(0, 24)
 
 export const audioBase = (text, voice) =>
   `${LIBRARY_FOLDER}/${voice.voiceId}/${voice.model}/${audioHash(text, voice)}`

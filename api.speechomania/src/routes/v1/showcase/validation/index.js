@@ -17,8 +17,6 @@ export const gamesQuery = Joi.object({
     })
 })
 
-export const freeQuery = Joi.object(pageQuery)
-
 export const freeParams = Joi.object({
   slug: Joi.string()
     .pattern(/^[a-z0-9-]+$/)

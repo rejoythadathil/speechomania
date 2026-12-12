@@ -22,7 +22,7 @@ export const publicVoicesPolicy = (bucket) =>
   })
 
 const hmac = (key, text) => createHmac('sha256', key).update(text).digest()
-const sha256 = (text) => createHash('sha256').update(text).digest('hex')
+export const sha256Hex = (data) => createHash('sha256').update(data).digest('hex')
 
 export function createBucketRequest(
   { endpoint, region, accessKeyId, secretAccessKey, bucket },
@@ -33,7 +33,7 @@ export function createBucketRequest(
   const stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, '')
   const day = stamp.slice(0, 8)
   const scope = `${day}/${region}/s3/aws4_request`
-  const headers = { host: url.host, 'x-amz-content-sha256': sha256(body), 'x-amz-date': stamp }
+  const headers = { host: url.host, 'x-amz-content-sha256': sha256Hex(body), 'x-amz-date': stamp }
   const names = Object.keys(headers).sort()
   const canonical = [
     'PUT',
@@ -44,7 +44,7 @@ export function createBucketRequest(
     names.join(';'),
     headers['x-amz-content-sha256']
   ].join('\n')
-  const toSign = [SIGNATURE_ALGORITHM, stamp, scope, sha256(canonical)].join('\n')
+  const toSign = [SIGNATURE_ALGORITHM, stamp, scope, sha256Hex(canonical)].join('\n')
   const key = ['s3', 'aws4_request'].reduce(
     (acc, part) => hmac(acc, part),
     hmac(hmac(`AWS4${secretAccessKey}`, day), region)

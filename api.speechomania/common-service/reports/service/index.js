@@ -4,9 +4,8 @@ import { createRequire } from 'node:module'
 import ejs from 'ejs'
 import writeExcelFile from 'write-excel-file/node'
 import { audit } from '../../audit/service/index.js'
-import { valkey } from '../../cache/service/index.js'
+import { countThisMinute } from '../../cache/service/index.js'
 import { db } from '../../db/service/index.js'
-import { logger } from '../../logger/service/index.js'
 import {
   ART_NAME,
   EXPORTS_PER_MINUTE,
@@ -19,7 +18,8 @@ import {
   XLSX_TYPE
 } from '../constants/index.js'
 import { reportsBusy, tooManyExports } from '../exception/index.js'
-import { aiNotice, documentCode, microtext, sha256Hex } from '../utils/index.js'
+import { aiNotice, documentCode, microtext } from '../utils/index.js'
+import { sha256Hex } from '../../storage/utils/index.js'
 
 let running = 0
 const waiting = []
@@ -39,15 +39,7 @@ export async function withRenderSlot(render) {
 }
 
 export async function limitExports(user) {
-  const key = `exports:${user.id}:${Math.floor(Date.now() / 60000)}`
-  let count = 0
-  try {
-    count = await valkey.incr(key)
-    if (count === 1) await valkey.expire(key, 60)
-  } catch (error) {
-    logger.warn({ err: error }, 'export limiter unavailable')
-  }
-  if (count > EXPORTS_PER_MINUTE) throw tooManyExports()
+  if ((await countThisMinute(`exports:${user.id}`)) > EXPORTS_PER_MINUTE) throw tooManyExports()
 }
 
 const pdfmake = createRequire(import.meta.url)('pdfmake')

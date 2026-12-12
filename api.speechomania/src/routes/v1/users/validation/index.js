@@ -8,8 +8,6 @@ const phone = Joi.string()
   .pattern(/^\+?[0-9 ()-]{7,20}$/)
   .allow(null, '')
 
-export const idParams = Joi.object({ id: Joi.string().uuid().required() })
-
 export const listQuery = Joi.object({
   role: Joi.string().valid(...ROLES),
   status: Joi.string()

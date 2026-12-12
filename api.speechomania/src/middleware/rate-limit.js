@@ -1,19 +1,11 @@
-import { valkey } from '../../common-service/cache/service/index.js'
-import { logger } from '../../common-service/logger/service/index.js'
+import { countThisMinute } from '../../common-service/cache/service/index.js'
 import { config } from '../../config/index.js'
 import { tooManyRequests } from '../../common-service/http/exception/index.js'
 
 export function limit(perMinute, bucket) {
   return async (c, next) => {
-    const key = `rate:${bucket}:${c.get('ip') ?? 'unknown'}:${Math.floor(Date.now() / 60000)}`
-    let count = 0
-    try {
-      count = await valkey.incr(key)
-      if (count === 1) await valkey.expire(key, 60)
-    } catch (error) {
-      logger.warn({ err: error }, 'rate limiter unavailable')
-    }
-    if (count > perMinute) throw tooManyRequests()
+    if ((await countThisMinute(`rate:${bucket}:${c.get('ip') ?? 'unknown'}`)) > perMinute)
+      throw tooManyRequests()
     await next()
   }
 }
