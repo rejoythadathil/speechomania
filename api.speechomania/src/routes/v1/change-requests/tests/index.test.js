@@ -75,4 +75,13 @@ describe('change requests', () => {
     expect(listed.current_lesson_id).toBe(draftId)
     expect((await call(mentor, 'GET', `/lessons/${listed.current_lesson_id}`)).status).toBe(200)
   })
+
+  test('a suggestion can be sent without a reason', async () => {
+    const res = await call(mentor, 'POST', '/change-requests', {
+      lesson_id: lesson.id,
+      proposed_change: { summary: 'Slower answer voice' }
+    })
+    expect(res.status).toBe(201)
+    expect(res.body.reason).toBe('')
+  })
 })
