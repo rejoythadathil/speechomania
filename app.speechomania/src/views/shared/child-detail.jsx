@@ -44,6 +44,15 @@ const SENSORY_LABELS = {
   colour: { low: 'Soft colours', normal: 'Full colours' }
 }
 
+const LESSON_PAGE = 10
+
+const pageOfList = (list, page, pageSize) => ({
+  page,
+  page_size: pageSize,
+  total: list.length,
+  total_pages: Math.max(1, Math.ceil(list.length / pageSize))
+})
+
 function Detail({ label, children }) {
   return (
     <div className="flex flex-col gap-0.5">
@@ -284,6 +293,7 @@ export function ChildDetailView() {
   const notify = useToast()
   const child = useResource(`/children/${id}`)
   const [modal, setModal] = useState(null)
+  const [lessonPage, setLessonPage] = useState(1)
   const lessonFor = (slug) => child.data?.lessons?.find((lesson) => lesson.slug === slug)
   const titleFor = (slug) => lessonFor(slug)?.title ?? titleCase(slug.replaceAll('-', ' '))
   const data = child.data
@@ -422,10 +432,11 @@ export function ChildDetailView() {
                     <ol className="flex flex-col gap-1.5">
                       {[...data.assigned_lessons]
                         .sort((a, b) => titleFor(a).localeCompare(titleFor(b)))
+                        .slice((lessonPage - 1) * LESSON_PAGE, lessonPage * LESSON_PAGE)
                         .map((slug, index) => (
                           <li key={slug} className="flex items-center gap-3">
                             <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent-50 text-caption-1-semibold text-accent-700">
-                              {index + 1}
+                              {(lessonPage - 1) * LESSON_PAGE + index + 1}
                             </span>
                             {lessonFor(slug) ? (
                               <Link
@@ -456,6 +467,14 @@ export function ChildDetailView() {
                           </li>
                         ))}
                     </ol>
+                  ) : null}
+                  {data.assigned_lessons.length ? (
+                    <ListFooter
+                      data={pageOfList(data.assigned_lessons, lessonPage, LESSON_PAGE)}
+                      page={lessonPage}
+                      onPage={setLessonPage}
+                      noun="lessons"
+                    />
                   ) : (
                     <EmptyState
                       icon={RiBookOpenLine}
