@@ -295,3 +295,4 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - A 404 from the API hides "Try again": retrying a record that doesn't exist never helps.
 - Chrome reports India's zone as `Asia/Calcutta`; the picker labels it Kolkata and keeps the value (both names are valid IANA zones).
 - `PersonPicker` takes `size="sm"` so the dashboard mentor filter matches the small dropdowns; a chart whose rows are all zero shows an empty state.
+- Validation errors name fields in words (`display_name` → "Display name") and an empty or missing required value reads "… is required", in `src/middleware/validate.js` so every form gets it. Other Joi wording is kept.

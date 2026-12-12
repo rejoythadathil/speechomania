@@ -4,7 +4,9 @@ import { db } from '../../../common-service/db/service/index.js'
 import { makeChild, makeUser } from '../../../test/helpers.js'
 import { app } from '../../app.js'
 import { onError } from '../error.js'
+import Joi from 'joi'
 import { limit } from '../rate-limit.js'
+import { validate } from '../validate.js'
 
 describe('rate limits', () => {
   test('a bucket refuses requests past its limit per address', async () => {
@@ -88,5 +90,40 @@ describe('security headers', () => {
     expect(response.headers.get('referrer-policy')).toBe('no-referrer')
     expect(response.headers.get('cache-control')).toBe('no-store')
     expect(response.headers.get('strict-transport-security')).toBeNull()
+  })
+})
+
+describe('validation messages', () => {
+  const app = new Hono()
+    .post(
+      '/',
+      validate({
+        body: Joi.object({
+          display_name: Joi.string().trim().min(1).required(),
+          date_of_birth: Joi.date().iso()
+        })
+      }),
+      (c) => c.text('ok')
+    )
+    .onError(onError)
+  const send = (body) =>
+    app.request('/', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    })
+
+  test('fields are named in words and empty values read as required', async () => {
+    const empty = await (await send({ display_name: '' })).json()
+    expect(empty.error.details).toEqual([
+      { field: 'display_name', message: 'Display name is required' }
+    ])
+    const missing = await (await send({})).json()
+    expect(missing.error.details[0].message).toBe('Display name is required')
+  })
+
+  test('other rules keep their wording with the readable name', async () => {
+    const res = await (await send({ display_name: 'Asha', date_of_birth: 'soon' })).json()
+    expect(res.error.details[0].message).toBe('Date of birth must be in ISO 8601 date format')
   })
 })
