@@ -170,7 +170,7 @@
 
 .fish .badge {
   top: auto;
-  bottom: 84%;
+  bottom: 100%;
   left: 18%;
   width: 64%;
 }
@@ -891,15 +891,15 @@
   }
   .swim0 {
     left: 4%;
-    top: 34%;
+    top: 42%;
   }
   .swim1 {
     left: 36%;
-    top: 42%;
+    top: 52%;
   }
   .swim2 {
     left: 68%;
-    top: 34%;
+    top: 42%;
   }
 }
 
