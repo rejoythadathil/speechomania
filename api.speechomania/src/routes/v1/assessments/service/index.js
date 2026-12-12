@@ -1,11 +1,11 @@
-import { SOFT_DELETED } from '../../backup/constants/index.js'
-import { deletedMark } from '../../backup/utils/index.js'
+import { SOFT_DELETED } from '../../../../../common-service/soft-delete/constants/index.js'
+import { deletedMark } from '../../../../../common-service/soft-delete/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { signAudio } from '../../../../../common-service/voice/service/index.js'
 import { containsText, pageArray, pageOf } from '../../../../../common-service/http/utils/index.js'
 import { findScopedChild } from '../../children/service/index.js'
-import { childScope } from '../../children/utils/index.js'
+import { childScope } from '../../../../../common-service/scope/utils/index.js'
 import {
   assessmentNotFound,
   attemptNotFound,

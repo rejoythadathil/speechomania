@@ -3,7 +3,7 @@ import { db } from '../../../../../common-service/db/service/index.js'
 import { call, makeChild, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
 import { DAY_MS } from '../constants/index.js'
 import { purgeExpired } from '../service/index.js'
-import { cutoff, daysLeft, deletedMark, purgeOn, snippet, withoutMark } from '../utils/index.js'
+import { cutoff, daysLeft, purgeOn, snippet } from '../utils/index.js'
 
 let admin, mentor, parent
 
@@ -160,19 +160,13 @@ describe('purge', () => {
 })
 
 describe('backup helpers', () => {
-  test('countdown, cutoff and marks', () => {
+  test('countdown and cutoff', () => {
     const now = new Date('2026-11-25T10:00:00Z')
     const at = new Date('2026-11-20T10:00:00Z')
     expect(daysLeft(at, 60, now)).toBe(55)
     expect(daysLeft(new Date('2026-01-01'), 60, now)).toBe(0)
     expect(purgeOn(at, 90).toISOString()).toBe('2027-02-18T10:00:00.000Z')
     expect(cutoff(60, now).toISOString()).toBe('2026-09-26T10:00:00.000Z')
-    expect(deletedMark({ id: 'u' }, { status: 'active' }, now)).toEqual({
-      at: now.toISOString(),
-      by: 'u',
-      status: 'active'
-    })
-    expect(withoutMark({ deleted: {}, demo: true })).toEqual({ demo: true })
     expect(snippet('a'.repeat(100), 10)).toBe(`${'a'.repeat(9)}…`)
   })
 })

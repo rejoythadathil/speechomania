@@ -1,4 +1,5 @@
 import { audit } from '../../../../../common-service/audit/service/index.js'
+import { requestScope } from '../../../../../common-service/scope/utils/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { pageOf } from '../../../../../common-service/http/utils/index.js'
 import { createDraftFrom, findLesson } from '../../lessons/service/index.js'
@@ -31,13 +32,11 @@ function requestView({ lesson, author, reviewer, ...request }) {
   }
 }
 
-const scope = (user) => (user.role === 'admin' ? {} : { requested_by: user.id })
-
 export async function listRequests(user, { status, ...window }) {
   const page = await pageOf(
     db.change_requests,
     {
-      where: { ...scope(user), status },
+      where: { ...requestScope(user), status },
       select: fields,
       orderBy: [{ created_at: 'desc' }, { id: 'asc' }]
     },

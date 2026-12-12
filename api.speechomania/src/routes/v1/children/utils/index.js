@@ -1,11 +1,5 @@
 import { isoDate } from '../../../../../common-service/http/utils/index.js'
-
-export const childScope = (user) =>
-  user.role === 'admin'
-    ? {}
-    : user.role === 'mentor'
-      ? { mentor_id: user.id }
-      : { parent_id: user.id }
+import { playerOf } from '../../../../../common-service/lesson-play/utils/index.js'
 
 export function childView(
   {
@@ -32,6 +26,6 @@ export function childView(
 
 export const assignedLessonView = ({ content, ...lesson }) => ({
   ...lesson,
-  player: content?.player ?? 'story',
+  player: playerOf(content),
   tag: content?.tag ?? null
 })

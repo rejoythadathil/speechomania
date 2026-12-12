@@ -2,15 +2,8 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { db } from '../../../../../common-service/db/service/index.js'
 import { STALE_DAYS } from '../constants/index.js'
 import { recordPlay } from '../../../../../common-service/rollup/service/index.js'
-import {
-  caseload,
-  quietDays,
-  rank,
-  reasons,
-  remarkSeries,
-  weekKey,
-  weekKeys
-} from '../utils/index.js'
+import { caseload, quietDays, rank, reasons, weekKey } from '../utils/index.js'
+import { remarkSeries, weekKeys } from '../../../../../common-service/rollup/utils/index.js'
 import { call, makeChild, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
 
 let admin, mentor, otherMentor, parent, fresh, stale

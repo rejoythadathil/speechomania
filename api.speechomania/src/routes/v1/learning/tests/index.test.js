@@ -18,9 +18,9 @@ import {
   prizeOf,
   rewardOf,
   shelfSlugs,
-  starsFor,
-  stepsTotal
+  starsFor
 } from '../utils/index.js'
+import { stepsTotal } from '../../../../../common-service/lesson-play/utils/index.js'
 
 const line = (text) => ({ text })
 const pickContent = {

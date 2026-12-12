@@ -42,3 +42,19 @@ export function rollupRows(plays) {
   }
   return [...rows.values()]
 }
+
+export function weekKeys(now, count) {
+  const last = new Date(weekKey(now))
+  return Array.from({ length: count }, (_, index) =>
+    new Date(last - (count - 1 - index) * 7 * DAY).toISOString().slice(0, 10)
+  )
+}
+
+export function remarkSeries(keys, remarks) {
+  const rows = new Map(keys.map((week) => [week, { week, shared: 0, internal: 0 }]))
+  for (const remark of remarks) {
+    const row = rows.get(weekKey(remark.created_at))
+    if (row && remark.visibility in row) row[remark.visibility] += 1
+  }
+  return [...rows.values()]
+}

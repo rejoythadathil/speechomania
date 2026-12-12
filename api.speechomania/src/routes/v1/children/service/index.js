@@ -1,4 +1,4 @@
-import { deletedMark } from '../../backup/utils/index.js'
+import { deletedMark } from '../../../../../common-service/soft-delete/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { forbidden } from '../../../../../common-service/http/exception/index.js'
@@ -10,7 +10,8 @@ import {
   chooseParent,
   lessonsNotPublished
 } from '../exception/index.js'
-import { assignedLessonView, childScope, childView } from '../utils/index.js'
+import { assignedLessonView, childView } from '../utils/index.js'
+import { childScope } from '../../../../../common-service/scope/utils/index.js'
 
 const fields = {
   id: true,

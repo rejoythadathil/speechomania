@@ -1,14 +1,5 @@
 import { DAY_MS } from '../constants/index.js'
 
-export const deletedMark = (user, extra = {}, now = new Date()) => ({
-  at: now.toISOString(),
-  by: user.id,
-  ...extra
-})
-
-export const withoutMark = (metadata) =>
-  Object.fromEntries(Object.entries(metadata ?? {}).filter(([key]) => key !== 'deleted'))
-
 export const cutoff = (days, now = new Date()) => new Date(now.getTime() - days * DAY_MS)
 
 export const purgeOn = (deletedAt, days) => new Date(new Date(deletedAt).getTime() + days * DAY_MS)

@@ -45,6 +45,9 @@ api.speechomania/
     audit/                       #audit() helper used inside every write transaction
     storage/                     #Bun.s3 media bucket, signed URLs, local bucket creation
     voice/                       #ElevenLabs text to speech with word timings, cached in S3 by hash
+    scope/                       #childScope and requestScope: the ownership where-clauses every feature uses
+    soft-delete/                 #SOFT_DELETED, ERASED_EMAIL, deletedMark, withoutMark (Backup reads and clears the mark)
+    lesson-play/                 #playerOf, stepCount, perPlay, stepsTotal, PAIRS_PER_BOARD
   src/
     app.js                       #middleware order: request id, context, security headers, CORS, body limit, rate limit
     middleware/

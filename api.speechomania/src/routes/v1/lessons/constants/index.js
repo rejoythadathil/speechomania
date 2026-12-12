@@ -93,8 +93,6 @@ export const MAX_ROUNDS = 40
 
 export const MIN_ACTIVITIES = 5
 
-export const PAIRS_PER_BOARD = 3
-
 export const ART_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export const CHECK_QUESTIONS = 5

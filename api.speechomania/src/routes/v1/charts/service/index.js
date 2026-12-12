@@ -3,7 +3,7 @@ import { db } from '../../../../../common-service/db/service/index.js'
 import { invalidFields } from '../../../../../common-service/http/exception/index.js'
 import { logger } from '../../../../../common-service/logger/service/index.js'
 import { ALL_LEVELS } from '../../../../../common-service/rollup/constants/index.js'
-import { remarkSeries, weekKeys } from '../../dashboard/utils/index.js'
+import { remarkSeries, weekKeys } from '../../../../../common-service/rollup/utils/index.js'
 import { chartNotFound } from '../exception/index.js'
 import { chartConfig, chartQuery } from '../validation/index.js'
 import {
