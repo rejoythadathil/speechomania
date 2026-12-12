@@ -34,7 +34,8 @@ export function PersonPicker({
   path = '/users',
   query = { role, status: 'active,invited' },
   toItem = personItem,
-  emptyText = 'No one matches'
+  emptyText = 'No one matches',
+  size = 'md'
 }) {
   const [text, setText] = useState(initialLabel)
   const [selectedLabel, setSelectedLabel] = useState(initialLabel)
@@ -66,10 +67,18 @@ export function PersonPicker({
       aria-label={label ? undefined : placeholder}
     >
       {label ? <Label isRequired={isRequired}>{label}</Label> : null}
-      <Group className="flex items-center gap-2 rounded-2lg border border-border-button-default bg-background-primary-default px-2.5 py-2 shadow-xs focus-within:ring-2 focus-within:ring-border-focus-ring">
+      <Group
+        className={cx(
+          'flex items-center rounded-2lg border border-border-button-default bg-background-primary-default shadow-xs focus-within:ring-2 focus-within:ring-border-focus-ring',
+          size === 'sm' ? 'gap-1 px-[7px] py-1' : 'gap-2 px-2.5 py-2'
+        )}
+      >
         <RiSearchLine className="size-4 shrink-0 text-text-tertiary" aria-hidden />
         <Input
-          className="min-w-0 flex-1 bg-transparent text-body-medium text-text-primary outline-none placeholder:text-text-tertiary"
+          className={cx(
+            'min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary',
+            size === 'sm' ? 'text-body-2-medium' : 'text-body-medium'
+          )}
           placeholder={placeholder}
           onFocus={(event) => event.target.select()}
         />

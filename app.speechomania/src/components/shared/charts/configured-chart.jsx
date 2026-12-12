@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DataState } from '@/components/shared/data-state.jsx'
+import { EmptyState } from '@/components/shared/empty-state.jsx'
 import { PersonPicker } from '@/components/shared/person-picker.jsx'
 import { SelectField } from '@/components/shared/select-field.jsx'
 import { useResource } from '@/hooks/use-resource.js'
@@ -15,6 +16,7 @@ function FilterControl({ name, filter, value, onChange }) {
     return (
       <div className="w-56">
         <PersonPicker
+          size="sm"
           role={filter.role}
           placeholder={`${filter.label}: all`}
           value={value ?? ALL_MENTORS.id}
@@ -47,6 +49,7 @@ function ConfiguredChart({ chart, className }) {
   )
   const result = useResource(`/dashboard/charts/${chart.key}`, query)
   const data = result.data
+  const empty = data && data.rows.every((row) => data.series.every((item) => !row.values[item.key]))
   const change = (name, value) => setFilters((current) => ({ ...current, [name]: value }))
   return (
     <ChartPanel
@@ -73,7 +76,12 @@ function ConfiguredChart({ chart, className }) {
       table={data?.table ?? { columns: [], rows: [] }}
     >
       <DataState loading={result.loading && !data} error={result.error} onRetry={result.reload}>
-        {data ? (
+        {empty ? (
+          <EmptyState
+            title="Nothing to show yet"
+            description="No child matches these filters in this period."
+          />
+        ) : data ? (
           <ColumnChart
             data={data.rows}
             series={data.series.map((item) => ({ ...item, color: colour(item.color) }))}
