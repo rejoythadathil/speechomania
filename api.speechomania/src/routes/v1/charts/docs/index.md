@@ -22,4 +22,7 @@ Dashboard charts, built from rows in `dashboard_charts`. The config decides whic
 - Mentors only count their own children and remarks; admins may filter by mentor.
 - Results are cached in Valkey for `cache_seconds` under the chart, the scope (each mentor, or all for admins), the filters and the config version. Only one request per process rebuilds a missing entry.
 
+## Errors (`exception/index.js`)
+- `chartNotFound` 404 (no chart with that key for this role)
+
 Files: `route/index.js`, `controller/index.js`, `service/index.js`, `validation/index.js`, `constants/index.js`, `exception/index.js`, `utils/index.js`, `tests/index.test.js`.

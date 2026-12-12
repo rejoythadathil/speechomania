@@ -12,4 +12,7 @@ PDFs for parents, rendered on the server from EJS templates in `common-service/r
 - `utils/index.js`: `progressData` (games grouped by level, bars, hidden scores, note cap), `cardsData` (pages of six), `cardWords` (key words coloured, punctuation not), `placePictures` and `rowPictures` (picture positions per card; offsets in `constants/index.js`).
 - `service/index.js`: `progressDocument` and `cardsDocument` build the filled templates; `progressReport` and `lessonCards` issue them.
 
+## Errors (`exception/index.js`)
+- `notFlashcards` 400 (card printing asked for a lesson that is not part 1 flashcards)
+
 Files: `route/index.js`, `controller/index.js`, `service/index.js`, `validation/index.js`, `constants/index.js`, `exception/index.js`, `utils/index.js`, `tests/index.test.js`.

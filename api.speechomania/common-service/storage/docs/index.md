@@ -7,7 +7,7 @@ The private media bucket (`S3_MEDIA_BUCKET`) through Bun's S3 client. Locally it
 | `service/index.js` | `media` (S3 client, or `null` when S3 is not configured), `mediaReady`, `mediaUrl(key)` (a recorded voice under `library/voices/` gets a plain, unchanging URL on the public endpoint; other keys under `audio/`, `lessons/` or `library/`, with no `..`, get a signed GET URL valid for `MEDIA_URL_TTL_SECONDS`; anything else gives `null`), `ensureMediaBucket()` (local setup: creates the bucket and sets the read rule for voices) |
 | `utils/index.js` | `createBucketRequest(settings, now, { query, body })`: a SigV4-signed bucket `PUT` (create, or `?policy`); `signableKey(key)`, `publicKey(key)`, `publicUrl(endpoint, bucket, key)`, `publicVoicesPolicy(bucket)` |
 | `constants/index.js` | signature algorithm, the "bucket already exists" status, `SIGNABLE_KEY` (`audio/`, `lessons/` and `library/`), `CATALOG_FOLDER`, `MEDIA_README` (the bucket's `README.txt`) |
-| `exception/index.js` | `storageNotConfigured()`, `bucketNotCreated(bucket, status, detail)` |
+| `exception/index.js` | `storageNotConfigured()`, `bucketNotCreated(bucket, status, detail)`, `policyNotSet(bucket, status, detail)` (the public read rule for recorded voices could not be set) |
 
 Recorded voices are public by bucket policy so browsers can cache them (nginx sends `Cache-Control: public, max-age=31536000, immutable` on that path); everything else is signed. Prod sets the rule with `deploy.speechomania/scripts/storage-public-voices.sh`. `ensureMediaBucket` exists because Bun's client cannot create buckets; prod buckets are created by the first-setup runbook.
 

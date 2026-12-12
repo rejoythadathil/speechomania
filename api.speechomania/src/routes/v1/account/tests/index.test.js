@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { db } from '../../../../../common-service/db/service/index.js'
 import { call, makeChild, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
+import { deletionOf, isPending, withDeletion } from '../utils/index.js'
 
 let admin, mentor, parent, other, child
 
@@ -99,5 +100,24 @@ describe('account deletion', () => {
       where: { entity_id: parent.id, action: 'user.erased' }
     })
     expect(log.diff).toEqual({ children: 1, attempts: 1, remarks: 1 })
+  })
+})
+
+describe('deletion request rules', () => {
+  test('a request is read from metadata and only a pending one counts', () => {
+    expect(deletionOf(null)).toBeNull()
+    expect(isPending({ deletion_request: { status: 'pending' } })).toBe(true)
+    expect(isPending({ deletion_request: { status: 'declined' } })).toBe(false)
+    expect(isPending({})).toBe(false)
+  })
+
+  test('setting a request replaces the old one and keeps other metadata', () => {
+    const metadata = { demo: true, deletion_request: { status: 'declined' } }
+    expect(withDeletion(metadata, { status: 'pending' })).toEqual({
+      demo: true,
+      deletion_request: { status: 'pending' }
+    })
+    expect(withDeletion(metadata, null)).toEqual({ demo: true })
+    expect(withDeletion(undefined, null)).toEqual({})
   })
 })

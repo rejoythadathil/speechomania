@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { fromPostgres } from '../exception/index.js'
 import { makeUser } from '../../../test/helpers.js'
 import { db, serial } from '../service/index.js'
+import { isSerialClash, pgCode } from '../utils/index.js'
 
 describe('db', () => {
   test('connects and round-trips jsonb', async () => {
@@ -49,5 +50,19 @@ describe('db', () => {
     await Promise.all([bump(), bump(), bump()])
     const row = await db.users.findUnique({ where: { id }, select: { metadata: true } })
     expect(row.metadata.n).toBe(3)
+  })
+})
+
+describe('postgres error codes', () => {
+  test('the driver code wins, and Prisma codes map to the ones we handle', () => {
+    expect(pgCode({ meta: { driverAdapterError: { cause: { originalCode: '23505' } } } })).toBe(
+      '23505'
+    )
+    expect(pgCode({ code: 'P2034' })).toBe('40001')
+    expect(pgCode({ code: 'P2025' })).toBe('P2025')
+    expect(pgCode({ code: 'P2002' })).toBeUndefined()
+    expect(pgCode(null)).toBeUndefined()
+    expect(isSerialClash({ code: 'P2034' })).toBe(true)
+    expect(isSerialClash(new Error('x'))).toBe(false)
   })
 })

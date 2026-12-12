@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { call, makeChild, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
+import { childView } from '../utils/index.js'
 
 let admin, mentor, otherMentor, parent, otherParent, child
 
@@ -143,5 +144,31 @@ describe('children', () => {
       `/audit?entity_type=child&entity_id=${child.id}&action=child.viewed&actor_id=${mentor.id}`
     )
     expect(log.body.total).toBeGreaterThan(0)
+  })
+})
+
+describe('child view', () => {
+  const row = {
+    id: 'c',
+    pin_hash: 'secret',
+    parent: { full_name: 'Priya', email: 'priya@example.com' },
+    mentor: null,
+    date_of_birth: new Date('2020-05-01T00:00:00Z'),
+    consent_version: 'v2',
+    consent_at: new Date('2026-01-01T00:00:00Z')
+  }
+
+  test('mentors get no parent email or consent record, and nobody gets the PIN', () => {
+    const mentor = childView(row, 'mentor')
+    expect(mentor).toMatchObject({ parent_email: null, has_pin: true, mentor_name: null })
+    expect(mentor).not.toHaveProperty('consent_version')
+    expect(mentor).not.toHaveProperty('pin_hash')
+    const admin = childView(row, 'admin')
+    expect(admin).toMatchObject({
+      parent_email: 'priya@example.com',
+      consent_version: 'v2',
+      date_of_birth: '2020-05-01'
+    })
+    expect(admin).not.toHaveProperty('pin_hash')
   })
 })

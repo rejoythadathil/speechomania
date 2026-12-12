@@ -10,3 +10,6 @@ Self sign-up for families who sign in with Google and are not on Speechomania ye
 - One transaction creates an active `parent` (email and name from the Google token, `metadata.source = 'google_signup'`) and their child: no mentor, consent `CONSENT_VERSION`, calm sensory defaults, every published lesson assigned.
 - An email that already has an account is 409: that person signs in with the account they were sent.
 - After sign-up the family uses the normal parent endpoints; a mentor or admin can assign a mentor later.
+
+## Errors (`exception/index.js`)
+- `emailTaken` 409 (the email already has an account, usually from an invite)
