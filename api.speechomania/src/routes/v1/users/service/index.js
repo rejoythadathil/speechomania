@@ -1,5 +1,5 @@
-import { ERASED_EMAIL } from '../../backup/constants/index.js'
-import { deletedMark } from '../../backup/utils/index.js'
+import { ERASED_EMAIL } from '../../../../../common-service/soft-delete/constants/index.js'
+import { deletedMark } from '../../../../../common-service/soft-delete/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
 import {

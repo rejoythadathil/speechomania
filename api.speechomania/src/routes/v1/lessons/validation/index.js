@@ -15,9 +15,9 @@ import {
   LESSON_PLAYERS,
   LESSON_STATUSES,
   MAX_ROUNDS,
-  PAIRS_PER_BOARD,
   PICTURE_PLAYERS
 } from '../constants/index.js'
+import { PAIRS_PER_BOARD } from '../../../../../common-service/lesson-play/constants/index.js'
 
 const text = Joi.string().trim().min(1).max(500)
 

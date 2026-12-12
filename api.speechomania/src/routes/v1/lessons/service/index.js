@@ -1,5 +1,5 @@
-import { SOFT_DELETED } from '../../backup/constants/index.js'
-import { deletedMark } from '../../backup/utils/index.js'
+import { SOFT_DELETED } from '../../../../../common-service/soft-delete/constants/index.js'
+import { deletedMark } from '../../../../../common-service/soft-delete/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
 import {
@@ -28,14 +28,12 @@ import {
   voiceUnavailable
 } from '../exception/index.js'
 import { MIN_ACTIVITIES } from '../constants/index.js'
+import { assignedSlugs, catalogOf, lessonView, versionSummary } from '../utils/index.js'
 import {
-  assignedSlugs,
-  catalogOf,
-  lessonView,
   perPlay,
-  stepCount,
-  versionSummary
-} from '../utils/index.js'
+  playerOf,
+  stepCount
+} from '../../../../../common-service/lesson-play/utils/index.js'
 
 const fields = {
   id: true,
@@ -122,7 +120,7 @@ export async function listLessons(user, { status, level, q, ...window }) {
     ...page,
     items: page.items.map(({ content, ...lesson }) => ({
       ...lesson,
-      player: content?.player ?? 'story',
+      player: playerOf(content),
       level: content?.level ?? null,
       tag: content?.tag ?? null,
       step_count: stepCount(content),

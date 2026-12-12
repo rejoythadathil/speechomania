@@ -2,11 +2,9 @@ import { db } from '../../../../../common-service/db/service/index.js'
 import { pageArray } from '../../../../../common-service/http/utils/index.js'
 import { DELETION_REQUEST } from '../../account/constants/index.js'
 import { ALL_LEVELS } from '../../../../../common-service/rollup/constants/index.js'
+import { childScope, requestScope } from '../../../../../common-service/scope/utils/index.js'
 import { STALE_DAYS } from '../constants/index.js'
 import { caseload, quietDays, rank, reasons, weekKey } from '../utils/index.js'
-
-const childScope = (user) => (user.role === 'mentor' ? { mentor_id: user.id } : {})
-const requestScope = (user) => (user.role === 'mentor' ? { requested_by: user.id } : {})
 
 async function careRows(user) {
   const where = { deleted_at: null, status: 'active', ...childScope(user) }

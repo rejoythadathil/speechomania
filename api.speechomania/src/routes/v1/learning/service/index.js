@@ -45,9 +45,9 @@ import {
   shelfSlugs,
   quizResult,
   starsFor,
-  stepsTotal,
   unseenEvents
 } from '../utils/index.js'
+import { playerOf, stepsTotal } from '../../../../../common-service/lesson-play/utils/index.js'
 import { checkOf, learnCards } from '../../lessons/utils/index.js'
 
 const attemptFields = {
@@ -93,8 +93,6 @@ async function bestScores(childId) {
   return bestBySlug(groups, new Map(lessons.map((lesson) => [lesson.id, lesson.slug])))
 }
 
-const gamePlayer = (content) => content.player ?? 'story'
-
 export async function getLearner(user, id) {
   const child = await findLearner(db, user, id)
   const [{ _sum }, lessons, best] = await Promise.all([
@@ -109,7 +107,7 @@ export async function getLearner(user, id) {
   const games = lessons.map((lesson) => ({
     slug: lesson.slug,
     title: lesson.title,
-    player: gamePlayer(lesson.content),
+    player: playerOf(lesson.content),
     level: lesson.content.level ?? null,
     cover: coverOf(lesson.content),
     max_stars: maxStars(lesson.content),
@@ -189,7 +187,7 @@ export async function listShelf(user, id, window) {
       return {
         locked_after: after ? { slug: after, title: titles.get(after) } : null,
         ...lesson,
-        player: gamePlayer(content),
+        player: playerOf(content),
         level: content.level ?? null,
         tag: content.tag ?? null,
         contrast: content.contrast ?? null,

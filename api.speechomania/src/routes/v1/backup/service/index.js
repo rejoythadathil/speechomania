@@ -12,20 +12,23 @@ import {
   BACKUP_TYPES,
   DEFAULT_RETENTION_DAYS,
   ENTITY_TYPES,
-  ERASED_EMAIL,
   PURGE_EVERY_MS,
   PURGE_LOCK,
   SETTINGS_ENTITY,
-  SETTINGS_ID,
-  SOFT_DELETED
+  SETTINGS_ID
 } from '../constants/index.js'
+import {
+  ERASED_EMAIL,
+  SOFT_DELETED
+} from '../../../../../common-service/soft-delete/constants/index.js'
+import { withoutMark } from '../../../../../common-service/soft-delete/utils/index.js'
 import {
   backupItemNotFound,
   draftExists,
   restoreChildFirst,
   restoreParentFirst
 } from '../exception/index.js'
-import { cutoff, daysLeft, purgeOn, snippet, withoutMark } from '../utils/index.js'
+import { cutoff, daysLeft, purgeOn, snippet } from '../utils/index.js'
 import { refreshLastRemark } from '../../remarks/service/index.js'
 
 const markedAt = (row) => row.metadata?.deleted?.at ?? row.deleted_at ?? row.created_at

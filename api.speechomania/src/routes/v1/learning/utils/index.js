@@ -1,5 +1,4 @@
-import { PAIRS_PER_BOARD } from '../../lessons/constants/index.js'
-import { perPlay } from '../../lessons/utils/index.js'
+import { stepsTotal } from '../../../../../common-service/lesson-play/utils/index.js'
 import {
   BADGE_SHARE,
   CHOICE_LENGTH,
@@ -8,11 +7,6 @@ import {
   STARS_PER_FRIEND,
   WORD_PLAYERS
 } from '../constants/index.js'
-
-export function stepsTotal(content) {
-  const total = perPlay(content)
-  return content.player === 'match' ? total / PAIRS_PER_BOARD : total
-}
 
 export function starsFor(events) {
   const scored = events.filter((event) => event.step === 'check' || event.step === 'play')

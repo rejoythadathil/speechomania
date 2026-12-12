@@ -1,17 +1,5 @@
-import { CHECK_QUESTIONS, PAIRS_PER_BOARD } from '../constants/index.js'
-
-export const stepCount = (content) => content?.steps?.length ?? 0
-
-export function perPlay(content) {
-  const pool = stepCount(content)
-  const player = content?.player ?? 'story'
-  if (player === 'story') return pool
-  if (player === 'match') {
-    const boards = Math.floor(pool / PAIRS_PER_BOARD)
-    return Math.min(content.rounds ?? boards, boards) * PAIRS_PER_BOARD
-  }
-  return Math.min(content.rounds ?? pool, pool)
-}
+import { CHECK_QUESTIONS } from '../constants/index.js'
+import { perPlay, stepCount } from '../../../../../common-service/lesson-play/utils/index.js'
 
 export const assignedSlugs = (children) => [
   ...new Set(children.flatMap((child) => child.assigned_lessons ?? []))

@@ -1,12 +1,13 @@
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
+import { childScope, requestScope } from '../../../../../common-service/scope/utils/index.js'
 
 async function stats(user) {
   if (user.role === 'mentor') {
     const [children, remarks, changeRequests] = await Promise.all([
-      db.children.count({ where: { mentor_id: user.id, deleted_at: null } }),
+      db.children.count({ where: { ...childScope(user), deleted_at: null } }),
       db.remarks.count({ where: { author_id: user.id, deleted_at: null } }),
-      db.change_requests.count({ where: { requested_by: user.id } })
+      db.change_requests.count({ where: requestScope(user) })
     ])
     return { children, remarks, change_requests: changeRequests }
   }

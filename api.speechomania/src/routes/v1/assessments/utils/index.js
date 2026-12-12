@@ -6,6 +6,7 @@ import {
   DEFAULT_SETTINGS,
   ITEM_LINES
 } from '../constants/index.js'
+import { playerOf } from '../../../../../common-service/lesson-play/utils/index.js'
 
 export function withDefaults(settings = {}) {
   return Object.fromEntries(
@@ -15,8 +16,6 @@ export function withDefaults(settings = {}) {
     ])
   )
 }
-
-export const playerOf = (content) => content?.player ?? 'story'
 
 export function contextFor(steps, index) {
   return Array.from(
