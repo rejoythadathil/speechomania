@@ -78,7 +78,11 @@ function SummaryPanel({ summary }) {
       <StatCard label="Started" value={summary.started} />
       <StatCard label="Completed" value={summary.completed} />
       <StatCard label="Average score" value={percentText(summary.average_percent)} />
-      <StatCard label="Pass rate" value={percentText(summary.pass_rate)} />
+      <StatCard
+        label="Pass rate"
+        value={percentText(summary.pass_rate)}
+        hint={summary.pass_rate === null ? 'No pass mark set' : undefined}
+      />
     </StatStrip>
   )
 }
