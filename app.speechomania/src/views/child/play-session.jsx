@@ -4,6 +4,7 @@ import { NextIcon } from '@/components/child/child-icons.jsx'
 import { BottomBar, TopBar } from '@/components/child/chrome.jsx'
 import { LeaveGameSheet } from '@/components/child/sheets.jsx'
 import { ReadAlong } from '@/components/child/read-along.jsx'
+import { audioUrls, preloadAudio } from '@/components/child/use-voice.js'
 import { sceneFor } from '@/components/child/scenes.js'
 import { Scenery } from '@/components/child/scenery.jsx'
 import child from '@/components/child/child.module.css'
@@ -12,7 +13,7 @@ import { GAMES, shuffle } from './games/index.js'
 import { sample, tallyOf } from './games/use-round.js'
 import styles from './lesson-player.module.css'
 import { RewardReveal } from './reward-reveal.jsx'
-import { inSets } from './sets.js'
+import { inSets, upcoming } from './sets.js'
 
 const PAIRS_PER_BOARD = 3
 
@@ -232,6 +233,9 @@ export function PlaySession({
 
   useEffect(() => {
     live.current = { at, pages }
+  }, [at, pages])
+  useEffect(() => {
+    if (pages) preloadAudio(audioUrls(upcoming(pages, at)))
   }, [at, pages])
   useEffect(
     () => () => {

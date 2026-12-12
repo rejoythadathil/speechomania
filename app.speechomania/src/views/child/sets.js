@@ -9,3 +9,15 @@ export function inSets(pages) {
     return set < sets && setOf(index + 1) > set ? [tagged, { step: 'break', set, sets }] : [tagged]
   })
 }
+
+export function upcoming(pages, at) {
+  const ahead = []
+  let breaks = 0
+  for (const page of pages.slice(at)) {
+    if (page.step === 'break') {
+      breaks += 1
+      if (breaks === 2) break
+    } else ahead.push(page)
+  }
+  return ahead
+}
