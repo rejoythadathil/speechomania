@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { app } from '../../../../app.js'
 import { db } from '../../../../../common-service/db/service/index.js'
-import { sha256Hex } from '../../../../../common-service/reports/utils/index.js'
+import { sha256Hex } from '../../../../../common-service/storage/utils/index.js'
 import { call, makeChild, makeUser } from '../../../../../test/helpers.js'
 import { verdict } from '../utils/index.js'
 

@@ -2,14 +2,8 @@ import { Hono } from 'hono'
 import { allow } from '../../../../middleware/rbac.js'
 import { validate } from '../../../../middleware/validate.js'
 import * as controller from '../controller/index.js'
-import {
-  checkBody,
-  createBody,
-  idParams,
-  listQuery,
-  pageOnly,
-  updateBody
-} from '../validation/index.js'
+import { checkBody, createBody, listQuery, updateBody } from '../validation/index.js'
+import { idParams, pageOnly } from '../../../../../common-service/http/validation/index.js'
 
 export const lessonsRoute = new Hono()
   .get('/', validate({ query: listQuery }), controller.list)

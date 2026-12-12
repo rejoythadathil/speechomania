@@ -12,5 +12,3 @@ export const resultsQuery = Joi.object({
   status: Joi.string().valid(...RESULT_STATUSES),
   q: Joi.string().trim().max(100).allow('')
 })
-
-export const idParams = Joi.object({ id: Joi.string().uuid().required() })

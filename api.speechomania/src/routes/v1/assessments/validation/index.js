@@ -54,8 +54,6 @@ const title = Joi.string().trim().min(1).max(160)
 
 const description = Joi.string().trim().max(2000).allow(null, '')
 
-export const idParams = Joi.object({ id: Joi.string().uuid().required() })
-
 export const childParams = Joi.object({ childId: Joi.string().uuid().required() })
 
 export const assignmentParams = Joi.object({
@@ -76,8 +74,6 @@ export const resultsQuery = Joi.object({
   q: Joi.string().trim().max(100).allow(''),
   ...pageQuery
 })
-
-export const pageOnly = Joi.object(pageQuery)
 
 export const createBody = Joi.object({
   title: title.required(),

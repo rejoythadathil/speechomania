@@ -1,6 +1,7 @@
 import { valkey } from '../../../../../common-service/cache/service/index.js'
 import { db } from '../../../../../common-service/db/service/index.js'
 import { invalidFields } from '../../../../../common-service/http/exception/index.js'
+import { joiDetails } from '../../../../../common-service/http/utils/index.js'
 import { logger } from '../../../../../common-service/logger/service/index.js'
 import { ALL_LEVELS } from '../../../../../common-service/rollup/constants/index.js'
 import { remarkSeries, weekKeys } from '../../../../../common-service/rollup/utils/index.js'
@@ -127,13 +128,7 @@ export async function chart(user, key, query) {
     abortEarly: false,
     convert: true
   })
-  if (error)
-    throw invalidFields(
-      error.details.map((detail) => ({
-        field: detail.path.join('.'),
-        message: detail.message.replaceAll('"', '')
-      }))
-    )
+  if (error) throw invalidFields(joiDetails(error))
   const cacheId = `${cacheKey(config, user, applied)}:${config.updated_at.getTime()}`
   return cached(cacheId, config.cache_seconds, async () => {
     const { series, stats } = await SOURCE[config.source](user, applied)

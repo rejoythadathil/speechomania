@@ -1,3 +1,4 @@
+import { avatarOf } from '../../../../../common-service/people/utils/index.js'
 import { listChildren } from '../../children/service/index.js'
 import { listLessons } from '../../lessons/service/index.js'
 import { listUsers } from '../../users/service/index.js'
@@ -42,7 +43,7 @@ export async function search(user, q) {
         email: person.email,
         role: person.role,
         status: person.status,
-        avatar: person.metadata?.avatar ?? person.id
+        avatar: avatarOf(person)
       }))
     }
   }

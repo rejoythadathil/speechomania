@@ -1,3 +1,4 @@
+import { avatarOf } from '../../../../../common-service/people/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { childScope, requestScope } from '../../../../../common-service/scope/utils/index.js'
@@ -38,8 +39,8 @@ export async function profile(user) {
     }),
     stats(user)
   ])
-  const { metadata, ...rest } = row
-  return { ...rest, avatar: metadata?.avatar ?? row.id, stats: counts }
+  const { metadata: _metadata, ...rest } = row
+  return { ...rest, avatar: avatarOf(row), stats: counts }
 }
 
 export async function updateProfile(user, body, ctx) {

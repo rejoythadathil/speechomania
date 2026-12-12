@@ -3,16 +3,10 @@ import { pageQuery } from '../../../../../common-service/http/validation/index.j
 import { LESSON_LEVELS } from '../../lessons/constants/index.js'
 import { EVENT_STEPS, SHELF_SHOWS } from '../constants/index.js'
 
-export const childParams = Joi.object({ id: Joi.string().uuid().required() })
-
 export const lessonParams = Joi.object({
   id: Joi.string().uuid().required(),
   lessonId: Joi.string().uuid().required()
 })
-
-export const attemptParams = Joi.object({ id: Joi.string().uuid().required() })
-
-export const shelfQuery = Joi.object(pageQuery)
 
 export const gamesQuery = Joi.object({
   ...pageQuery,

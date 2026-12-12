@@ -32,8 +32,6 @@ const slug = Joi.string()
   .pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
   .max(80)
 
-export const idParams = Joi.object({ id: Joi.string().uuid().required() })
-
 export const listQuery = Joi.object({
   status: Joi.string().valid(...CHILD_STATUSES),
   mentor_id: Joi.string().uuid(),
