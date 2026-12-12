@@ -20,6 +20,7 @@ import {
   estimateCredits,
   lessonLines,
   monthStart,
+  shrinkPlan,
   wordTimings
 } from '../utils/index.js'
 
@@ -96,6 +97,16 @@ describe('voice utils', () => {
       steps: [{ text: 'b', praise: { text: 'c' }, teach: { text: 'd' } }, { text: 'e' }]
     }
     expect(lessonLines(content).map((line) => line.text)).toEqual(['a', 'b', 'c', 'd', 'e'])
+  })
+})
+
+describe('smaller recordings', () => {
+  test('only files above 72 kbps are re-encoded, and only if their length holds', () => {
+    expect(shrinkPlan(132000, 2.04)).toBe('shrink')
+    expect(shrinkPlan(64000, 2.04)).toBe('small already')
+    expect(shrinkPlan(Number.NaN, 2.04)).toBe('small already')
+    expect(shrinkPlan(132000, 2.04, 2.07)).toBe('shrink')
+    expect(shrinkPlan(132000, 2.04, 2.2)).toBe('length changed')
   })
 })
 

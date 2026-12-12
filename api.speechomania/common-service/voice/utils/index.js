@@ -4,6 +4,8 @@ import {
   CREDITS_PER_CHARACTER,
   LEGACY_KEY,
   LIBRARY_FOLDER,
+  MAX_LENGTH_CHANGE,
+  SHRINK_ABOVE,
   UNKNOWN_VOICE,
   VOICE_STYLES,
   settingsFor
@@ -89,3 +91,9 @@ export const monthStart = (now = new Date()) =>
   new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
 
 export const creditsOf = (rows) => rows.reduce((sum, row) => sum + (row.diff?.credits ?? 0), 0)
+
+export const shrinkPlan = (bitRate, before, after) => {
+  if (!(bitRate > SHRINK_ABOVE)) return 'small already'
+  if (after === undefined) return 'shrink'
+  return Math.abs(after - before) <= MAX_LENGTH_CHANGE ? 'shrink' : 'length changed'
+}

@@ -22,6 +22,7 @@
     "audio:export": "bun scripts/audio-export.js",
     "audio:import": "bun scripts/audio-import.js",
     "audio:relocate": "bun scripts/audio-relocate.js",
+    "audio:shrink": "bun scripts/audio-shrink.js",
     "voice:budget": "bun scripts/voice-budget.js",
     "rollup:rebuild": "bun scripts/rollup-rebuild.js",
     "bench": "TEST_DB_NAME=speechomania_bench bun --preload ./test/setup.js scripts/bench.js"

@@ -20,7 +20,13 @@ export const settingsFor = (style) => VOICE_STYLES[style] ?? VOICE_SETTINGS
 
 export const ELEVENLABS_URL = 'https://api.elevenlabs.io/v1/text-to-speech'
 
-export const OUTPUT_FORMAT = 'mp3_44100_128'
+export const OUTPUT_FORMAT = 'mp3_44100_64'
+
+export const SMALL_BITRATE = 64000
+
+export const SHRINK_ABOVE = 72000
+
+export const MAX_LENGTH_CHANGE = 0.06
 
 export const AUDIO_FOLDER = 'audio'
 
