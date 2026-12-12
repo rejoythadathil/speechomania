@@ -26,7 +26,7 @@ const names = []
 for (const folder of ['audio', 'library']) {
   if (!existsSync(`${from}/${folder}`)) continue
   for (const entry of await readdir(`${from}/${folder}`, { recursive: true, withFileTypes: true }))
-    if (entry.isFile())
+    if (entry.isFile() && !entry.name.startsWith('.'))
       names.push(`${entry.parentPath.slice(from.length + 1)}/${entry.name}`.replace(/^\/+/, ''))
 }
 for (const key of names) {
