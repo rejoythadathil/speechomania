@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { ensureMediaBucket, media, mediaReady, mediaUrl } from '../service/index.js'
-import { createBucketRequest, signableKey } from '../utils/index.js'
+import {
+  createBucketRequest,
+  publicKey,
+  publicUrl,
+  publicVoicesPolicy,
+  signableKey
+} from '../utils/index.js'
 
 const settings = {
   endpoint: 'http://127.0.0.1:7103',
@@ -82,5 +88,44 @@ describe.if(mediaReady)('media bucket', () => {
     const response = await fetch(mediaUrl(key))
     expect(await response.text()).toBe('hello')
     await media.delete(key)
+  })
+})
+
+describe('public recorded voices', () => {
+  const voice = 'library/voices/abc/eleven_multilingual_v2/0123456789abcdef01234567.mp3'
+
+  test('only recorded voice lines are public; pictures and old audio stay signed', () => {
+    expect(publicKey(voice)).toBe(true)
+    expect(publicKey(voice.replace('.mp3', '.json'))).toBe(true)
+    expect(publicKey('audio/0123456789abcdef01234567.mp3')).toBe(false)
+    expect(publicKey('lessons/colours/red-apple.jpg')).toBe(false)
+    expect(publicKey('library/voices/../secret.txt')).toBe(false)
+  })
+
+  test('a public URL is the same every time and carries no signature', () => {
+    const url = publicUrl('https://speechomania.com', 'media', voice)
+    expect(url).toBe(`https://speechomania.com/media/${voice}`)
+    expect(publicUrl('https://speechomania.com', 'media', voice)).toBe(url)
+  })
+
+  test('the bucket policy lets anyone read only the voices folder', () => {
+    const policy = JSON.parse(publicVoicesPolicy('media'))
+    expect(policy.Statement).toEqual([
+      {
+        Effect: 'Allow',
+        Principal: { AWS: ['*'] },
+        Action: ['s3:GetObject'],
+        Resource: ['arn:aws:s3:::media/library/voices/*']
+      }
+    ])
+  })
+
+  test('signed bucket requests can carry a query and a body', () => {
+    const now = new Date('2026-10-29T10:00:00Z')
+    const plain = createBucketRequest(settings, now)
+    const policy = createBucketRequest(settings, now, { query: 'policy', body: '{}' })
+    expect(policy.url.toString()).toBe('http://127.0.0.1:7103/media?policy')
+    expect(policy.headers['x-amz-content-sha256']).not.toBe(plain.headers['x-amz-content-sha256'])
+    expect(policy.headers.authorization).not.toBe(plain.headers.authorization)
   })
 })

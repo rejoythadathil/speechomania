@@ -4,6 +4,10 @@ export const BUCKET_EXISTS_STATUS = 409
 
 export const SIGNABLE_KEY = /^(?:audio|lessons|library)\/(?:[\w-]+\/)*[\w-][\w.-]*$/
 
+export const PUBLIC_PREFIX = 'library/voices/'
+
+export const PUBLIC_KEY = /^library\/voices\//
+
 export const CATALOG_FOLDER = 'catalog/lessons'
 
 export const MEDIA_README = `Speechomania media bucket

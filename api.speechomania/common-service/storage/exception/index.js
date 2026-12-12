@@ -3,3 +3,6 @@ export const storageNotConfigured = () =>
 
 export const bucketNotCreated = (bucket, status, detail) =>
   new Error(`Could not create bucket ${bucket}: ${status} ${detail}`)
+
+export const policyNotSet = (bucket, status, detail) =>
+  new Error(`Could not let anyone read the recorded voices in ${bucket}: ${status} ${detail}`)

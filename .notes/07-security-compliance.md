@@ -26,6 +26,8 @@ Speechomania operates in India, so the Digital Personal Data Protection Act 2023
 - A defined retention period for archived children, after which data is deleted.
 - Confirm with Speechomania whether they also serve users outside India (GDPR/COPPA would then apply).
 
+**Recorded voices are public** (2026-12-12): anyone can read `/<bucket>/library/voices/*` without a signature, through a RustFS bucket policy (`deploy.speechomania/scripts/storage-public-voices.sh`, and `ensureMediaBucket` locally). They are the lesson sentences read aloud, already played to anonymous visitors on the free games; they hold no personal data, and a file name is a hash of voice, model, settings and text, so names can't be guessed or listed. Listing, writing and deleting stay refused, and everything else in the bucket (pictures, catalog, old `audio/`) is only reachable with a signed URL.
+
 **Security headers** (nginx `snippets/security-headers.conf` and `hsts.conf`, the API's Hono `secureHeaders`):
 - Every response: HSTS (1 year, subdomains).
 - App pages, assets and media: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy` with camera, microphone, geolocation, payment, USB and browsing-topics off. The app page also sends its CSP, a stricter `Content-Security-Policy-Report-Only` that reports to `/v1/csp-reports` (see `decisions.md`), and `Cross-Origin-Opener-Policy: same-origin-allow-popups`. Assets and media send `Cross-Origin-Resource-Policy: same-origin`.
