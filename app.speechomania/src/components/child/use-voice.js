@@ -25,6 +25,50 @@ export function deviceVoice(voices) {
   return american.find((voice) => FEMALE.test(voice.name)) ?? american[0] ?? null
 }
 
+const KEEP_PRELOADED = 40
+const preloaded = new Map()
+
+export function audioUrls(value, found = new Set()) {
+  if (Array.isArray(value)) value.forEach((item) => audioUrls(item, found))
+  else if (value && typeof value === 'object') {
+    if (typeof value.url === 'string' && /\.mp3(\?|$)/.test(value.url)) found.add(value.url)
+    Object.values(value).forEach((item) => audioUrls(item, found))
+  }
+  return found
+}
+
+export function preloadAudio(urls) {
+  for (const url of urls) {
+    if (preloaded.has(url)) continue
+    const audio = new Audio()
+    audio.preload = 'auto'
+    audio.src = url
+    preloaded.set(url, audio)
+    if (preloaded.size > KEEP_PRELOADED) preloaded.delete(preloaded.keys().next().value)
+  }
+}
+
+function audioFor(url) {
+  const ready = preloaded.get(url)
+  if (!ready || ready.error) {
+    preloaded.delete(url)
+    return new Audio(url)
+  }
+  ready.currentTime = 0
+  return ready
+}
+
+function speakOnDevice(text, level) {
+  if (!('speechSynthesis' in window)) return
+  const utterance = new SpeechSynthesisUtterance(text)
+  utterance.lang = 'en-US'
+  utterance.voice = deviceVoice(window.speechSynthesis.getVoices())
+  utterance.rate = PLAYBACK_RATE
+  utterance.pitch = 1.2
+  utterance.volume = VOLUME[level] ?? 1
+  window.speechSynthesis.speak(utterance)
+}
+
 export function useVoice({ sound = 'normal', muted = false }) {
   const [line, setLine] = useState({ text: '', index: -1 })
   const playing = useRef(null)
@@ -91,26 +135,24 @@ export function useVoice({ sound = 'normal', muted = false }) {
         if (!current.audio && time >= timing.duration) return end()
         current.frame = requestAnimationFrame(tick)
       }
-      const runSilently = () => {
+      const withoutRecording = (onDevice) => {
+        if (playing.current !== current || !current.audio) return
+        current.audio.onended = null
+        current.audio.onerror = null
         current.audio = null
         current.started = performance.now()
+        if (onDevice) speakOnDevice(text, level)
       }
 
       if (!silent && audio?.url) {
-        current.audio = new Audio(audio.url)
+        current.audio = audioFor(audio.url)
         current.audio.volume = VOLUME[level] ?? 1
         current.audio.playbackRate = PLAYBACK_RATE
         current.audio.onended = end
-        current.audio.onerror = runSilently
-        current.audio.play().catch(runSilently)
-      } else if (!silent && 'speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(text)
-        utterance.lang = 'en-US'
-        utterance.voice = deviceVoice(window.speechSynthesis.getVoices())
-        utterance.rate = PLAYBACK_RATE
-        utterance.pitch = 1.2
-        utterance.volume = VOLUME[level] ?? 1
-        window.speechSynthesis.speak(utterance)
+        current.audio.onerror = () => withoutRecording(true)
+        current.audio.play().catch((error) => withoutRecording(error?.name !== 'NotAllowedError'))
+      } else if (!silent) {
+        speakOnDevice(text, level)
       }
       current.frame = requestAnimationFrame(tick)
       current.safety = setTimeout(end, (timing.duration / PLAYBACK_RATE + SAFETY_SECONDS) * 1000)
