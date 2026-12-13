@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { ART } from '@/components/child/art.jsx'
 import { cx } from '@/utils/cx'
-import { Picture, useShake } from './parts.jsx'
+import { Picture, useChoice } from './parts.jsx'
 import { shuffle, useRound } from './use-round.js'
 import styles from './games.module.css'
 
@@ -9,8 +9,8 @@ export function TrainGame(props) {
   const { step } = props
   const round = useRound(props)
   const wagons = useMemo(() => shuffle(step.choices), [step.choices])
-  const [loaded, setLoaded] = useState(null)
-  const { shaking, shake, stop } = useShake()
+  const tap = useChoice(round, styles.empty)
+  const loaded = tap.picked
   const [before, after] = step.text.split('…')
   const word = loaded && !before.trim() ? `${loaded[0].toUpperCase()}${loaded.slice(1)}` : loaded
 
@@ -29,22 +29,9 @@ export function TrainGame(props) {
             <button
               key={choice}
               type="button"
-              className={cx(
-                styles.wagon,
-                shaking === choice && styles.shake,
-                loaded === choice && styles.empty,
-                round.hint && round.open && choice === step.answer && styles.hint
-              )}
-              onAnimationEnd={stop}
-              onClick={(event) => {
-                if (!round.open) return
-                if (choice !== step.answer) {
-                  shake(choice)
-                  return round.wrong(choice)
-                }
-                setLoaded(choice)
-                round.right(event.currentTarget, choice)
-              }}
+              className={cx(styles.wagon, tap.classFor(choice, choice === step.answer))}
+              onAnimationEnd={tap.stop}
+              onClick={(event) => tap.pick(event, choice, choice === step.answer)}
             >
               <img src={ART.wagon} alt="" draggable="false" />
               <span>{choice}</span>

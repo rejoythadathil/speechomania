@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { ART, StepArt } from '@/components/child/art.jsx'
 import { cx } from '@/utils/cx'
-import { useShake } from './parts.jsx'
+import { useChoice } from './parts.jsx'
 import { shuffle, useRound } from './use-round.js'
 import styles from './games.module.css'
 
@@ -13,8 +13,7 @@ export function BalloonsGame(props) {
       shuffle([step, ...shuffle(steps.filter((other) => other.word !== step.word)).slice(0, 1)]),
     [step, steps]
   )
-  const [popped, setPopped] = useState(null)
-  const { shaking, shake, stop } = useShake()
+  const tap = useChoice(round, styles.popped)
 
   return (
     <div className={styles.stage}>
@@ -27,24 +26,14 @@ export function BalloonsGame(props) {
             className={cx(
               styles.balloon,
               styles[`float${index}`],
-              popped === index && styles.popped,
-              shaking === index && styles.shake,
-              round.hint && round.open && option === step && styles.hint
+              tap.classFor(index, option === step)
             )}
-            onAnimationEnd={stop}
-            onClick={(event) => {
-              if (!round.open) return
-              if (option !== step) {
-                shake(index)
-                return round.wrong(option.word)
-              }
-              setPopped(index)
-              round.right(event.currentTarget, option.word)
-            }}
+            onAnimationEnd={tap.stop}
+            onClick={(event) => tap.pick(event, index, option === step, option.word)}
           >
             <img
               className={styles.balloonBody}
-              src={ART[popped === index ? 'pop' : 'balloon']}
+              src={ART[tap.picked === index ? 'pop' : 'balloon']}
               alt=""
               draggable="false"
             />
