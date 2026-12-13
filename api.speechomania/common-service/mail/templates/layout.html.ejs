@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title><%= subject %></title>
+  </head>
+  <body style="margin:0;padding:0;background:<%= brand.page %>;font-family:Arial,Helvetica,sans-serif;color:<%= brand.text %>;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:<%= brand.page %>;padding:24px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
+            <tr>
+              <td style="padding:0 4px 16px;font-size:20px;font-weight:bold;color:<%= brand.navy %>;">
+                <span style="color:<%= brand.blue %>;">&#9679;</span> Speechomania
+              </td>
+            </tr>
+            <tr>
+              <td style="background:#ffffff;border:1px solid <%= brand.line %>;border-radius:16px;padding:28px 24px;font-size:16px;line-height:1.6;">
+                <%- body %>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 4px 0;font-size:12px;line-height:1.5;color:<%= brand.muted %>;">
+                You get this email because you have a Speechomania account.<br />
+                Speechomania is a product of Autism Synergies.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
