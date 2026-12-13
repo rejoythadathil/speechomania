@@ -284,27 +284,27 @@ export function DashboardView() {
         }
         large
       />
-      <DataState loading={stats.loading && !data} error={stats.error} onRetry={stats.reload}>
-        {data ? (
-          <>
-            <Kpis data={data} role={user.role} />
-            {admin ? (
-              <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      {parent ? null : (
+        <>
+          <DataState loading={stats.loading && !data} error={stats.error} onRetry={stats.reload}>
+            {data ? <Kpis data={data} role={user.role} /> : null}
+          </DataState>
+          {admin ? (
+            <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+              <ConfiguredCharts />
+              {data ? <CaseloadPanel caseload={data.caseload} staleDays={data.stale_days} /> : null}
+            </div>
+          ) : (
+            <>
+              <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+                <FollowUp />
                 <ConfiguredCharts />
-                <CaseloadPanel caseload={data.caseload} staleDays={data.stale_days} />
               </div>
-            ) : (
-              <>
-                <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-                  <FollowUp />
-                  <ConfiguredCharts />
-                </div>
-                <MyChildren />
-              </>
-            )}
-          </>
-        ) : null}
-      </DataState>
+              <MyChildren />
+            </>
+          )}
+        </>
+      )}
       {parent ? <MyChildren /> : null}
     </>
   )
