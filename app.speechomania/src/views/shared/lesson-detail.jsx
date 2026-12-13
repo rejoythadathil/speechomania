@@ -1,7 +1,6 @@
 import {
   RiAddLine,
   RiArrowDownLine,
-  RiArrowLeftLine,
   RiArrowUpLine,
   RiCloseLine,
   RiDeleteBinLine,
@@ -16,7 +15,9 @@ import { Input } from '@/components/base/input/input'
 import { Switch } from '@/components/base/switch/switch'
 import { Textarea } from '@/components/base/textarea/textarea'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog.jsx'
+import { BackLink } from '@/components/shared/back-link.jsx'
 import { DataState } from '@/components/shared/data-state.jsx'
+import { DetailHeader } from '@/components/shared/detail-header.jsx'
 import { FormAlert } from '@/components/shared/form-alert.jsx'
 import { FormModal } from '@/components/shared/form-modal.jsx'
 import { ListFooter } from '@/components/shared/list-footer.jsx'
@@ -29,7 +30,6 @@ import { useAuth } from '@/hooks/use-auth.jsx'
 import { useResource } from '@/hooks/use-resource.js'
 import { useSubmit } from '@/hooks/use-submit.js'
 import { api } from '@/services/api.js'
-import { formatDate, formatDateTime } from '@/utils/format'
 import { Art } from '@/components/child/art.jsx'
 import { LessonPreview } from '@/views/child/preview-player.jsx'
 import { GamePanel, LinesPanel, PAIRS_PER_BOARD, StepsPanel } from './lesson-content.jsx'
@@ -432,76 +432,42 @@ export function LessonDetailView() {
 
   return (
     <>
-      <Link
-        to={user.role === 'parent' ? '/children' : '/lessons'}
-        className="inline-flex w-fit items-center gap-1.5 text-body-2-medium text-text-secondary hover:text-text-primary"
-      >
-        <RiArrowLeftLine className="size-4" aria-hidden />
+      <BackLink to={user.role === 'parent' ? '/children' : '/lessons'}>
         {user.role === 'parent' ? 'My children' : 'All lessons'}
-      </Link>
+      </BackLink>
       <DataState loading={lesson.loading && !data} error={lesson.error} onRetry={lesson.reload}>
         {data ? (
           <>
-            <header className="flex flex-wrap items-end justify-between gap-3">
-              <div className="flex flex-col gap-1">
-                <span className="text-caption-1-semibold tracking-wide text-accent-700 uppercase">
-                  Version {data.version}
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-display text-title-1-semibold text-text-primary">
-                    {data.title}
-                  </h1>
-                  <StatusChip value={data.status} />
-                </div>
-                <span className="text-body-2-regular text-text-secondary">
-                  Created by {data.created_by_name} on {formatDate(data.created_at)}
-                  {data.published_at
-                    ? ` · Published ${formatDateTime(data.published_at)} by ${data.published_by_name}`
-                    : ''}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {data.content.steps.length ? (
-                  <Button
-                    variant="secondary"
-                    leadingIcon={RiPlayLine}
-                    onClick={() => setPreviewing(true)}
-                  >
-                    Play preview
-                  </Button>
-                ) : null}
-                {isAdmin && data.status === 'draft' ? (
-                  <>
-                    <Button variant="secondary" onClick={() => setModal('delete')}>
-                      Delete draft
+            <DetailHeader
+              eyebrow={`Version ${data.version}`}
+              record={data}
+              actions={
+                <>
+                  {data.content.steps.length ? (
+                    <Button
+                      variant="secondary"
+                      leadingIcon={RiPlayLine}
+                      onClick={() => setPreviewing(true)}
+                    >
+                      Play preview
                     </Button>
-                    <Button onClick={() => setModal('publish')} disabled={dirty}>
-                      Publish
-                    </Button>
-                    {dirty ? (
-                      <span className="self-center text-body-2-regular text-text-tertiary">
-                        Save the draft to publish it
-                      </span>
-                    ) : null}
-                  </>
-                ) : null}
-                {isAdmin && data.status === 'archived' ? (
-                  <Button
-                    leadingIcon={RiGitBranchLine}
-                    onClick={() =>
-                      action('/draft', 'Editable copy created').catch((error) =>
-                        notify(error.message, { status: 'error' })
-                      )
-                    }
-                  >
-                    Make a new draft
-                  </Button>
-                ) : null}
-                {isAdmin && data.status === 'published' ? (
-                  <>
-                    <Button variant="secondary" onClick={() => setModal('archive')}>
-                      Archive
-                    </Button>
+                  ) : null}
+                  {isAdmin && data.status === 'draft' ? (
+                    <>
+                      <Button variant="secondary" onClick={() => setModal('delete')}>
+                        Delete draft
+                      </Button>
+                      <Button onClick={() => setModal('publish')} disabled={dirty}>
+                        Publish
+                      </Button>
+                      {dirty ? (
+                        <span className="self-center text-body-2-regular text-text-tertiary">
+                          Save the draft to publish it
+                        </span>
+                      ) : null}
+                    </>
+                  ) : null}
+                  {isAdmin && data.status === 'archived' ? (
                     <Button
                       leadingIcon={RiGitBranchLine}
                       onClick={() =>
@@ -510,15 +476,32 @@ export function LessonDetailView() {
                         )
                       }
                     >
-                      Edit lesson
+                      Make a new draft
                     </Button>
-                  </>
-                ) : null}
-                {user.role === 'mentor' ? (
-                  <Button onClick={() => setModal('request')}>Suggest a change</Button>
-                ) : null}
-              </div>
-            </header>
+                  ) : null}
+                  {isAdmin && data.status === 'published' ? (
+                    <>
+                      <Button variant="secondary" onClick={() => setModal('archive')}>
+                        Archive
+                      </Button>
+                      <Button
+                        leadingIcon={RiGitBranchLine}
+                        onClick={() =>
+                          action('/draft', 'Editable copy created').catch((error) =>
+                            notify(error.message, { status: 'error' })
+                          )
+                        }
+                      >
+                        Edit lesson
+                      </Button>
+                    </>
+                  ) : null}
+                  {user.role === 'mentor' ? (
+                    <Button onClick={() => setModal('request')}>Suggest a change</Button>
+                  ) : null}
+                </>
+              }
+            />
             <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
               <div className="flex min-w-0 flex-col gap-2.5">
                 <GamePanel lesson={data} />

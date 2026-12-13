@@ -1,5 +1,4 @@
 import {
-  RiArrowLeftLine,
   RiBookOpenLine,
   RiFilePdf2Line,
   RiLockLine,
@@ -16,6 +15,7 @@ import { Checkbox } from '@/components/base/checkbox/checkbox'
 import { Chip } from '@/components/base/badges/chip'
 import { Input } from '@/components/base/input/input'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog.jsx'
+import { BackLink } from '@/components/shared/back-link.jsx'
 import { DataState } from '@/components/shared/data-state.jsx'
 import { ExportButton } from '@/components/shared/export-button.jsx'
 import { EmptyState } from '@/components/shared/empty-state.jsx'
@@ -279,13 +279,7 @@ export function ChildDetailView() {
 
   return (
     <>
-      <Link
-        to="/children"
-        className="inline-flex w-fit items-center gap-1.5 text-body-2-medium text-text-secondary hover:text-text-primary"
-      >
-        <RiArrowLeftLine className="size-4" aria-hidden />
-        {user.role === 'admin' ? 'All children' : 'My children'}
-      </Link>
+      <BackLink to="/children">{user.role === 'admin' ? 'All children' : 'My children'}</BackLink>
       <DataState loading={child.loading && !data} error={child.error} onRetry={child.reload}>
         {data ? (
           <>
