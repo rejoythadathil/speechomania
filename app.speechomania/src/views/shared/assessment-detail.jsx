@@ -1,5 +1,5 @@
 import { RiPlayLine } from '@remixicon/react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/base/buttons/button'
 import { Input } from '@/components/base/input/input'
@@ -16,11 +16,16 @@ import { useAuth } from '@/hooks/use-auth.jsx'
 import { useResource } from '@/hooks/use-resource.js'
 import { useSubmit } from '@/hooks/use-submit.js'
 import { api } from '@/services/api.js'
-import { AssessmentPreview } from '@/views/child/preview-player.jsx'
 import { QuestionsEditor } from './assessment-builder.jsx'
 import { AssignPanel, ResultsSection } from './assessment-results.jsx'
 import { SettingsPanel } from './assessment-settings.jsx'
 import { StepCard } from './lesson-content.jsx'
+
+const AssessmentPreview = lazy(() =>
+  import('@/views/child/preview-player.jsx').then((module) => ({
+    default: module.AssessmentPreview
+  }))
+)
 
 const QUESTIONS_PER_PAGE = 10
 
@@ -232,7 +237,9 @@ export function AssessmentDetailView() {
             )}
 
             {previewing ? (
-              <AssessmentPreview assessment={data} onClose={() => setPreviewing(false)} />
+              <Suspense fallback={null}>
+                <AssessmentPreview assessment={data} onClose={() => setPreviewing(false)} />
+              </Suspense>
             ) : null}
             <ConfirmDialog
               isOpen={modal === 'publish'}
