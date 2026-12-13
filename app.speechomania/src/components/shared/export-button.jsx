@@ -1,7 +1,7 @@
 import { RiFileExcel2Line } from '@remixicon/react'
-import { useState } from 'react'
 import { Button } from '@/components/base/buttons/button'
 import { useToast } from '@/components/shared/toast.jsx'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { download } from '@/services/api.js'
 
 export function ExportButton({
@@ -13,18 +13,13 @@ export function ExportButton({
   iconOnly = false
 }) {
   const notify = useToast()
-  const [pending, setPending] = useState(false)
-
-  async function run() {
-    setPending(true)
+  const exporting = useSubmit(async () => {
     try {
       notify(`Downloaded ${await download(path, { query })}`)
     } catch (error) {
       notify(error.message, { status: 'error' })
-    } finally {
-      setPending(false)
     }
-  }
+  })
 
   return (
     <Button
@@ -34,10 +29,10 @@ export function ExportButton({
       iconOnly={iconOnly}
       aria-label={iconOnly ? label : undefined}
       title={iconOnly ? label : undefined}
-      onClick={run}
-      disabled={pending}
+      onClick={() => exporting.run()}
+      disabled={exporting.pending}
     >
-      {pending ? 'Preparing…' : label}
+      {exporting.pending ? 'Preparing…' : label}
     </Button>
   )
 }

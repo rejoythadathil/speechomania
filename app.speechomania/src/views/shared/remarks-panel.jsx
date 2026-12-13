@@ -15,34 +15,29 @@ import { UserAvatar } from '@/components/shared/user-avatar.jsx'
 import { useAuth } from '@/hooks/use-auth.jsx'
 import { useResource } from '@/hooks/use-resource.js'
 import { api } from '@/services/api.js'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { formatDateTime } from '@/utils/format'
 
 function Composer({ initial, onSubmit, onCancel, submitLabel }) {
   const [body, setBody] = useState(initial?.body ?? '')
   const [shared, setShared] = useState(initial ? initial.visibility === 'shared' : false)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
-
-  async function submit(event) {
-    event.preventDefault()
-    setPending(true)
-    setError(null)
-    try {
-      await onSubmit({ body, visibility: shared ? 'shared' : 'internal' })
-      if (!initial) {
-        setBody('')
-        setShared(false)
-      }
-    } catch (caught) {
-      setError(caught)
-    } finally {
-      setPending(false)
+  const save = useSubmit(async () => {
+    await onSubmit({ body, visibility: shared ? 'shared' : 'internal' })
+    if (!initial) {
+      setBody('')
+      setShared(false)
     }
-  }
+  })
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
-      <FormAlert error={error} />
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        save.run()
+      }}
+      className="flex flex-col gap-3"
+    >
+      <FormAlert error={save.error} />
       <Textarea
         label={initial ? 'Edit remark' : 'Add a remark'}
         placeholder="What did you notice today?"
@@ -63,8 +58,8 @@ function Composer({ initial, onSubmit, onCancel, submitLabel }) {
               Cancel
             </Button>
           ) : null}
-          <Button type="submit" size="small" disabled={pending || !body.trim()}>
-            {pending ? 'Saving…' : submitLabel}
+          <Button type="submit" size="small" disabled={save.pending || !body.trim()}>
+            {save.pending ? 'Saving…' : submitLabel}
           </Button>
         </div>
       </div>

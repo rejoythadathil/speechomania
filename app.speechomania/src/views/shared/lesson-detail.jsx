@@ -18,7 +18,7 @@ import { Textarea } from '@/components/base/textarea/textarea'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog.jsx'
 import { DataState } from '@/components/shared/data-state.jsx'
 import { FormAlert } from '@/components/shared/form-alert.jsx'
-import { Modal } from '@/components/shared/modal.jsx'
+import { FormModal } from '@/components/shared/form-modal.jsx'
 import { ListFooter } from '@/components/shared/list-footer.jsx'
 import { Panel } from '@/components/shared/panel.jsx'
 import { PicturePicker } from '@/components/shared/picture-picker.jsx'
@@ -27,6 +27,7 @@ import { StatusChip } from '@/components/shared/status-chip.jsx'
 import { useToast } from '@/components/shared/toast.jsx'
 import { useAuth } from '@/hooks/use-auth.jsx'
 import { useResource } from '@/hooks/use-resource.js'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { api } from '@/services/api.js'
 import { formatDate, formatDateTime } from '@/utils/format'
 import { Art } from '@/components/child/art.jsx'
@@ -99,8 +100,7 @@ function StepEditor({ lesson, onSaved, onDirty }) {
   const [title, setTitle] = useState(lesson.title)
   const [rounds, setRounds] = useState(lesson.content.rounds ?? null)
   const [steps, setSteps] = useState(() => withKeys(lesson.content.steps))
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
+  const submit = useSubmit((work) => work())
 
   const canAdd = player === 'story' || cards
   const pool = steps.filter((step) => step.text.trim()).length
@@ -138,41 +138,28 @@ function StepEditor({ lesson, onSaved, onDirty }) {
       return next
     })
 
-  async function save() {
+  async function persist() {
     const kept = steps.filter((step) => step.text.trim())
     const bare = cards ? kept.findIndex((step) => !step.art?.length) : -1
-    if (bare >= 0) {
-      setError(new Error(`Card ${bare + 1} needs a picture`))
-      return null
+    if (bare >= 0) throw new Error(`Card ${bare + 1} needs a picture`)
+    const { rounds: _rounds, ...rest } = lesson.content
+    const content = {
+      ...rest,
+      ...(rounds && rounds < limit ? { rounds } : {}),
+      steps: kept.map(({ key: _key, ...step }) => step)
     }
-    setPending(true)
-    setError(null)
-    try {
-      const { rounds: _rounds, ...rest } = lesson.content
-      const content = {
-        ...rest,
-        ...(rounds && rounds < limit ? { rounds } : {}),
-        steps: kept.map(({ key: _key, ...step }) => step)
-      }
-      const saved = await api(`/lessons/${lesson.id}`, {
-        method: 'PATCH',
-        body: { title, content }
-      })
-      adopt(saved)
-      return saved
-    } catch (caught) {
-      setError(caught)
-      return null
-    } finally {
-      setPending(false)
-    }
+    const saved = await api(`/lessons/${lesson.id}`, {
+      method: 'PATCH',
+      body: { title, content }
+    })
+    adopt(saved)
   }
 
-  async function recordVoice() {
-    if (dirty && !(await save())) return
-    setPending(true)
-    setError(null)
-    try {
+  const save = () => submit.run(persist)
+
+  const recordVoice = () =>
+    submit.run(async () => {
+      if (dirty) await persist()
       const voiced = await api(`/lessons/${lesson.id}/voice`, {
         method: 'POST',
         timeoutMs: 300000
@@ -183,12 +170,7 @@ function StepEditor({ lesson, onSaved, onDirty }) {
           ? `Voice recorded for ${voiced.voiced.lines} ${voiced.voiced.lines === 1 ? 'line' : 'lines'}`
           : 'Every line already has voice'
       )
-    } catch (caught) {
-      setError(caught)
-    } finally {
-      setPending(false)
-    }
-  }
+    })
 
   return (
     <Panel
@@ -200,17 +182,17 @@ function StepEditor({ lesson, onSaved, onDirty }) {
       }
       actions={
         <span className="flex gap-2">
-          <Button variant="secondary" onClick={recordVoice} disabled={pending}>
+          <Button variant="secondary" onClick={recordVoice} disabled={submit.pending}>
             Record voice
           </Button>
-          <Button onClick={save} disabled={pending || !dirty}>
-            {pending ? 'Saving…' : 'Save draft'}
+          <Button onClick={save} disabled={submit.pending || !dirty}>
+            {submit.pending ? 'Saving…' : 'Save draft'}
           </Button>
         </span>
       }
     >
       <div className="flex flex-col gap-3">
-        <FormAlert error={error} />
+        <FormAlert error={submit.error} />
         <Input label="Title" value={title} onChange={setTitle} isRequired />
         {player === 'story' ? null : (
           <SelectField
@@ -291,66 +273,48 @@ function RequestChangeModal({ lesson, isOpen, onOpenChange }) {
   const navigate = useNavigate()
   const [reason, setReason] = useState('')
   const [summary, setSummary] = useState('')
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
-
-  async function submit(event) {
-    event.preventDefault()
-    setPending(true)
-    setError(null)
-    try {
-      await api('/change-requests', {
-        method: 'POST',
-        body: { lesson_id: lesson.id, reason, proposed_change: { summary } }
-      })
-      notify('Suggestion sent to the admins')
-      navigate('/change-requests')
-    } catch (caught) {
-      setError(caught)
-      setPending(false)
-    }
-  }
+  const send = useSubmit(async () => {
+    await api('/change-requests', {
+      method: 'POST',
+      body: { lesson_id: lesson.id, reason, proposed_change: { summary } }
+    })
+    notify('Suggestion sent to the admins')
+    navigate('/change-requests')
+  })
 
   return (
-    <Modal
+    <FormModal
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title="Suggest a change"
       description={`${lesson.title} · v${lesson.version}. An admin will approve or reject it.`}
-      footer={
-        <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button type="submit" form="change-form" disabled={pending || !summary.trim()}>
-            {pending ? 'Sending…' : 'Send request'}
-          </Button>
-        </>
-      }
+      submit={send}
+      alert={send.error}
+      onSubmit={send.run}
+      submitLabel="Send request"
+      pendingLabel="Sending…"
+      canSubmit={Boolean(summary.trim())}
     >
-      <form id="change-form" onSubmit={submit} className="flex flex-col gap-4">
-        <FormAlert error={error} />
-        <Textarea
-          label="What should change?"
-          value={summary}
-          onChange={setSummary}
-          rows={3}
-          autoResize
-          maxLength={4000}
-          isRequired
-        />
-        <Textarea
-          label="Why?"
-          hint="Optional"
-          placeholder="What did you see with the children?"
-          value={reason}
-          onChange={setReason}
-          rows={3}
-          autoResize
-          maxLength={2000}
-        />
-      </form>
-    </Modal>
+      <Textarea
+        label="What should change?"
+        value={summary}
+        onChange={setSummary}
+        rows={3}
+        autoResize
+        maxLength={4000}
+        isRequired
+      />
+      <Textarea
+        label="Why?"
+        hint="Optional"
+        placeholder="What did you see with the children?"
+        value={reason}
+        onChange={setReason}
+        rows={3}
+        autoResize
+        maxLength={2000}
+      />
+    </FormModal>
   )
 }
 
@@ -361,22 +325,17 @@ const QUESTION_OPTIONS = [3, 5, 10].map((count) => ({
 
 function FlowPanel({ lesson, editable, onChanged }) {
   const notify = useToast()
-  const [pending, setPending] = useState(false)
-  const player = lesson.content.player ?? 'story'
-  const story = player === 'story'
-  const after = lesson.content.after
-
-  async function save(check) {
-    setPending(true)
+  const { run: save, pending } = useSubmit(async (check) => {
     try {
       onChanged(await api(`/lessons/${lesson.id}/check`, { method: 'PATCH', body: check }))
       notify(check.enabled ? 'Questions at the end are on' : 'Questions at the end are off')
     } catch (error) {
       notify(error.message, { status: 'error' })
-    } finally {
-      setPending(false)
     }
-  }
+  })
+  const player = lesson.content.player ?? 'story'
+  const story = player === 'story'
+  const after = lesson.content.after
 
   return (
     <Panel title="Lesson flow" description="What a child goes through, in order">

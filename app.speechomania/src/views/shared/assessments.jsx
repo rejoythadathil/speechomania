@@ -13,9 +13,8 @@ import {
 } from '@/components/base/table/table'
 import { DataState } from '@/components/shared/data-state.jsx'
 import { EmptyState } from '@/components/shared/empty-state.jsx'
-import { FormAlert } from '@/components/shared/form-alert.jsx'
+import { FormModal } from '@/components/shared/form-modal.jsx'
 import { ListFooter } from '@/components/shared/list-footer.jsx'
-import { Modal } from '@/components/shared/modal.jsx'
 import { PageHeader } from '@/components/shared/page-header.jsx'
 import { Panel } from '@/components/shared/panel.jsx'
 import { SelectField } from '@/components/shared/select-field.jsx'
@@ -24,7 +23,8 @@ import { useAuth } from '@/hooks/use-auth.jsx'
 import { useDebounced } from '@/hooks/use-debounced.js'
 import { usePageParams } from '@/hooks/use-page-params.js'
 import { useResource } from '@/hooks/use-resource.js'
-import { api, fieldErrors } from '@/services/api.js'
+import { api } from '@/services/api.js'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { formatDate } from '@/utils/format'
 
 const STATUS_OPTIONS = [
@@ -39,53 +39,33 @@ const MENTOR_OPTIONS = STATUS_OPTIONS.filter((option) => option.id !== 'draft')
 function NewAssessmentModal({ isOpen, onOpenChange }) {
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
-  const errors = fieldErrors(error)
-
-  async function submit(event) {
-    event.preventDefault()
-    setPending(true)
-    setError(null)
-    try {
-      const assessment = await api('/assessments', { method: 'POST', body: { title } })
-      navigate(`/assessments/${assessment.id}`)
-    } catch (caught) {
-      setError(caught)
-      setPending(false)
-    }
-  }
+  const create = useSubmit(async () => {
+    const assessment = await api('/assessments', { method: 'POST', body: { title } })
+    navigate(`/assessments/${assessment.id}`)
+  })
 
   return (
-    <Modal
+    <FormModal
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title="New assessment"
       description="It starts as a draft. Pick questions from lessons, set the scoring, then publish it."
-      footer={
-        <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button type="submit" form="assessment-form" disabled={pending || !title.trim()}>
-            {pending ? 'Creating…' : 'Create draft'}
-          </Button>
-        </>
-      }
+      submit={create}
+      onSubmit={create.run}
+      submitLabel="Create draft"
+      pendingLabel="Creating…"
+      canSubmit={Boolean(title.trim())}
     >
-      <form id="assessment-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <FormAlert error={error && !Object.keys(errors).length ? error : null} />
-        <Input
-          label="Title"
-          value={title}
-          autoFocus
-          isRequired
-          onChange={setTitle}
-          isInvalid={Boolean(errors.title)}
-          hint={errors.title}
-        />
-      </form>
-    </Modal>
+      <Input
+        label="Title"
+        value={title}
+        autoFocus
+        isRequired
+        onChange={setTitle}
+        isInvalid={Boolean(create.errors.title)}
+        hint={create.errors.title}
+      />
+    </FormModal>
   )
 }
 

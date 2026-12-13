@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { cx } from '@/utils/cx'
 import { NextIcon } from './child-icons.jsx'
 import styles from './child.module.css'
@@ -84,25 +85,23 @@ const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫']
 
 function PinPad({ onUnlock }) {
   const [pin, setPin] = useState('')
-  const [error, setError] = useState('')
-  const [pending, setPending] = useState(false)
-
-  async function press(key) {
-    if (pending || !key) return
-    if (key === '⌫') return setPin((value) => value.slice(0, -1))
-    const next = `${pin}${key}`.slice(0, 4)
-    setPin(next)
-    setError('')
-    if (next.length < 4) return
-    setPending(true)
+  const unlock = useSubmit(async (next) => {
     try {
       await onUnlock(next)
     } catch (caught) {
-      setError(caught.message)
       setPin('')
-    } finally {
-      setPending(false)
+      throw caught
     }
+  })
+
+  function press(key) {
+    if (unlock.pending || !key) return
+    if (key === '⌫') return setPin((value) => value.slice(0, -1))
+    const next = `${pin}${key}`.slice(0, 4)
+    setPin(next)
+    unlock.setError(null)
+    if (next.length < 4) return
+    unlock.run(next)
   }
 
   return (
@@ -131,7 +130,7 @@ function PinPad({ onUnlock }) {
         )}
       </div>
       <span className={styles.error} role="alert">
-        {error}
+        {unlock.error?.message}
       </span>
     </>
   )

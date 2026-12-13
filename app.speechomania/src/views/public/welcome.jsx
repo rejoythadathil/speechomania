@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { homeFor, useAuth } from '@/hooks/use-auth.jsx'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { cx } from '@/utils/cx'
 import base from './landing.module.css'
 import { PublicHeader } from './public-header.jsx'
@@ -10,25 +11,19 @@ export function WelcomeView() {
   const auth = useAuth()
   const [name, setName] = useState('')
   const [consent, setConsent] = useState(false)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
+  const start = useSubmit(() => auth.signUp(name.trim()))
+  const { setError } = start
+  const error = start.error?.message
 
   if (auth.status === 'loading') return null
   if (auth.status !== 'new')
     return <Navigate to={auth.status === 'signed-in' ? homeFor(auth) : '/login'} replace />
 
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault()
-    if (!name.trim()) return setError('Enter your child’s name or nickname.')
-    if (!consent) return setError('Tick the box to agree before you start.')
-    setPending(true)
-    setError(null)
-    try {
-      await auth.signUp(name.trim())
-    } catch (caught) {
-      setError(caught.message)
-      setPending(false)
-    }
+    if (!name.trim()) return setError(new Error('Enter your child’s name or nickname.'))
+    if (!consent) return setError(new Error('Tick the box to agree before you start.'))
+    start.run()
   }
 
   return (
@@ -92,9 +87,9 @@ export function WelcomeView() {
             <button
               type="submit"
               className={cx(base.btn, base.primary, styles.grow)}
-              disabled={pending}
+              disabled={start.pending}
             >
-              {pending ? 'Getting ready…' : 'Start learning'}
+              {start.pending ? 'Getting ready…' : 'Start learning'}
             </button>
           </div>
         </form>

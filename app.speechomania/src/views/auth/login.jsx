@@ -6,6 +6,7 @@ import { Input } from '@/components/base/input/input'
 import { BrandMark } from '@/components/shared/brand-mark.jsx'
 import { FormAlert } from '@/components/shared/form-alert.jsx'
 import { homeFor, useAuth } from '@/hooks/use-auth.jsx'
+import { useSubmit } from '@/hooks/use-submit.js'
 import googleLogo from '@/assets/brands/google.svg'
 import styles from './login.module.css'
 
@@ -34,50 +35,33 @@ export function LoginView() {
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
+  const signIn = useSubmit(async (attempt) => {
+    setNotice(null)
+    try {
+      await attempt()
+    } catch (caught) {
+      if (QUIET.includes(caught.code)) return
+      throw { message: SIGN_IN_ERRORS[caught.code] ?? 'We could not sign you in. Try again.' }
+    }
+  })
 
   if (auth.status === 'new') return <Navigate to={homeFor(auth)} replace />
   if (auth.status === 'signed-in')
     return <Navigate to={sameApp(location.state?.from) ?? homeFor(auth)} replace />
 
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault()
-    setPending(true)
-    setError(null)
-    setNotice(null)
-    try {
-      await auth.signIn(email.trim(), password)
-    } catch (caught) {
-      setError({ message: SIGN_IN_ERRORS[caught.code] ?? 'We could not sign you in. Try again.' })
-    } finally {
-      setPending(false)
-    }
-  }
-
-  async function google() {
-    setPending(true)
-    setError(null)
-    setNotice(null)
-    try {
-      await auth.signInWithGoogle()
-    } catch (caught) {
-      if (!QUIET.includes(caught.code)) {
-        setError({ message: SIGN_IN_ERRORS[caught.code] ?? 'We could not sign you in. Try again.' })
-      }
-    } finally {
-      setPending(false)
-    }
+    signIn.run(() => auth.signIn(email.trim(), password))
   }
 
   async function reset() {
     if (!email.trim()) {
-      setError({ message: 'Enter your email first, then choose “Forgot password”.' })
+      signIn.setError({ message: 'Enter your email first, then choose “Forgot password”.' })
       return
     }
     await auth.resetPassword(email.trim()).catch(() => null)
-    setError(null)
+    signIn.setError(null)
     setNotice('If that email has an account, a reset link is on its way.')
   }
 
@@ -97,7 +81,7 @@ export function LoginView() {
               Use the email Speechomania invited you with.
             </p>
           </div>
-          <FormAlert error={error ?? (auth.error ? { message: auth.error } : null)} />
+          <FormAlert error={signIn.error ?? (auth.error ? { message: auth.error } : null)} />
           {notice ? (
             <p
               role="status"
@@ -106,7 +90,11 @@ export function LoginView() {
               {notice}
             </p>
           ) : null}
-          <Button variant="secondary" onClick={google} disabled={pending}>
+          <Button
+            variant="secondary"
+            onClick={() => signIn.run(() => auth.signInWithGoogle())}
+            disabled={signIn.pending}
+          >
             <img src={googleLogo} alt="" width={18} height={18} className="mr-2" />
             Continue with Google
           </Button>
@@ -129,8 +117,8 @@ export function LoginView() {
             onChange={setPassword}
             isRequired
           />
-          <Button type="submit" disabled={pending || !email || !password}>
-            {pending ? 'Signing in…' : 'Sign in'}
+          <Button type="submit" disabled={signIn.pending || !email || !password}>
+            {signIn.pending ? 'Signing in…' : 'Sign in'}
           </Button>
           <LinkButton
             variant="secondary"
