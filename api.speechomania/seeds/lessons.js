@@ -3092,7 +3092,96 @@ const soundLessons = SOUNDS.flatMap((sound) =>
   )
 )
 
+const boyVerbs = [
+  ['jumping', 'jumping'],
+  ['sitting', 'boy-sitting'],
+  ['eating', 'eating'],
+  ['standing', 'boy-standing'],
+  ['running', 'boy-running'],
+  ['walking', 'boy-walking'],
+  ['sleeping', 'boy-sleeping'],
+  ['reading', 'reading'],
+  ['writing', 'boy-writing'],
+  ['drinking', 'boy-drinking'],
+  ['swimming', 'boy-swimming'],
+  ['cycling', 'boy-cycling'],
+  ['singing', 'boy-singing'],
+  ['dancing', 'boy-dancing'],
+  ['clapping', 'boy-clapping'],
+  ['waving', 'waving']
+]
+const boyFoods = [
+  ['cupcake', 'boy-eating-cupcake'],
+  ['dosa', 'boy-eating-dosa'],
+  ['ice cream', 'boy-eating-ice-cream'],
+  ['idli', 'boy-eating-idli'],
+  ['banana', 'boy-eating-banana'],
+  ['apple', 'boy-eating-apple'],
+  ['biscuit', 'boy-eating-biscuit'],
+  ['sandwich', 'boy-eating-sandwich'],
+  ['samosa', 'boy-eating-samosa'],
+  ['mango', 'boy-eating-mango'],
+  ['laddoo', 'boy-eating-laddoo'],
+  ['chapati', 'boy-eating-chapati'],
+  ['orange', 'boy-eating-orange'],
+  ['carrot', 'boy-eating-carrot'],
+  ['egg', 'boy-eating-egg'],
+  ['vada', 'boy-eating-vada']
+]
+const sentenceCards = (intro, rows) => ({ ...cards(rows), lines: { ...play, intro: line(intro) } })
+const verbCards = sentenceCards(
+  'Look at the boy. Listen to the action word.',
+  boyVerbs.map(([word, art]) => card(`${cap(word)}.`, [art], [word]))
+)
+const boyIsCards = sentenceCards(
+  'Listen to what the boy is doing.',
+  boyVerbs.map(([word, art]) => card(`Boy is ${word}.`, [art], [word]))
+)
+const theBoyIsCards = sentenceCards(
+  'Listen to the whole sentence.',
+  boyVerbs.map(([word, art]) =>
+    card(`The boy is ${word}.`, [art], ['the', word], { colours: ['green', 'blue'] })
+  )
+)
+const eatingCards = sentenceCards(
+  'The boy is eating. Listen to what he is eating.',
+  boyFoods.map(([food, art]) =>
+    card(
+      `The boy is eating ${article(food)} ${food}.`,
+      [art],
+      [article(food), ...food.split(' ')],
+      {
+        colours: [articleColour[article(food)], ...food.split(' ').map(() => 'blue')]
+      }
+    )
+  )
+)
+const buildingSentences = [
+  ['building-sentences-cards', 'Building sentences, level 1: action words', verbCards, 'draft'],
+  [
+    'building-sentences-boy-is',
+    'Building sentences, level 2: boy is',
+    { ...boyIsCards, after: 'building-sentences-cards' },
+    'draft'
+  ],
+  [
+    'building-sentences-the',
+    'Building sentences, level 3: the boy is',
+    { ...theBoyIsCards, after: 'building-sentences-boy-is' },
+    'draft'
+  ],
+  [
+    'building-sentences',
+    'Building sentences, level 4: what is he eating?',
+    { ...eatingCards, after: 'building-sentences-the' },
+    'draft'
+  ]
+]
+
 const LEVELS = {
+  'building-sentences': 'indigo',
+  'building-sentences-boy-is': 'indigo',
+  'building-sentences-the': 'indigo',
   'action-words': 'indigo',
   feelings: 'indigo',
   'objects-by-use': 'indigo',
@@ -3370,6 +3459,7 @@ const LESSON_LIST = [
     'published'
   ),
   ...soundLessons,
+  ...buildingSentences,
   [
     'morning-routine',
     'My morning routine',

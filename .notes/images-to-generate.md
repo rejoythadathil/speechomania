@@ -1,6 +1,7 @@
 # Images to generate
 
 Status (2026-11-22):
+- **Waiting since 2026-12-13: Sheets BS-1, BS-2 and BS-3** (28 pictures) for Building sentences. The four lessons are written as drafts and stay unpublished until these are in.
 - **Done 2026-11-22: Sheets Q, R, S, T and V** (50 pictures) are in the app.
 - **Done 2026-11-23: Sheet Y** (2 pictures): up and down as clear body poses (balloon above, ball on the grass); down is scaled to match the boy in up.
 - **Done 2026-11-23: Sheet X** (one sheet, 19 pictures). It replaces Sheets U and W and the two Sheet R redos: the 12 places (the market looks like a market, the playground shows swings), the hen, a plain bat, proud, excited and calm, and new "shy" and "down" pictures.
@@ -14,6 +15,36 @@ Status (2026-11-22):
 The names under each block are what each picture becomes, in grid order. They're for slicing, not for Gemini. I cut each sheet with `.notes/tools/slice-sprites.py`, swap the emoji out in the lessons, and show you every lesson locally before anything is merged.
 
 Three names are new on purpose, because the old ones are also button or tip icons in the app: `happy` replaces `smiling`, `stop-hand` replaces `raised-hand`, and `door`/`door-open` replace `locked`/`open` in Opposites. The lessons will point at the new names, so the Parent lock and the how-to-play tips don't change.
+
+## Building sentences: Sheets BS-1, BS-2 and BS-3 (requested 2026-12-13)
+Used in: Building sentences, levels 1 to 4. Every picture is the same boy as the existing `eating`, `jumping`, `reading` and `waving` pictures, so only the action or the food changes from card to card. Save them as `sheet-bs1.png`, `sheet-bs2.png` and `sheet-bs3.png` in `images-generated/new-spirite/`.
+
+### Sheet BS-1: the boy's actions (12)
+```text
+A sprite sheet of 12 items, the same boy in every picture (warm brown skin, short black hair, round friendly face, light blue T-shirt, dark blue shorts, white socks, brown shoes), full body, the same size, each doing one action: 1) sitting on a small wooden chair, hands resting on his knees, 2) standing straight with his arms by his sides, smiling, 3) running, one leg forward, arms swinging, 4) walking slowly, one foot in front of the other, 5) sleeping in a small bed with a blue blanket, eyes closed, 6) writing with a pencil at a small desk, 7) drinking water from a clear glass, 8) swimming in a small patch of blue water, head and arms above the water, 9) cycling on a small green bicycle, 10) singing with his mouth open and two music notes beside him, 11) dancing with one arm up and one knee lifted, 12) clapping his hands in front of his chest, with small motion lines by his hands.
+
+Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 4 columns and 3 rows, in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
+```
+
+Names in order: boy-sitting, boy-standing, boy-running, boy-walking, boy-sleeping, boy-writing, boy-drinking, boy-swimming, boy-cycling, boy-singing, boy-dancing, boy-clapping
+
+### Sheet BS-2: the boy eating (12)
+```text
+A sprite sheet of 12 items, the same boy in every picture (warm brown skin, short black hair, round friendly face, light blue T-shirt, dark blue shorts, white socks, brown shoes), full body, the same size, each time sitting on a small wooden stool and eating one food, holding it near his mouth with a happy face. The food must be big and easy to see: 1) a cupcake with pink icing, 2) a golden crispy dosa on a steel plate, tearing off a piece with his hand, 3) an ice cream cone with one scoop, 4) two round white idlis on a steel plate, holding one idli, 5) a yellow banana, half peeled, 6) a red apple with one bite taken, 7) a round brown biscuit, 8) a triangle sandwich, 9) a golden triangle samosa, 10) a ripe yellow mango, 11) a round orange laddoo sweet, 12) a round flat chapati, tearing off a piece.
+
+Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 4 columns and 3 rows, in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
+```
+
+Names in order: boy-eating-cupcake, boy-eating-dosa, boy-eating-ice-cream, boy-eating-idli, boy-eating-banana, boy-eating-apple, boy-eating-biscuit, boy-eating-sandwich, boy-eating-samosa, boy-eating-mango, boy-eating-laddoo, boy-eating-chapati
+
+### Sheet BS-3: the boy eating, four more (4)
+```text
+A sprite sheet of 4 items, the same boy in every picture (warm brown skin, short black hair, round friendly face, light blue T-shirt, dark blue shorts, white socks, brown shoes), full body, the same size, each time sitting on a small wooden stool and eating one food, holding it near his mouth with a happy face. The food must be big and easy to see: 1) a peeled orange, holding one orange segment, 2) an orange carrot with green leaves, 3) a peeled white boiled egg, 4) a brown medu vada shaped like a ring.
+
+Cute 2D cartoon sticker illustrations for a calm learning app for young autistic children, matching one consistent set: soft rounded shapes, a clean dark-brown outline of even thickness, bright but gentle flat colours with one soft shade, simple friendly faces with round eyes, no scary or realistic details. Arrange the items in a grid of 4 columns and 1 rows, in exactly the order listed (left to right, then top to bottom), each item centred in its cell with lots of empty space around it. Items must not touch or overlap, and each item is one single connected object. Plain pure white background (#FFFFFF), no ground shadows, no frames, no text, no letters, no numbers, no watermark. People are friendly children or adults with warm brown skin and black hair.
+```
+
+Names in order: boy-eating-orange, boy-eating-carrot, boy-eating-egg, boy-eating-vada
 
 ## Sheet Y: Up and down
 Used in: Opposites (cards and Memory cards). Save it as `sheet-y.png`.
