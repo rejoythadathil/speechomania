@@ -19,33 +19,43 @@ export function useShake() {
   return { shaking, shake: setShaking, stop: () => setShaking(null) }
 }
 
-export function WordChoices({ choices, answer, round, className, label = (choice) => choice }) {
-  const order = useMemo(() => shuffle(choices), [choices])
+export function useChoice(round, rightClass = styles.right) {
   const [picked, setPicked] = useState(null)
   const { shaking, shake, stop } = useShake()
+  return {
+    picked,
+    stop,
+    classFor: (id, isAnswer) =>
+      cx(
+        picked === id && rightClass,
+        shaking === id && styles.shake,
+        round.hint && round.open && isAnswer && styles.hint
+      ),
+    pick(event, id, isAnswer, spoken = id) {
+      if (!round.open) return
+      if (!isAnswer) {
+        shake(id)
+        return round.wrong(spoken)
+      }
+      setPicked(id)
+      round.right(event.currentTarget, spoken)
+    }
+  }
+}
+
+export function WordChoices({ choices, answer, round, className, label = (choice) => choice }) {
+  const order = useMemo(() => shuffle(choices), [choices])
+  const tap = useChoice(round)
   return (
     <div className={cx(styles.choices, className)}>
       {order.map((choice) => (
         <button
           key={choice}
           type="button"
-          className={cx(
-            styles.chip,
-            picked === choice && styles.right,
-            shaking === choice && styles.shake,
-            round.hint && round.open && choice === answer && styles.hint
-          )}
-          disabled={!round.open && picked !== choice}
-          onAnimationEnd={stop}
-          onClick={(event) => {
-            if (!round.open) return
-            if (choice !== answer) {
-              shake(choice)
-              return round.wrong(choice)
-            }
-            setPicked(choice)
-            round.right(event.currentTarget, choice)
-          }}
+          className={cx(styles.chip, tap.classFor(choice, choice === answer))}
+          disabled={!round.open && tap.picked !== choice}
+          onAnimationEnd={tap.stop}
+          onClick={(event) => tap.pick(event, choice, choice === answer)}
         >
           {label(choice)}
         </button>

@@ -1,7 +1,6 @@
-import { useState } from 'react'
 import { ACTION_ART, ART } from '@/components/child/art.jsx'
 import { cx } from '@/utils/cx'
-import { useShake } from './parts.jsx'
+import { useChoice } from './parts.jsx'
 import { useRound } from './use-round.js'
 import styles from './games.module.css'
 
@@ -10,8 +9,7 @@ const NAMES = { swimmer: 'big boy' }
 export function PickGame(props) {
   const { page, step, contrast } = props
   const round = useRound(props)
-  const [picked, setPicked] = useState(null)
-  const { shaking, shake, stop } = useShake()
+  const tap = useChoice(round)
   const other = step.choices.find((id) => id !== step.answer)
   const order = page.side === 'left' ? [step.answer, other] : [other, step.answer]
   const revealed = round.phase !== 'asking'
@@ -24,22 +22,9 @@ export function PickGame(props) {
             key={id}
             type="button"
             aria-label={`The ${id}`}
-            className={cx(
-              styles.animal,
-              picked === id && styles.right,
-              shaking === id && styles.shake,
-              round.hint && round.open && id === step.answer && styles.hint
-            )}
-            onAnimationEnd={stop}
-            onClick={(event) => {
-              if (!round.open) return
-              if (id !== step.answer) {
-                shake(id)
-                return round.wrong(id)
-              }
-              setPicked(id)
-              round.right(event.currentTarget, id)
-            }}
+            className={cx(styles.animal, tap.classFor(id, id === step.answer))}
+            onAnimationEnd={tap.stop}
+            onClick={(event) => tap.pick(event, id, id === step.answer)}
           >
             <img src={ART[id]} alt="" draggable="false" />
             <span className={styles.animalName}>{NAMES[id] ?? id}</span>
