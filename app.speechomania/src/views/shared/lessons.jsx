@@ -13,8 +13,7 @@ import {
 } from '@/components/base/table/table'
 import { DataState } from '@/components/shared/data-state.jsx'
 import { EmptyState } from '@/components/shared/empty-state.jsx'
-import { FormAlert } from '@/components/shared/form-alert.jsx'
-import { Modal } from '@/components/shared/modal.jsx'
+import { FormModal } from '@/components/shared/form-modal.jsx'
 import { ListFooter } from '@/components/shared/list-footer.jsx'
 import { PageHeader } from '@/components/shared/page-header.jsx'
 import { Panel } from '@/components/shared/panel.jsx'
@@ -24,7 +23,8 @@ import { useAuth } from '@/hooks/use-auth.jsx'
 import { useDebounced } from '@/hooks/use-debounced.js'
 import { usePageParams } from '@/hooks/use-page-params.js'
 import { useResource } from '@/hooks/use-resource.js'
-import { api, fieldErrors } from '@/services/api.js'
+import { api } from '@/services/api.js'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { GameTag } from './lesson-content.jsx'
 import { formatDate } from '@/utils/format'
 import { LEVELS, levelOf } from '@/utils/levels'
@@ -49,70 +49,51 @@ function NewLessonModal({ isOpen, onOpenChange }) {
   const [title, setTitle] = useState('')
   const [slug, setSlug] = useState('')
   const [slugTouched, setSlugTouched] = useState(false)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
-  const errors = fieldErrors(error)
-
-  async function submit(event) {
-    event.preventDefault()
-    setPending(true)
-    setError(null)
-    try {
-      const lesson = await api('/lessons', { method: 'POST', body: { title, slug } })
-      navigate(`/lessons/${lesson.id}`)
-    } catch (caught) {
-      setError(caught)
-      setPending(false)
-    }
-  }
+  const create = useSubmit(async () => {
+    const lesson = await api('/lessons', { method: 'POST', body: { title, slug } })
+    navigate(`/lessons/${lesson.id}`)
+  })
+  const errors = create.errors
 
   return (
-    <Modal
+    <FormModal
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title="New lesson"
       description="It starts as a draft. Add steps, then publish it."
-      footer={
-        <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button type="submit" form="lesson-form" disabled={pending || !title || !slug}>
-            {pending ? 'Creating…' : 'Create draft'}
-          </Button>
-        </>
-      }
+      submit={create}
+      onSubmit={create.run}
+      submitLabel="Create draft"
+      pendingLabel="Creating…"
+      canSubmit={Boolean(title && slug)}
     >
-      <form id="lesson-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <FormAlert error={error && !Object.keys(errors).length ? error : null} />
-        <Input
-          label="Title"
-          value={title}
-          autoFocus
-          isRequired
-          onChange={(value) => {
-            setTitle(value)
-            if (!slugTouched) setSlug(slugify(value))
-          }}
-          isInvalid={Boolean(errors.title)}
-          hint={errors.title}
-        />
-        <Input
-          label="Short name"
-          value={slug}
-          isRequired
-          onChange={(value) => {
-            setSlugTouched(true)
-            setSlug(value)
-          }}
-          isInvalid={Boolean(errors.slug)}
-          hint={
-            errors.slug ??
-            'Used to link versions of the same lesson. Lowercase letters, numbers and hyphens.'
-          }
-        />
-      </form>
-    </Modal>
+      <Input
+        label="Title"
+        value={title}
+        autoFocus
+        isRequired
+        onChange={(value) => {
+          setTitle(value)
+          if (!slugTouched) setSlug(slugify(value))
+        }}
+        isInvalid={Boolean(errors.title)}
+        hint={errors.title}
+      />
+      <Input
+        label="Short name"
+        value={slug}
+        isRequired
+        onChange={(value) => {
+          setSlugTouched(true)
+          setSlug(value)
+        }}
+        isInvalid={Boolean(errors.slug)}
+        hint={
+          errors.slug ??
+          'Used to link versions of the same lesson. Lowercase letters, numbers and hyphens.'
+        }
+      />
+    </FormModal>
   )
 }
 

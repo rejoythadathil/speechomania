@@ -30,7 +30,8 @@ import { useToast } from '@/components/shared/toast.jsx'
 import { useAuth } from '@/hooks/use-auth.jsx'
 import { useDebounced } from '@/hooks/use-debounced.js'
 import { useResource } from '@/hooks/use-resource.js'
-import { api, fieldErrors } from '@/services/api.js'
+import { api } from '@/services/api.js'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { age, formatDate, initials, titleCase } from '@/utils/format'
 import { ChildFormModal } from './child-form.jsx'
 import { ChildAssessmentsPanel } from './child-assessments.jsx'
@@ -64,26 +65,15 @@ function Detail({ label, children }) {
 
 function MentorModal({ child, isOpen, onOpenChange, onSaved }) {
   const [mentorId, setMentorId] = useState(child.mentor_id ?? 'none')
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
-
-  async function save() {
-    setPending(true)
-    setError(null)
-    try {
-      onSaved(
-        await api(`/children/${child.id}/mentor`, {
-          method: 'PUT',
-          body: { mentor_id: mentorId === 'none' ? null : mentorId }
-        })
-      )
-      onOpenChange(false)
-    } catch (caught) {
-      setError(caught)
-    } finally {
-      setPending(false)
-    }
-  }
+  const save = useSubmit(async () => {
+    onSaved(
+      await api(`/children/${child.id}/mentor`, {
+        method: 'PUT',
+        body: { mentor_id: mentorId === 'none' ? null : mentorId }
+      })
+    )
+    onOpenChange(false)
+  })
 
   return (
     <Modal
@@ -96,13 +86,13 @@ function MentorModal({ child, isOpen, onOpenChange, onSaved }) {
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={save} disabled={pending}>
-            {pending ? 'Saving…' : 'Save'}
+          <Button onClick={() => save.run()} disabled={save.pending}>
+            {save.pending ? 'Saving…' : 'Save'}
           </Button>
         </>
       }
     >
-      <FormAlert error={error} />
+      <FormAlert error={save.error} />
       <PersonPicker
         label="Mentor"
         role="mentor"
@@ -138,8 +128,6 @@ function LessonsModal({ child, isOpen, onOpenChange, onSaved }) {
     page,
     page_size: 10
   })
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
   const shown = lessons.data?.items ?? []
 
   function toggle(slug, on) {
@@ -151,23 +139,15 @@ function LessonsModal({ child, isOpen, onOpenChange, onSaved }) {
     })
   }
 
-  async function save() {
-    setPending(true)
-    setError(null)
-    try {
-      onSaved(
-        await api(`/children/${child.id}/lessons`, {
-          method: 'PUT',
-          body: { slugs: [...selected] }
-        })
-      )
-      onOpenChange(false)
-    } catch (caught) {
-      setError(caught)
-    } finally {
-      setPending(false)
-    }
-  }
+  const save = useSubmit(async () => {
+    onSaved(
+      await api(`/children/${child.id}/lessons`, {
+        method: 'PUT',
+        body: { slugs: [...selected] }
+      })
+    )
+    onOpenChange(false)
+  })
 
   return (
     <Modal
@@ -180,13 +160,13 @@ function LessonsModal({ child, isOpen, onOpenChange, onSaved }) {
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={save} disabled={pending || !lessons.data}>
-            {pending ? 'Saving…' : 'Save lessons'}
+          <Button onClick={() => save.run()} disabled={save.pending || !lessons.data}>
+            {save.pending ? 'Saving…' : 'Save lessons'}
           </Button>
         </>
       }
     >
-      <FormAlert error={error} />
+      <FormAlert error={save.error} />
       <Input
         aria-label="Search lessons"
         placeholder="Search lessons"
@@ -230,22 +210,10 @@ function LessonsModal({ child, isOpen, onOpenChange, onSaved }) {
 
 function PinModal({ child, isOpen, onOpenChange, onSaved }) {
   const [pin, setPin] = useState('')
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
-  const errors = fieldErrors(error)
-
-  async function save(value) {
-    setPending(true)
-    setError(null)
-    try {
-      onSaved(await api(`/children/${child.id}`, { method: 'PATCH', body: { pin: value } }))
-      onOpenChange(false)
-    } catch (caught) {
-      setError(caught)
-    } finally {
-      setPending(false)
-    }
-  }
+  const save = useSubmit(async (value) => {
+    onSaved(await api(`/children/${child.id}`, { method: 'PATCH', body: { pin: value } }))
+    onOpenChange(false)
+  })
 
   return (
     <Modal
@@ -256,20 +224,20 @@ function PinModal({ child, isOpen, onOpenChange, onSaved }) {
       footer={
         <>
           {child.has_pin ? (
-            <Button variant="secondary" onClick={() => save(null)} disabled={pending}>
+            <Button variant="secondary" onClick={() => save.run(null)} disabled={save.pending}>
               Remove PIN
             </Button>
           ) : null}
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={() => save(pin)} disabled={pending || pin.length !== 4}>
-            {pending ? 'Saving…' : 'Save PIN'}
+          <Button onClick={() => save.run(pin)} disabled={save.pending || pin.length !== 4}>
+            {save.pending ? 'Saving…' : 'Save PIN'}
           </Button>
         </>
       }
     >
-      <FormAlert error={error && !Object.keys(errors).length ? error : null} />
+      <FormAlert error={save.alert} />
       <Input
         label={child.has_pin ? 'New 4-digit PIN' : '4-digit PIN'}
         type="password"
@@ -278,8 +246,10 @@ function PinModal({ child, isOpen, onOpenChange, onSaved }) {
         maxLength={4}
         value={pin}
         onChange={(value) => setPin(value.replace(/\D/g, '').slice(0, 4))}
-        isInvalid={Boolean(errors.pin)}
-        hint={errors.pin ?? 'Only you should know it. It is stored hashed and never shown again.'}
+        isInvalid={Boolean(save.errors.pin)}
+        hint={
+          save.errors.pin ?? 'Only you should know it. It is stored hashed and never shown again.'
+        }
         autoFocus
       />
     </Modal>

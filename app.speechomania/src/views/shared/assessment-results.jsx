@@ -34,6 +34,7 @@ import { StatusChip } from '@/components/shared/status-chip.jsx'
 import { useToast } from '@/components/shared/toast.jsx'
 import { useDebounced } from '@/hooks/use-debounced.js'
 import { useResource } from '@/hooks/use-resource.js'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { api } from '@/services/api.js'
 import { formatDate, formatDateTime } from '@/utils/format'
 
@@ -378,32 +379,21 @@ export function AssignPanel({ assessment, onAssigned }) {
   const [children, setChildren] = useState([])
   const [pickerKey, setPickerKey] = useState(0)
   const [dueOn, setDueOn] = useState('')
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
-
-  async function assign() {
-    setPending(true)
-    setError(null)
-    try {
-      await api(`/assessments/${assessment.id}/assignments`, {
-        method: 'POST',
-        body: { child_ids: children.map((child) => child.id), ...(dueOn ? { due_on: dueOn } : {}) }
-      })
-      notify(`Assigned to ${children.length} ${children.length === 1 ? 'child' : 'children'}`)
-      setChildren([])
-      setDueOn('')
-      onAssigned()
-    } catch (caught) {
-      setError(caught)
-    } finally {
-      setPending(false)
-    }
-  }
+  const assign = useSubmit(async () => {
+    await api(`/assessments/${assessment.id}/assignments`, {
+      method: 'POST',
+      body: { child_ids: children.map((child) => child.id), ...(dueOn ? { due_on: dueOn } : {}) }
+    })
+    notify(`Assigned to ${children.length} ${children.length === 1 ? 'child' : 'children'}`)
+    setChildren([])
+    setDueOn('')
+    onAssigned()
+  })
 
   return (
     <Panel title="Assign" description="Children see it on their learning page">
       <div className="flex flex-col gap-3">
-        <FormAlert error={error} />
+        <FormAlert error={assign.error} />
         <ChildPicker
           key={pickerKey}
           label="Add a child"
@@ -438,8 +428,8 @@ export function AssignPanel({ assessment, onAssigned }) {
           </ul>
         ) : null}
         <Input label="Due date (optional)" type="date" value={dueOn} onChange={setDueOn} />
-        <Button onClick={assign} disabled={pending || !children.length}>
-          {pending ? 'Assigning…' : 'Assign'}
+        <Button onClick={assign.run} disabled={assign.pending || !children.length}>
+          {assign.pending ? 'Assigning…' : 'Assign'}
         </Button>
       </div>
     </Panel>

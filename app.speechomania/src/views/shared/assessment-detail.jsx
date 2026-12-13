@@ -13,6 +13,7 @@ import { StatusChip } from '@/components/shared/status-chip.jsx'
 import { useToast } from '@/components/shared/toast.jsx'
 import { useAuth } from '@/hooks/use-auth.jsx'
 import { useResource } from '@/hooks/use-resource.js'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { api } from '@/services/api.js'
 import { formatDate, formatDateTime } from '@/utils/format'
 import { AssessmentPreview } from '@/views/child/preview-player.jsx'
@@ -76,33 +77,22 @@ function DraftEditor({ assessment, onSaved, onDirty }) {
   const [description, setDescription] = useState(assessment.description ?? '')
   const [items, setItems] = useState(assessment.items)
   const [settings, setSettings] = useState(assessment.settings)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
+  const save = useSubmit(async () => {
+    const saved = await api(`/assessments/${assessment.id}`, {
+      method: 'PATCH',
+      body: { title, description, settings, items: items.map(toInput) }
+    })
+    setItems(saved.items)
+    onSaved(saved)
+    notify('Draft saved')
+  })
   const dirty = draftOf({ title, description, settings, items }) !== draftOf(assessment)
 
   useEffect(() => onDirty(dirty), [dirty, onDirty])
 
   function changeItems(next) {
     setItems(next)
-    setError(null)
-  }
-
-  async function save() {
-    setPending(true)
-    setError(null)
-    try {
-      const saved = await api(`/assessments/${assessment.id}`, {
-        method: 'PATCH',
-        body: { title, description, settings, items: items.map(toInput) }
-      })
-      setItems(saved.items)
-      onSaved(saved)
-      notify('Draft saved')
-    } catch (caught) {
-      setError(caught)
-    } finally {
-      setPending(false)
-    }
+    save.setError(null)
   }
 
   return (
@@ -111,13 +101,13 @@ function DraftEditor({ assessment, onSaved, onDirty }) {
         <Panel
           title="Details"
           actions={
-            <Button onClick={save} disabled={pending || !title.trim()}>
-              {pending ? 'Saving…' : 'Save draft'}
+            <Button onClick={save.run} disabled={save.pending || !title.trim()}>
+              {save.pending ? 'Saving…' : 'Save draft'}
             </Button>
           }
         >
           <div className="flex flex-col gap-3">
-            <FormAlert error={error} />
+            <FormAlert error={save.error} />
             <Input label="Title" value={title} onChange={setTitle} isRequired />
             <Textarea
               label="Notes for mentors (optional)"
@@ -132,7 +122,7 @@ function DraftEditor({ assessment, onSaved, onDirty }) {
         <QuestionsEditor
           items={items}
           defaultPoints={settings.scoring.points}
-          errors={questionErrors(error)}
+          errors={questionErrors(save.error)}
           onChange={changeItems}
         />
       </div>

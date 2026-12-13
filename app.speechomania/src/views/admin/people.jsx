@@ -16,7 +16,7 @@ import {
 import { ConfirmDialog } from '@/components/shared/confirm-dialog.jsx'
 import { DataState } from '@/components/shared/data-state.jsx'
 import { EmptyState } from '@/components/shared/empty-state.jsx'
-import { FormAlert } from '@/components/shared/form-alert.jsx'
+import { FormModal } from '@/components/shared/form-modal.jsx'
 import { Modal } from '@/components/shared/modal.jsx'
 import { ListFooter } from '@/components/shared/list-footer.jsx'
 import { PageHeader } from '@/components/shared/page-header.jsx'
@@ -29,7 +29,8 @@ import { useAuth } from '@/hooks/use-auth.jsx'
 import { useDebounced } from '@/hooks/use-debounced.js'
 import { usePageParams } from '@/hooks/use-page-params.js'
 import { useResource } from '@/hooks/use-resource.js'
-import { api, fieldErrors } from '@/services/api.js'
+import { useSubmit } from '@/hooks/use-submit.js'
+import { api } from '@/services/api.js'
 import { formatDate } from '@/utils/format'
 import { NotFoundView } from '../shared/not-found.jsx'
 
@@ -53,26 +54,13 @@ const COPY = {
 
 function InviteModal({ role, onClose, onInvited }) {
   const [form, setForm] = useState({ full_name: '', email: '', phone: '' })
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
   const [invite, setInvite] = useState(null)
-  const errors = fieldErrors(error)
+  const send = useSubmit(async () => {
+    setInvite(await api('/users', { method: 'POST', body: { ...form, role } }))
+    onInvited()
+  })
+  const errors = send.errors
   const set = (key) => (value) => setForm((current) => ({ ...current, [key]: value }))
-
-  async function submit(event) {
-    event.preventDefault()
-    setPending(true)
-    setError(null)
-    try {
-      const result = await api('/users', { method: 'POST', body: { ...form, role } })
-      setInvite(result)
-      onInvited()
-    } catch (caught) {
-      setError(caught)
-    } finally {
-      setPending(false)
-    }
-  }
 
   async function copy() {
     await navigator.clipboard.writeText(invite.invite_link).catch(() => null)
@@ -108,52 +96,43 @@ function InviteModal({ role, onClose, onInvited }) {
   }
 
   return (
-    <Modal
+    <FormModal
       isOpen
       onOpenChange={onClose}
       title={`Invite a ${COPY[role].singular}`}
       description="They get a link to set their own password. No one else ever sees it."
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" form="invite-form" disabled={pending}>
-            {pending ? 'Inviting…' : 'Send invite'}
-          </Button>
-        </>
-      }
+      submit={send}
+      onSubmit={send.run}
+      submitLabel="Send invite"
+      pendingLabel="Inviting…"
     >
-      <form id="invite-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <FormAlert error={error && !Object.keys(errors).length ? error : null} />
-        <Input
-          label="Full name"
-          value={form.full_name}
-          onChange={set('full_name')}
-          autoFocus
-          isRequired
-          isInvalid={Boolean(errors.full_name)}
-          hint={errors.full_name}
-        />
-        <Input
-          label="Email"
-          type="email"
-          value={form.email}
-          onChange={set('email')}
-          isRequired
-          isInvalid={Boolean(errors.email)}
-          hint={errors.email}
-        />
-        <Input
-          label="Phone"
-          type="tel"
-          value={form.phone}
-          onChange={set('phone')}
-          isInvalid={Boolean(errors.phone)}
-          hint={errors.phone ?? 'Optional'}
-        />
-      </form>
-    </Modal>
+      <Input
+        label="Full name"
+        value={form.full_name}
+        onChange={set('full_name')}
+        autoFocus
+        isRequired
+        isInvalid={Boolean(errors.full_name)}
+        hint={errors.full_name}
+      />
+      <Input
+        label="Email"
+        type="email"
+        value={form.email}
+        onChange={set('email')}
+        isRequired
+        isInvalid={Boolean(errors.email)}
+        hint={errors.email}
+      />
+      <Input
+        label="Phone"
+        type="tel"
+        value={form.phone}
+        onChange={set('phone')}
+        isInvalid={Boolean(errors.phone)}
+        hint={errors.phone ?? 'Optional'}
+      />
+    </FormModal>
   )
 }
 
@@ -164,73 +143,53 @@ function EditModal({ person, self, onClose, onSaved }) {
     phone: person.phone ?? '',
     status: access
   })
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
-  const errors = fieldErrors(error)
+  const save = useSubmit(async () => {
+    const { status, ...rest } = form
+    const body = status === access ? rest : form
+    onSaved(await api(`/users/${person.id}`, { method: 'PATCH', body }))
+  })
+  const errors = save.errors
   const set = (key) => (value) => setForm((current) => ({ ...current, [key]: value }))
 
-  async function submit(event) {
-    event.preventDefault()
-    setPending(true)
-    setError(null)
-    try {
-      const { status, ...rest } = form
-      const body = status === access ? rest : form
-      onSaved(await api(`/users/${person.id}`, { method: 'PATCH', body }))
-    } catch (caught) {
-      setError(caught)
-      setPending(false)
-    }
-  }
-
   return (
-    <Modal
+    <FormModal
       isOpen
       onOpenChange={onClose}
       title={`Edit ${person.full_name}`}
       description={person.email}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" form="edit-person" disabled={pending}>
-            {pending ? 'Saving…' : 'Save changes'}
-          </Button>
-        </>
-      }
+      submit={save}
+      onSubmit={save.run}
+      submitLabel="Save changes"
+      pendingLabel="Saving…"
     >
-      <form id="edit-person" onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <FormAlert error={error && !Object.keys(errors).length ? error : null} />
-        <Input
-          label="Full name"
-          value={form.full_name}
-          onChange={set('full_name')}
-          isRequired
-          isInvalid={Boolean(errors.full_name)}
-          hint={errors.full_name}
+      <Input
+        label="Full name"
+        value={form.full_name}
+        onChange={set('full_name')}
+        isRequired
+        isInvalid={Boolean(errors.full_name)}
+        hint={errors.full_name}
+      />
+      <Input
+        label="Phone"
+        type="tel"
+        value={form.phone}
+        onChange={set('phone')}
+        isInvalid={Boolean(errors.phone)}
+        hint={errors.phone}
+      />
+      {self ? null : (
+        <SelectField
+          label="Access"
+          options={[
+            { id: 'active', label: 'Can sign in' },
+            { id: 'disabled', label: 'Blocked from signing in' }
+          ]}
+          value={form.status}
+          onChange={set('status')}
         />
-        <Input
-          label="Phone"
-          type="tel"
-          value={form.phone}
-          onChange={set('phone')}
-          isInvalid={Boolean(errors.phone)}
-          hint={errors.phone}
-        />
-        {self ? null : (
-          <SelectField
-            label="Access"
-            options={[
-              { id: 'active', label: 'Can sign in' },
-              { id: 'disabled', label: 'Blocked from signing in' }
-            ]}
-            value={form.status}
-            onChange={set('status')}
-          />
-        )}
-      </form>
-    </Modal>
+      )}
+    </FormModal>
   )
 }
 
@@ -244,59 +203,39 @@ const deletionOf = (person) => person.metadata?.deletion_request ?? null
 
 function DeclineModal({ person, onClose, onDeclined }) {
   const [note, setNote] = useState('')
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
-  const errors = fieldErrors(error)
-
-  async function submit(event) {
-    event.preventDefault()
-    setPending(true)
-    setError(null)
-    try {
-      await api(`/users/${person.id}/deletion/decline`, { method: 'POST', body: { note } })
-      onDeclined()
-    } catch (caught) {
-      setError(caught)
-      setPending(false)
-    }
-  }
+  const decline = useSubmit(async () => {
+    await api(`/users/${person.id}/deletion/decline`, { method: 'POST', body: { note } })
+    onDeclined()
+  })
+  const errors = decline.errors
 
   return (
-    <Modal
+    <FormModal
       isOpen
       onOpenChange={onClose}
       title={`Decline ${person.full_name}’s request`}
       description="Their account stays as it is. They see your note and can ask again."
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" form="decline-deletion" disabled={pending}>
-            {pending ? 'Declining…' : 'Decline request'}
-          </Button>
-        </>
-      }
+      submit={decline}
+      onSubmit={decline.run}
+      submitLabel="Decline request"
+      pendingLabel="Declining…"
     >
-      <form id="decline-deletion" onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <FormAlert error={error && !Object.keys(errors).length ? error : null} />
-        {deletionOf(person)?.reason ? (
-          <p className="text-body-regular text-text-secondary">
-            Their reason: {deletionOf(person).reason}
-          </p>
-        ) : null}
-        <Textarea
-          label="Note for the parent"
-          value={note}
-          onChange={setNote}
-          rows={3}
-          autoFocus
-          isRequired
-          isInvalid={Boolean(errors.note)}
-          hint={errors.note}
-        />
-      </form>
-    </Modal>
+      {deletionOf(person)?.reason ? (
+        <p className="text-body-regular text-text-secondary">
+          Their reason: {deletionOf(person).reason}
+        </p>
+      ) : null}
+      <Textarea
+        label="Note for the parent"
+        value={note}
+        onChange={setNote}
+        rows={3}
+        autoFocus
+        isRequired
+        isInvalid={Boolean(errors.note)}
+        hint={errors.note}
+      />
+    </FormModal>
   )
 }
 

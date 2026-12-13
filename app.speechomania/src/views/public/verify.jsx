@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { Button } from '@/components/base/buttons/button'
 import { Input } from '@/components/base/input/input'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { api } from '@/services/api.js'
 import base from './landing.module.css'
 import styles from './legal.module.css'
@@ -55,9 +56,18 @@ export function VerifyView() {
   const [code, setCode] = useState(params.code?.toUpperCase() ?? '')
   const [file, setFile] = useState(null)
   const [result, setResult] = useState(null)
-  const [error, setError] = useState(null)
-  const [pending, setPending] = useState(false)
   const typed = code.trim().toUpperCase()
+  const verify = useSubmit(async () => {
+    setResult(
+      file
+        ? await api('/verify', {
+            method: 'POST',
+            body: { sha256: await sha256Of(file), code: typed || null }
+          })
+        : await api(`/verify/${typed}`)
+    )
+  })
+  const { setError } = verify
 
   useEffect(() => {
     document.title = 'Check a document · Speechomania'
@@ -65,34 +75,16 @@ export function VerifyView() {
 
   useEffect(() => {
     if (!params.code || !CODE.test(params.code.toUpperCase())) return
-    api(`/verify/${params.code.toUpperCase()}`).then(setResult, (failure) =>
-      setError(failure.message)
-    )
-  }, [params.code])
+    api(`/verify/${params.code.toUpperCase()}`).then(setResult, setError)
+  }, [params.code, setError])
 
-  async function check(event) {
+  function check(event) {
     event.preventDefault()
     setError(null)
     setResult(null)
-    if (typed && !CODE.test(typed)) return setError('A code looks like SPM-ABCD-2345.')
-    if (!file && !typed) return setError('Add the PDF, enter its code, or both.')
-    setPending(true)
-    try {
-      if (file) {
-        setResult(
-          await api('/verify', {
-            method: 'POST',
-            body: { sha256: await sha256Of(file), code: typed || null }
-          })
-        )
-      } else {
-        setResult(await api(`/verify/${typed}`))
-      }
-    } catch (failure) {
-      setError(failure.message)
-    } finally {
-      setPending(false)
-    }
+    if (typed && !CODE.test(typed)) return setError(new Error('A code looks like SPM-ABCD-2345.'))
+    if (!file && !typed) return setError(new Error('Add the PDF, enter its code, or both.'))
+    verify.run()
   }
 
   const shown = result ? message(result) : null
@@ -127,11 +119,13 @@ export function VerifyView() {
               />
             </label>
             <div>
-              <Button type="submit" disabled={pending}>
-                {pending ? 'Checking…' : 'Check'}
+              <Button type="submit" disabled={verify.pending}>
+                {verify.pending ? 'Checking…' : 'Check'}
               </Button>
             </div>
-            {error ? <p className="text-body-2-medium text-[#c8483d]">{error}</p> : null}
+            {verify.error ? (
+              <p className="text-body-2-medium text-[#c8483d]">{verify.error.message}</p>
+            ) : null}
           </form>
           {shown ? (
             <section

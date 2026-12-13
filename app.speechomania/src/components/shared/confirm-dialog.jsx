@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/base/buttons/button'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { FormAlert } from './form-alert.jsx'
 import { Modal } from './modal.jsx'
 
@@ -12,26 +13,16 @@ export function ConfirmDialog({
   onConfirm,
   tone = 'danger'
 }) {
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
+  const confirm = useSubmit(async () => {
+    await onConfirm()
+    onOpenChange(false)
+  })
+  const { pending } = confirm
   const [wasOpen, setWasOpen] = useState(isOpen)
 
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen)
-    if (isOpen) setError(null)
-  }
-
-  async function confirm() {
-    setPending(true)
-    setError(null)
-    try {
-      await onConfirm()
-      onOpenChange(false)
-    } catch (caught) {
-      setError(caught)
-    } finally {
-      setPending(false)
-    }
+    if (isOpen) confirm.setError(null)
   }
 
   return (
@@ -46,7 +37,7 @@ export function ConfirmDialog({
           </Button>
           <Button
             variant={tone === 'danger' ? 'danger' : 'primary'}
-            onClick={confirm}
+            onClick={() => confirm.run()}
             disabled={pending}
           >
             {pending ? 'Working…' : confirmLabel}
@@ -55,7 +46,7 @@ export function ConfirmDialog({
       }
     >
       <p className="text-body-regular text-text-secondary">{message}</p>
-      <FormAlert error={error} />
+      <FormAlert error={confirm.error} />
     </Modal>
   )
 }

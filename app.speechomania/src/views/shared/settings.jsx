@@ -22,7 +22,8 @@ import { useToast } from '@/components/shared/toast.jsx'
 import { UserAvatar } from '@/components/shared/user-avatar.jsx'
 import { useAuth } from '@/hooks/use-auth.jsx'
 import { useResource } from '@/hooks/use-resource.js'
-import { api, fieldErrors } from '@/services/api.js'
+import { api } from '@/services/api.js'
+import { useSubmit } from '@/hooks/use-submit.js'
 import { cx } from '@/utils/cx'
 import { formatDate } from '@/utils/format'
 
@@ -124,12 +125,9 @@ function BackupSettings() {
   const notify = useToast()
   const current = useResource('/backup/settings')
   const [choice, setChoice] = useState(null)
-  const [pending, setPending] = useState(false)
   const saved = current.data ? String(current.data.retention_days) : null
   const value = choice ?? saved
-
-  async function save() {
-    setPending(true)
+  const save = useSubmit(async () => {
     try {
       await api('/backup/settings', {
         method: 'PUT',
@@ -140,10 +138,8 @@ function BackupSettings() {
       current.reload()
     } catch (error) {
       notify(error.message, { status: 'error' })
-    } finally {
-      setPending(false)
     }
-  }
+  })
 
   return (
     <Panel
@@ -158,8 +154,12 @@ function BackupSettings() {
           value={value}
           onChange={setChoice}
         />
-        <Button size="small" onClick={save} disabled={pending || !value || value === saved}>
-          {pending ? 'Saving…' : 'Save'}
+        <Button
+          size="small"
+          onClick={() => save.run()}
+          disabled={save.pending || !value || value === saved}
+        >
+          {save.pending ? 'Saving…' : 'Save'}
         </Button>
       </div>
       {value && saved && Number(value) < Number(saved) ? (
@@ -173,35 +173,30 @@ function BackupSettings() {
 
 function DetailsForm({ profile, onSaved }) {
   const [form, setForm] = useState({ full_name: profile.full_name, phone: profile.phone ?? '' })
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(null)
-  const errors = fieldErrors(error)
+  const save = useSubmit(async () => {
+    onSaved(
+      await api('/auth/me', {
+        method: 'PATCH',
+        body: { full_name: form.full_name, phone: form.phone }
+      })
+    )
+  })
+  const errors = save.errors
   const set = (key) => (value) => setForm((current) => ({ ...current, [key]: value }))
   const changed =
     form.full_name.trim() !== profile.full_name || form.phone.trim() !== (profile.phone ?? '')
 
-  async function submit(event) {
-    event.preventDefault()
-    setPending(true)
-    setError(null)
-    try {
-      onSaved(
-        await api('/auth/me', {
-          method: 'PATCH',
-          body: { full_name: form.full_name, phone: form.phone }
-        })
-      )
-    } catch (failure) {
-      setError(failure)
-    } finally {
-      setPending(false)
-    }
-  }
-
   return (
     <Panel title="Your details" description="Your name is shown to parents next to your remarks.">
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <FormAlert error={error && !Object.keys(errors).length ? error : null} />
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          save.run()
+        }}
+        className="flex flex-col gap-4"
+        noValidate
+      >
+        <FormAlert error={save.alert} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Input
             label="Full name"
@@ -232,8 +227,8 @@ function DetailsForm({ profile, onSaved }) {
           />
         </div>
         <div className="flex justify-end">
-          <Button type="submit" disabled={pending || !changed}>
-            {pending ? 'Saving…' : 'Save changes'}
+          <Button type="submit" disabled={save.pending || !changed}>
+            {save.pending ? 'Saving…' : 'Save changes'}
           </Button>
         </div>
       </form>
@@ -244,19 +239,14 @@ function DetailsForm({ profile, onSaved }) {
 function Security({ email }) {
   const { resetPassword } = useAuth()
   const notify = useToast()
-  const [pending, setPending] = useState(false)
-
-  async function send() {
-    setPending(true)
+  const send = useSubmit(async () => {
     try {
       await resetPassword(email)
       notify(`Password reset link sent to ${email}`)
     } catch {
       notify('We could not send the reset link. Try again in a moment.', { status: 'error' })
-    } finally {
-      setPending(false)
     }
-  }
+  })
 
   return (
     <Panel title="Password" description="We email you a link to choose a new password.">
@@ -265,8 +255,8 @@ function Security({ email }) {
           <RiLockPasswordLine className="size-4 text-text-tertiary" aria-hidden />
           {email}
         </span>
-        <Button variant="secondary" size="small" onClick={send} disabled={pending}>
-          {pending ? 'Sending…' : 'Send reset link'}
+        <Button variant="secondary" size="small" onClick={() => send.run()} disabled={send.pending}>
+          {send.pending ? 'Sending…' : 'Send reset link'}
         </Button>
       </div>
     </Panel>
