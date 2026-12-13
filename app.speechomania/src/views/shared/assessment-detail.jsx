@@ -1,21 +1,21 @@
-import { RiArrowLeftLine, RiPlayLine } from '@remixicon/react'
+import { RiPlayLine } from '@remixicon/react'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/base/buttons/button'
 import { Input } from '@/components/base/input/input'
 import { Textarea } from '@/components/base/textarea/textarea'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog.jsx'
+import { BackLink } from '@/components/shared/back-link.jsx'
 import { DataState } from '@/components/shared/data-state.jsx'
+import { DetailHeader } from '@/components/shared/detail-header.jsx'
 import { FormAlert } from '@/components/shared/form-alert.jsx'
 import { ListFooter } from '@/components/shared/list-footer.jsx'
 import { Panel } from '@/components/shared/panel.jsx'
-import { StatusChip } from '@/components/shared/status-chip.jsx'
 import { useToast } from '@/components/shared/toast.jsx'
 import { useAuth } from '@/hooks/use-auth.jsx'
 import { useResource } from '@/hooks/use-resource.js'
 import { useSubmit } from '@/hooks/use-submit.js'
 import { api } from '@/services/api.js'
-import { formatDate, formatDateTime } from '@/utils/format'
 import { AssessmentPreview } from '@/views/child/preview-player.jsx'
 import { QuestionsEditor } from './assessment-builder.jsx'
 import { AssignPanel, ResultsSection } from './assessment-results.jsx'
@@ -154,13 +154,7 @@ export function AssessmentDetailView() {
 
   return (
     <>
-      <Link
-        to="/assessments"
-        className="inline-flex w-fit items-center gap-1.5 text-body-2-medium text-text-secondary hover:text-text-primary"
-      >
-        <RiArrowLeftLine className="size-4" aria-hidden />
-        All assessments
-      </Link>
+      <BackLink to="/assessments">All assessments</BackLink>
       <DataState
         loading={resource.loading && !data}
         error={resource.error}
@@ -168,60 +162,43 @@ export function AssessmentDetailView() {
       >
         {data ? (
           <>
-            <header className="flex flex-wrap items-end justify-between gap-3">
-              <div className="flex flex-col gap-1">
-                <span className="text-caption-1-semibold tracking-wide text-accent-700 uppercase">
-                  Assessment · {data.question_count} questions · {data.max_score} points
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-display text-title-1-semibold text-text-primary">
-                    {data.title}
-                  </h1>
-                  <StatusChip value={data.status} />
-                </div>
-                <span className="text-body-2-regular text-text-secondary">
-                  Created by {data.created_by_name} on {formatDate(data.created_at)}
-                  {data.published_at
-                    ? ` · Published ${formatDateTime(data.published_at)} by ${data.published_by_name}`
-                    : ''}
-                </span>
-                {data.description ? (
-                  <p className="max-w-3xl text-body-2-regular text-text-secondary">
-                    {data.description}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {data.items.length ? (
-                  <Button
-                    variant="secondary"
-                    leadingIcon={RiPlayLine}
-                    onClick={() => setPreviewing(true)}
-                  >
-                    Play preview
-                  </Button>
-                ) : null}
-                {isAdmin && data.status === 'draft' ? (
-                  <>
-                    <Button variant="secondary" onClick={() => setModal('delete')}>
-                      Delete draft
-                    </Button>
+            <DetailHeader
+              eyebrow={`Assessment · ${data.question_count} questions · ${data.max_score} points`}
+              record={data}
+              description={data.description}
+              actions={
+                <>
+                  {data.items.length ? (
                     <Button
-                      onClick={() => setModal('publish')}
-                      disabled={dirty}
-                      title={dirty ? 'Save the draft before publishing' : undefined}
+                      variant="secondary"
+                      leadingIcon={RiPlayLine}
+                      onClick={() => setPreviewing(true)}
                     >
-                      Publish
+                      Play preview
                     </Button>
-                  </>
-                ) : null}
-                {isAdmin && data.status === 'published' ? (
-                  <Button variant="secondary" onClick={() => setModal('archive')}>
-                    Archive
-                  </Button>
-                ) : null}
-              </div>
-            </header>
+                  ) : null}
+                  {isAdmin && data.status === 'draft' ? (
+                    <>
+                      <Button variant="secondary" onClick={() => setModal('delete')}>
+                        Delete draft
+                      </Button>
+                      <Button
+                        onClick={() => setModal('publish')}
+                        disabled={dirty}
+                        title={dirty ? 'Save the draft before publishing' : undefined}
+                      >
+                        Publish
+                      </Button>
+                    </>
+                  ) : null}
+                  {isAdmin && data.status === 'published' ? (
+                    <Button variant="secondary" onClick={() => setModal('archive')}>
+                      Archive
+                    </Button>
+                  ) : null}
+                </>
+              }
+            />
 
             {isAdmin && data.status === 'draft' ? (
               <>
