@@ -7,7 +7,7 @@ import {
   RiGitBranchLine,
   RiPlayLine
 } from '@remixicon/react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/base/buttons/button'
 import { IconButton } from '@/components/base/buttons/icon-button'
@@ -31,9 +31,12 @@ import { useResource } from '@/hooks/use-resource.js'
 import { useSubmit } from '@/hooks/use-submit.js'
 import { api } from '@/services/api.js'
 import { Art } from '@/components/child/art.jsx'
-import { LessonPreview } from '@/views/child/preview-player.jsx'
 import { GamePanel, LinesPanel, PAIRS_PER_BOARD, StepsPanel } from './lesson-content.jsx'
 import { draftChanged, playOptions, withKeys } from './lesson-draft.js'
+
+const LessonPreview = lazy(() =>
+  import('@/views/child/preview-player.jsx').then((module) => ({ default: module.LessonPreview }))
+)
 
 function StepFacts({ step }) {
   const facts = []
@@ -602,7 +605,9 @@ export function LessonDetailView() {
               }}
             />
             {previewing ? (
-              <LessonPreview lesson={data} onClose={() => setPreviewing(false)} />
+              <Suspense fallback={null}>
+                <LessonPreview lesson={data} onClose={() => setPreviewing(false)} />
+              </Suspense>
             ) : null}
             {modal === 'request' ? (
               <RequestChangeModal lesson={data} isOpen onOpenChange={() => setModal(null)} />
