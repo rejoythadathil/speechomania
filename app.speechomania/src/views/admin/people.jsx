@@ -1,4 +1,4 @@
-import { RiFileCopyLine, RiSearchLine, RiUserAddLine, RiUserLine } from '@remixicon/react'
+import { RiFileCopyLine, RiUserAddLine, RiUserLine } from '@remixicon/react'
 import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { Chip } from '@/components/base/badges/chip'
@@ -14,21 +14,18 @@ import {
   TableRow
 } from '@/components/base/table/table'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog.jsx'
-import { DataState } from '@/components/shared/data-state.jsx'
 import { EmptyState } from '@/components/shared/empty-state.jsx'
 import { FormModal } from '@/components/shared/form-modal.jsx'
 import { Modal } from '@/components/shared/modal.jsx'
-import { ListFooter } from '@/components/shared/list-footer.jsx'
+import { ListPanel } from '@/components/shared/list-panel.jsx'
 import { PageHeader } from '@/components/shared/page-header.jsx'
-import { Panel } from '@/components/shared/panel.jsx'
+import { SearchInput } from '@/components/shared/search-input.jsx'
 import { SelectField } from '@/components/shared/select-field.jsx'
 import { StatusChip } from '@/components/shared/status-chip.jsx'
 import { useToast } from '@/components/shared/toast.jsx'
 import { UserAvatar } from '@/components/shared/user-avatar.jsx'
 import { useAuth } from '@/hooks/use-auth.jsx'
-import { useDebounced } from '@/hooks/use-debounced.js'
-import { usePageParams } from '@/hooks/use-page-params.js'
-import { useResource } from '@/hooks/use-resource.js'
+import { useListQuery } from '@/hooks/use-list-query.js'
 import { useSubmit } from '@/hooks/use-submit.js'
 import { api } from '@/services/api.js'
 import { formatDate } from '@/utils/format'
@@ -248,19 +245,14 @@ export function PeopleView() {
 function PeopleList({ role }) {
   const { user } = useAuth()
   const notify = useToast()
-  const { page, pageSize, setPage, setPageSize, params } = usePageParams(20)
-  const [search, setSearch] = useState(() => params.get('q') ?? '')
   const [modal, setModal] = useState(null)
   const [deletion, setDeletion] = useState('all')
-  const q = useDebounced(search)
   const copy = COPY[role]
-  const people = useResource(copy ? '/users' : null, {
+  const listQuery = useListQuery(copy ? '/users' : null, {
     role,
-    q,
-    deletion: role === 'parent' && deletion !== 'all' ? deletion : undefined,
-    page,
-    page_size: pageSize
+    deletion: role === 'parent' ? deletion : undefined
   })
+  const { list: people, q, setPage } = listQuery
   if (!copy) return <NotFoundView />
 
   return (
@@ -274,21 +266,16 @@ function PeopleList({ role }) {
           </Button>
         }
       />
-      <Panel
-        bodyClassName="p-0"
+      <ListPanel
+        listQuery={listQuery}
+        noun={copy.title.toLowerCase()}
         toolbar={
           <>
-            <Input
-              size="small"
-              className="max-w-64"
-              aria-label={`Search ${copy.title.toLowerCase()}`}
+            <SearchInput
+              label={`Search ${copy.title.toLowerCase()}`}
               placeholder="Search by name or email"
-              leadingIcon={RiSearchLine}
-              value={search}
-              onChange={(value) => {
-                setSearch(value)
-                setPage(1)
-              }}
+              value={listQuery.search}
+              onChange={listQuery.setSearch}
             />
             {role === 'parent' ? (
               <SelectField
@@ -305,126 +292,110 @@ function PeopleList({ role }) {
             ) : null}
           </>
         }
-        footer={
-          <ListFooter
-            data={people.data}
-            page={page}
-            onPage={setPage}
-            pageSize={pageSize}
-            onPageSize={setPageSize}
-            noun={copy.title.toLowerCase()}
-          />
-        }
       >
-        <DataState
-          loading={people.loading && !people.data}
-          error={people.error}
-          onRetry={people.reload}
-        >
-          {people.data?.items.length ? (
-            <Table aria-label={copy.title}>
-              <TableHeader>
-                <TableColumn isRowHeader>Name</TableColumn>
-                <TableColumn>Phone</TableColumn>
-                <TableColumn>Status</TableColumn>
-                <TableColumn>Joined</TableColumn>
-                <TableColumn>
-                  <span className="sr-only">Actions</span>
-                </TableColumn>
-              </TableHeader>
-              <TableBody items={people.data.items}>
-                {(person) => (
-                  <TableRow id={person.id}>
-                    <TableCell>
-                      <span className="flex items-center gap-3">
-                        <UserAvatar
-                          seed={person.metadata?.avatar ?? person.id}
-                          name={person.full_name}
-                          size={24}
-                        />
-                        <span className="flex min-w-0 flex-col">
-                          <span className="text-body-medium text-text-primary">
-                            {person.full_name}
-                            {person.id === user.id ? ' (you)' : ''}
-                          </span>
-                          <span className="truncate text-caption-1-medium text-text-tertiary">
-                            {person.email}
-                          </span>
+        {people.data?.items.length ? (
+          <Table aria-label={copy.title}>
+            <TableHeader>
+              <TableColumn isRowHeader>Name</TableColumn>
+              <TableColumn>Phone</TableColumn>
+              <TableColumn>Status</TableColumn>
+              <TableColumn>Joined</TableColumn>
+              <TableColumn>
+                <span className="sr-only">Actions</span>
+              </TableColumn>
+            </TableHeader>
+            <TableBody items={people.data.items}>
+              {(person) => (
+                <TableRow id={person.id}>
+                  <TableCell>
+                    <span className="flex items-center gap-3">
+                      <UserAvatar
+                        seed={person.metadata?.avatar ?? person.id}
+                        name={person.full_name}
+                        size={24}
+                      />
+                      <span className="flex min-w-0 flex-col">
+                        <span className="text-body-medium text-text-primary">
+                          {person.full_name}
+                          {person.id === user.id ? ' (you)' : ''}
+                        </span>
+                        <span className="truncate text-caption-1-medium text-text-tertiary">
+                          {person.email}
                         </span>
                       </span>
-                    </TableCell>
-                    <TableCell>{person.phone || '—'}</TableCell>
-                    <TableCell>
-                      <span className="flex flex-wrap items-center gap-1.5">
-                        <StatusChip value={person.status} />
-                        {deletionOf(person)?.status === 'pending' ? (
-                          <Chip variant="caption" color="rose">
-                            Asked to delete
-                          </Chip>
-                        ) : null}
-                        {deletionOf(person)?.status === 'declined' ? (
-                          <Chip variant="caption" color="neutral">
-                            Deletion declined
-                          </Chip>
-                        ) : null}
-                      </span>
-                    </TableCell>
-                    <TableCell>{formatDate(person.created_at)}</TableCell>
-                    <TableCell>
-                      <span className="flex justify-end gap-2">
-                        {deletionOf(person)?.status === 'pending' ? (
-                          <>
-                            <Button
-                              variant="secondary"
-                              size="xs"
-                              onClick={() => setModal({ type: 'decline', person })}
-                            >
-                              Decline
-                            </Button>
-                            <Button
-                              variant="danger"
-                              size="xs"
-                              onClick={() => setModal({ type: 'erase', person })}
-                            >
-                              Erase
-                            </Button>
-                          </>
-                        ) : null}
-                        <Button
-                          variant="secondary"
-                          size="xs"
-                          onClick={() => setModal({ type: 'edit', person })}
-                        >
-                          Edit
-                        </Button>
-                        {person.id !== user.id ? (
+                    </span>
+                  </TableCell>
+                  <TableCell>{person.phone || '—'}</TableCell>
+                  <TableCell>
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <StatusChip value={person.status} />
+                      {deletionOf(person)?.status === 'pending' ? (
+                        <Chip variant="caption" color="rose">
+                          Asked to delete
+                        </Chip>
+                      ) : null}
+                      {deletionOf(person)?.status === 'declined' ? (
+                        <Chip variant="caption" color="neutral">
+                          Deletion declined
+                        </Chip>
+                      ) : null}
+                    </span>
+                  </TableCell>
+                  <TableCell>{formatDate(person.created_at)}</TableCell>
+                  <TableCell>
+                    <span className="flex justify-end gap-2">
+                      {deletionOf(person)?.status === 'pending' ? (
+                        <>
                           <Button
                             variant="secondary"
                             size="xs"
-                            onClick={() => setModal({ type: 'remove', person })}
+                            onClick={() => setModal({ type: 'decline', person })}
                           >
-                            Remove
+                            Decline
                           </Button>
-                        ) : null}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          ) : (
-            <EmptyState
-              icon={RiUserLine}
-              title={
-                q || (role === 'parent' && deletion !== 'all')
-                  ? 'No one matches'
-                  : `No ${copy.title.toLowerCase()} yet`
-              }
-              description={`Invite a ${copy.singular} to get started.`}
-            />
-          )}
-        </DataState>
-      </Panel>
+                          <Button
+                            variant="danger"
+                            size="xs"
+                            onClick={() => setModal({ type: 'erase', person })}
+                          >
+                            Erase
+                          </Button>
+                        </>
+                      ) : null}
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        onClick={() => setModal({ type: 'edit', person })}
+                      >
+                        Edit
+                      </Button>
+                      {person.id !== user.id ? (
+                        <Button
+                          variant="secondary"
+                          size="xs"
+                          onClick={() => setModal({ type: 'remove', person })}
+                        >
+                          Remove
+                        </Button>
+                      ) : null}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        ) : (
+          <EmptyState
+            icon={RiUserLine}
+            title={
+              q || (role === 'parent' && deletion !== 'all')
+                ? 'No one matches'
+                : `No ${copy.title.toLowerCase()} yet`
+            }
+            description={`Invite a ${copy.singular} to get started.`}
+          />
+        )}
+      </ListPanel>
       {modal?.type === 'invite' ? (
         <InviteModal role={role} onClose={() => setModal(null)} onInvited={people.reload} />
       ) : null}
