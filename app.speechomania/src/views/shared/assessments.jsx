@@ -1,4 +1,4 @@
-import { RiAddLine, RiClipboardLine, RiSearchLine } from '@remixicon/react'
+import { RiAddLine, RiClipboardLine } from '@remixicon/react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/base/buttons/button'
@@ -11,18 +11,15 @@ import {
   TableHeader,
   TableRow
 } from '@/components/base/table/table'
-import { DataState } from '@/components/shared/data-state.jsx'
 import { EmptyState } from '@/components/shared/empty-state.jsx'
 import { FormModal } from '@/components/shared/form-modal.jsx'
-import { ListFooter } from '@/components/shared/list-footer.jsx'
+import { ListPanel } from '@/components/shared/list-panel.jsx'
 import { PageHeader } from '@/components/shared/page-header.jsx'
-import { Panel } from '@/components/shared/panel.jsx'
+import { SearchInput } from '@/components/shared/search-input.jsx'
 import { SelectField } from '@/components/shared/select-field.jsx'
 import { StatusChip } from '@/components/shared/status-chip.jsx'
 import { useAuth } from '@/hooks/use-auth.jsx'
-import { useDebounced } from '@/hooks/use-debounced.js'
-import { usePageParams } from '@/hooks/use-page-params.js'
-import { useResource } from '@/hooks/use-resource.js'
+import { useListQuery } from '@/hooks/use-list-query.js'
 import { api } from '@/services/api.js'
 import { useSubmit } from '@/hooks/use-submit.js'
 import { formatDate } from '@/utils/format'
@@ -79,16 +76,9 @@ function AssessmentsList() {
   const navigate = useNavigate()
   const isAdmin = user.role === 'admin'
   const [status, setStatus] = useState(isAdmin ? 'all' : 'published')
-  const { page, pageSize, setPage, setPageSize, params } = usePageParams(20)
-  const [search, setSearch] = useState(() => params.get('q') ?? '')
   const [creating, setCreating] = useState(false)
-  const q = useDebounced(search)
-  const assessments = useResource('/assessments', {
-    q,
-    status: status === 'all' ? undefined : status,
-    page,
-    page_size: pageSize
-  })
+  const listQuery = useListQuery('/assessments', { status })
+  const { list: assessments, setPage } = listQuery
 
   return (
     <>
@@ -107,21 +97,16 @@ function AssessmentsList() {
           ) : null
         }
       />
-      <Panel
-        bodyClassName="p-0"
+      <ListPanel
+        listQuery={listQuery}
+        noun="assessments"
         toolbar={
           <>
-            <Input
-              size="small"
-              className="max-w-64"
-              aria-label="Search assessments"
+            <SearchInput
+              label="Search assessments"
               placeholder="Search assessments"
-              leadingIcon={RiSearchLine}
-              value={search}
-              onChange={(value) => {
-                setSearch(value)
-                setPage(1)
-              }}
+              value={listQuery.search}
+              onChange={listQuery.setSearch}
             />
             <SelectField
               size="sm"
@@ -135,69 +120,51 @@ function AssessmentsList() {
             />
           </>
         }
-        footer={
-          <ListFooter
-            data={assessments.data}
-            page={page}
-            onPage={setPage}
-            pageSize={pageSize}
-            onPageSize={setPageSize}
-            noun="assessments"
-          />
-        }
       >
-        <DataState
-          loading={assessments.loading && !assessments.data}
-          error={assessments.error}
-          onRetry={assessments.reload}
-        >
-          {assessments.data?.items.length ? (
-            <Table aria-label="Assessments" onRowAction={(id) => navigate(`/assessments/${id}`)}>
-              <TableHeader>
-                <TableColumn isRowHeader>Assessment</TableColumn>
-                <TableColumn>Questions</TableColumn>
-                <TableColumn>Status</TableColumn>
-                <TableColumn>{isAdmin ? 'Assigned' : 'My children'}</TableColumn>
-                <TableColumn>Completed</TableColumn>
-                <TableColumn>Published</TableColumn>
-              </TableHeader>
-              <TableBody items={assessments.data.items}>
-                {(assessment) => (
-                  <TableRow id={assessment.id} className="cursor-pointer">
-                    <TableCell>
-                      <span className="flex flex-col">
-                        <span className="text-body-medium text-text-primary">
-                          {assessment.title}
-                        </span>
-                        <span className="text-caption-1-medium text-text-tertiary">
-                          {assessment.max_score} points
-                        </span>
+        {assessments.data?.items.length ? (
+          <Table aria-label="Assessments" onRowAction={(id) => navigate(`/assessments/${id}`)}>
+            <TableHeader>
+              <TableColumn isRowHeader>Assessment</TableColumn>
+              <TableColumn>Questions</TableColumn>
+              <TableColumn>Status</TableColumn>
+              <TableColumn>{isAdmin ? 'Assigned' : 'My children'}</TableColumn>
+              <TableColumn>Completed</TableColumn>
+              <TableColumn>Published</TableColumn>
+            </TableHeader>
+            <TableBody items={assessments.data.items}>
+              {(assessment) => (
+                <TableRow id={assessment.id} className="cursor-pointer">
+                  <TableCell>
+                    <span className="flex flex-col">
+                      <span className="text-body-medium text-text-primary">{assessment.title}</span>
+                      <span className="text-caption-1-medium text-text-tertiary">
+                        {assessment.max_score} points
                       </span>
-                    </TableCell>
-                    <TableCell>{assessment.question_count}</TableCell>
-                    <TableCell>
-                      <StatusChip value={assessment.status} />
-                    </TableCell>
-                    <TableCell>{assessment.assigned}</TableCell>
-                    <TableCell>{assessment.completed}</TableCell>
-                    <TableCell>{formatDate(assessment.published_at)}</TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          ) : (
-            <EmptyState
-              icon={RiClipboardLine}
-              title="No assessments found"
-              description={
-                isAdmin
-                  ? 'Create the first assessment to get started.'
-                  : 'No assessments have been published yet.'
-              }
-            />
-          )}
-        </DataState>
-      </Panel>
+                    </span>
+                  </TableCell>
+                  <TableCell>{assessment.question_count}</TableCell>
+                  <TableCell>
+                    <StatusChip value={assessment.status} />
+                  </TableCell>
+                  <TableCell>{assessment.assigned}</TableCell>
+                  <TableCell>{assessment.completed}</TableCell>
+                  <TableCell>{formatDate(assessment.published_at)}</TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        ) : (
+          <EmptyState
+            icon={RiClipboardLine}
+            title="No assessments found"
+            description={
+              isAdmin
+                ? 'Create the first assessment to get started.'
+                : 'No assessments have been published yet.'
+            }
+          />
+        )}
+      </ListPanel>
       {creating ? <NewAssessmentModal isOpen onOpenChange={setCreating} /> : null}
     </>
   )

@@ -1,4 +1,4 @@
-import { RiAddLine, RiBookOpenLine, RiSearchLine } from '@remixicon/react'
+import { RiAddLine, RiBookOpenLine } from '@remixicon/react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/base/buttons/button'
@@ -11,18 +11,15 @@ import {
   TableHeader,
   TableRow
 } from '@/components/base/table/table'
-import { DataState } from '@/components/shared/data-state.jsx'
 import { EmptyState } from '@/components/shared/empty-state.jsx'
 import { FormModal } from '@/components/shared/form-modal.jsx'
-import { ListFooter } from '@/components/shared/list-footer.jsx'
+import { ListPanel } from '@/components/shared/list-panel.jsx'
 import { PageHeader } from '@/components/shared/page-header.jsx'
-import { Panel } from '@/components/shared/panel.jsx'
+import { SearchInput } from '@/components/shared/search-input.jsx'
 import { SelectField } from '@/components/shared/select-field.jsx'
 import { StatusChip } from '@/components/shared/status-chip.jsx'
 import { useAuth } from '@/hooks/use-auth.jsx'
-import { useDebounced } from '@/hooks/use-debounced.js'
-import { usePageParams } from '@/hooks/use-page-params.js'
-import { useResource } from '@/hooks/use-resource.js'
+import { useListQuery } from '@/hooks/use-list-query.js'
 import { api } from '@/services/api.js'
 import { useSubmit } from '@/hooks/use-submit.js'
 import { GameTag } from './lesson-content.jsx'
@@ -124,17 +121,9 @@ function LessonsList() {
   const isAdmin = user.role === 'admin'
   const [status, setStatus] = useState(isAdmin ? 'all' : 'published')
   const [level, setLevel] = useState('all')
-  const { page, pageSize, setPage, setPageSize, params } = usePageParams(20)
-  const [search, setSearch] = useState(() => params.get('q') ?? '')
   const [creating, setCreating] = useState(false)
-  const q = useDebounced(search)
-  const lessons = useResource('/lessons', {
-    q,
-    status: status === 'all' ? undefined : status,
-    level: level === 'all' ? undefined : level,
-    page,
-    page_size: pageSize
-  })
+  const listQuery = useListQuery('/lessons', { status, level })
+  const { list: lessons, setPage } = listQuery
 
   return (
     <>
@@ -153,21 +142,16 @@ function LessonsList() {
           ) : null
         }
       />
-      <Panel
-        bodyClassName="p-0"
+      <ListPanel
+        listQuery={listQuery}
+        noun="lessons"
         toolbar={
           <>
-            <Input
-              size="small"
-              className="max-w-64"
-              aria-label="Search lessons"
+            <SearchInput
+              label="Search lessons"
               placeholder="Search lessons"
-              leadingIcon={RiSearchLine}
-              value={search}
-              onChange={(value) => {
-                setSearch(value)
-                setPage(1)
-              }}
+              value={listQuery.search}
+              onChange={listQuery.setSearch}
             />
             {isAdmin ? (
               <SelectField
@@ -194,91 +178,73 @@ function LessonsList() {
             />
           </>
         }
-        footer={
-          <ListFooter
-            data={lessons.data}
-            page={page}
-            onPage={setPage}
-            pageSize={pageSize}
-            onPageSize={setPageSize}
-            noun="lessons"
-          />
-        }
       >
-        <DataState
-          loading={lessons.loading && !lessons.data}
-          error={lessons.error}
-          onRetry={lessons.reload}
-        >
-          {lessons.data?.items.length ? (
-            <Table aria-label="Lessons" onRowAction={(id) => navigate(`/lessons/${id}`)}>
-              <TableHeader>
-                <TableColumn isRowHeader>Lesson</TableColumn>
-                <TableColumn>Level</TableColumn>
-                <TableColumn>Game</TableColumn>
-                <TableColumn>Versions</TableColumn>
-                <TableColumn>Each play</TableColumn>
-                <TableColumn>Status</TableColumn>
-                <TableColumn>Published</TableColumn>
-              </TableHeader>
-              <TableBody items={lessons.data.items}>
-                {(lesson) => (
-                  <TableRow id={lesson.id} className="cursor-pointer">
-                    <TableCell>
-                      <span className="flex flex-col">
-                        <span className="text-body-medium text-text-primary">{lesson.title}</span>
+        {lessons.data?.items.length ? (
+          <Table aria-label="Lessons" onRowAction={(id) => navigate(`/lessons/${id}`)}>
+            <TableHeader>
+              <TableColumn isRowHeader>Lesson</TableColumn>
+              <TableColumn>Level</TableColumn>
+              <TableColumn>Game</TableColumn>
+              <TableColumn>Versions</TableColumn>
+              <TableColumn>Each play</TableColumn>
+              <TableColumn>Status</TableColumn>
+              <TableColumn>Published</TableColumn>
+            </TableHeader>
+            <TableBody items={lessons.data.items}>
+              {(lesson) => (
+                <TableRow id={lesson.id} className="cursor-pointer">
+                  <TableCell>
+                    <span className="flex flex-col">
+                      <span className="text-body-medium text-text-primary">{lesson.title}</span>
+                      <span className="text-caption-1-medium text-text-tertiary">
+                        {lesson.slug}
+                      </span>
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <LevelTag id={lesson.level} />
+                  </TableCell>
+                  <TableCell>
+                    <GameTag player={lesson.player} tag={lesson.tag} />
+                  </TableCell>
+                  <TableCell>
+                    <span className="flex flex-col">
+                      <span className="text-body-medium text-text-primary">v{lesson.version}</span>
+                      {lesson.version_count ? (
                         <span className="text-caption-1-medium text-text-tertiary">
-                          {lesson.slug}
+                          {lesson.version_count === 1
+                            ? '1 version'
+                            : `${lesson.version_count} versions`}
+                          {lesson.has_draft && lesson.status !== 'draft' ? ' · draft open' : ''}
                         </span>
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <LevelTag id={lesson.level} />
-                    </TableCell>
-                    <TableCell>
-                      <GameTag player={lesson.player} tag={lesson.tag} />
-                    </TableCell>
-                    <TableCell>
-                      <span className="flex flex-col">
-                        <span className="text-body-medium text-text-primary">
-                          v{lesson.version}
-                        </span>
-                        {lesson.version_count ? (
-                          <span className="text-caption-1-medium text-text-tertiary">
-                            {lesson.version_count === 1
-                              ? '1 version'
-                              : `${lesson.version_count} versions`}
-                            {lesson.has_draft && lesson.status !== 'draft' ? ' · draft open' : ''}
-                          </span>
-                        ) : null}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      {lesson.per_play < lesson.step_count
-                        ? `${lesson.per_play} of ${lesson.step_count}`
-                        : lesson.step_count}
-                    </TableCell>
-                    <TableCell>
-                      <StatusChip value={lesson.status} />
-                    </TableCell>
-                    <TableCell>{formatDate(lesson.published_at)}</TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          ) : (
-            <EmptyState
-              icon={RiBookOpenLine}
-              title="No lessons found"
-              description={
-                isAdmin
-                  ? 'Create the first lesson to get started.'
-                  : 'No lessons have been published yet.'
-              }
-            />
-          )}
-        </DataState>
-      </Panel>
+                      ) : null}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    {lesson.per_play < lesson.step_count
+                      ? `${lesson.per_play} of ${lesson.step_count}`
+                      : lesson.step_count}
+                  </TableCell>
+                  <TableCell>
+                    <StatusChip value={lesson.status} />
+                  </TableCell>
+                  <TableCell>{formatDate(lesson.published_at)}</TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        ) : (
+          <EmptyState
+            icon={RiBookOpenLine}
+            title="No lessons found"
+            description={
+              isAdmin
+                ? 'Create the first lesson to get started.'
+                : 'No lessons have been published yet.'
+            }
+          />
+        )}
+      </ListPanel>
       {creating ? <NewLessonModal isOpen={creating} onOpenChange={setCreating} /> : null}
     </>
   )
