@@ -3151,7 +3151,7 @@ const eatingCards = sentenceCards(
       [art],
       [article(food), ...food.split(' ')],
       {
-        colours: [articleColour[article(food)], ...food.split(' ').map(() => 'blue')]
+        colours: [articleColour[article(food)], ...food.split(' ').map(() => 'pink')]
       }
     )
   )
