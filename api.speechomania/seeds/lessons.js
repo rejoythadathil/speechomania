@@ -3157,24 +3157,24 @@ const eatingCards = sentenceCards(
   )
 )
 const buildingSentences = [
-  ['building-sentences-cards', 'Building sentences, level 1: action words', verbCards, 'draft'],
+  ['building-sentences-cards', 'Building sentences, level 1: action words', verbCards, 'published'],
   [
     'building-sentences-boy-is',
     'Building sentences, level 2: boy is',
     { ...boyIsCards, after: 'building-sentences-cards' },
-    'draft'
+    'published'
   ],
   [
     'building-sentences-the',
     'Building sentences, level 3: the boy is',
     { ...theBoyIsCards, after: 'building-sentences-boy-is' },
-    'draft'
+    'published'
   ],
   [
     'building-sentences',
     'Building sentences, level 4: what is he eating?',
     { ...eatingCards, after: 'building-sentences-the' },
-    'draft'
+    'published'
   ]
 ]
 
