@@ -670,10 +670,21 @@ const choose = (intro, rows) => ({
     }
   })
 })
+const cardKeys = {
+  'dry soil': ['soil', 'dry'],
+  blunt: ['not sharp'],
+  kicking: ['playing football'],
+  'red bag': ['bag', 'red']
+}
+
 const chooseCards = (game) =>
   cards(
     game.steps.map((step) =>
-      card(step.sentence.text, [step.art[step.choices.indexOf(step.answer)]], [step.answer])
+      card(
+        step.sentence.text,
+        [step.art[step.choices.indexOf(step.answer)]],
+        cardKeys[step.answer] ?? [step.answer]
+      )
     )
   )
 
@@ -962,7 +973,14 @@ const whyCards = cards(
     const person = sentence.startsWith('She ') ? 'girl' : sentence.startsWith('He ') ? 'boy' : null
     const withPerson =
       person && !art.some((name) => PEOPLE.includes(name)) ? [person, ...art].slice(0, 3) : art
-    return card(sentence, withPerson, ['because', 'so'])
+    const words = sentence.replace(/[.]/g, '').split(' ')
+    const to = words.lastIndexOf('to')
+    const key = words.includes('because')
+      ? 'because'
+      : words.includes('so')
+        ? 'so'
+        : `to ${words[to + 1]}`
+    return card(sentence, withPerson, [key])
   })
 )
 
