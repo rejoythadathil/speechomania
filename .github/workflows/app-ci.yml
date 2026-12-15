@@ -2,10 +2,20 @@ name: app-ci
 
 on:
   pull_request:
-    paths: ['app.speechomania/**', '.github/workflows/app-*.yml']
+    paths:
+      [
+        "app.speechomania/**",
+        "api.speechomania/seeds/lessons.js",
+        ".github/workflows/app-*.yml",
+      ]
   push:
     branches: [main]
-    paths: ['app.speechomania/**', '.github/workflows/app-*.yml']
+    paths:
+      [
+        "app.speechomania/**",
+        "api.speechomania/seeds/lessons.js",
+        ".github/workflows/app-*.yml",
+      ]
 
 defaults:
   run:

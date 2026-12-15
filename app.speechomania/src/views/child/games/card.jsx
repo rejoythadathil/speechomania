@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ART, Art } from '@/components/child/art.jsx'
 import { cx } from '@/utils/cx'
+import { keyColours } from './card-keys.js'
 import styles from './games.module.css'
 
 const FLIP_MS = 600
 const PAUSE_MS = 1400
-
-const bare = (word) => word.toLowerCase().replace(/[^a-z’']/g, '')
 
 const spotClass = (layout) => styles[`at-${layout.replace(/\s+/g, '-')}`]
 
@@ -45,10 +44,9 @@ function CardArt({ step }) {
 export function CardGame({ step, voice, onDone }) {
   const [open, setOpen] = useState(false)
   const { speak } = voice
-  const keys = (step.keys ?? []).map((key) => key.toLowerCase())
-  const colourOf = (word) => step.colours?.[keys.indexOf(bare(word))] ?? 'blue'
   const words = step.text.split(/\s+/)
-  const first = words.find((word) => keys.includes(bare(word)))
+  const marks = keyColours(step.text, step.keys, step.colours)
+  const first = marks.find(Boolean)
 
   useEffect(() => {
     let active = true
@@ -81,14 +79,13 @@ export function CardGame({ step, voice, onDone }) {
           </span>
           <span
             className={cx(styles.learnFace, styles.learnFront)}
-            data-colour={first ? colourOf(first) : 'blue'}
+            data-colour={first ?? 'blue'}
             aria-hidden="true"
           >
             <CardArt step={step} />
             <span className={styles.learnText}>
               {words.map((word, index) => {
                 const [, core, tail] = word.match(/^(.*?)([.,!?]*)$/)
-                const key = keys.includes(bare(word))
                 return (
                   <span key={index}>
                     <span
@@ -97,8 +94,8 @@ export function CardGame({ step, voice, onDone }) {
                       )}
                     >
                       <span
-                        className={cx(key && styles.learnKey)}
-                        data-colour={key ? colourOf(word) : undefined}
+                        className={cx(marks[index] && styles.learnKey)}
+                        data-colour={marks[index] ?? undefined}
                       >
                         {core}
                       </span>
