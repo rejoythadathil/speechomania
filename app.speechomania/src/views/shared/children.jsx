@@ -119,7 +119,12 @@ function ChildrenList() {
                 <TableRow id={child.id} className="cursor-pointer">
                   <TableCell>
                     <span className="flex items-center gap-3">
-                      <Avatar size="sm" color="blue" initials={initials(child.display_name)} />
+                      <Avatar
+                        size="sm"
+                        color="blue"
+                        src={child.photo_url ?? undefined}
+                        initials={initials(child.display_name)}
+                      />
                       <span className="flex flex-col">
                         <span className="text-body-medium text-text-primary">
                           {child.display_name}

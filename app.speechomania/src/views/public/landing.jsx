@@ -1,4 +1,9 @@
 import { Link } from 'react-router'
+import centres from '@/assets/people/centres.webp'
+import ctaHug from '@/assets/people/cta-hug.webp'
+import families from '@/assets/people/families.webp'
+import heroTogether from '@/assets/people/hero-together.webp'
+import mentors from '@/assets/people/mentors.webp'
 import { ART, GAME_ART, GAME_SCENES } from '@/components/child/art.jsx'
 import { SCENES } from '@/components/child/scenes.js'
 import { NUDGE_EVERY, PLAY_LIMIT, REST } from '@/components/child/use-screen-time.js'
@@ -103,19 +108,26 @@ export function LandingView() {
       <main>
         <section className={styles.hero}>
           <div className={styles.wrap}>
-            <span className={styles.label}>Speech and language games for autistic children</span>
-            <h1>Games that help children find their words.</h1>
-            <p className={styles.sub}>
-              Picture flashcards read aloud, then a game that uses the same words. Played at home,
-              followed by a mentor.
-            </p>
-            <div className={styles.ctas}>
-              <a className={cx(styles.btn, styles.primary)} href="#games">
-                Explore our Games
-              </a>
-              <a className={cx(styles.btn, styles.ghost)} href="#how">
-                How it works
-              </a>
+            <div className={styles.feature} style={{ '--tone': '#f5ead4' }}>
+              <div className={styles.featureCopy}>
+                <span className={styles.label}>
+                  Speech and language games for autistic children
+                </span>
+                <h1>Games that help children find their words.</h1>
+                <p className={styles.sub}>
+                  Picture flashcards read aloud, then a game that uses the same words. Played at
+                  home, followed by a mentor.
+                </p>
+                <div className={styles.ctas}>
+                  <a className={cx(styles.btn, styles.primary)} href="#games">
+                    Explore our Games
+                  </a>
+                  <a className={cx(styles.btn, styles.ghost)} href="#how">
+                    How it works
+                  </a>
+                </div>
+              </div>
+              <img className={styles.featurePicture} src={heroTogether} alt="" />
             </div>
           </div>
         </section>
@@ -226,6 +238,7 @@ export function LandingView() {
             </div>
             <div className={styles.roles}>
               <article className={styles.role}>
+                <img className={styles.rolePicture} src={families} alt="" loading="lazy" />
                 <h3>Families</h3>
                 <ul>
                   <li>The child’s learning path opens as soon as you sign in.</li>
@@ -237,6 +250,7 @@ export function LandingView() {
                 </ul>
               </article>
               <article className={styles.role}>
+                <img className={styles.rolePicture} src={mentors} alt="" loading="lazy" />
                 <h3>Mentors</h3>
                 <ul>
                   <li>Every game each child plays: right answers, tries and time.</li>
@@ -245,6 +259,7 @@ export function LandingView() {
                 </ul>
               </article>
               <article className={styles.role}>
+                <img className={styles.rolePicture} src={centres} alt="" loading="lazy" />
                 <h3>Centres</h3>
                 <ul>
                   <li>Enrol children and give each one a mentor.</li>
@@ -257,18 +272,24 @@ export function LandingView() {
         </section>
 
         <section className={styles.section}>
-          <div className={cx(styles.wrap, styles.cta)}>
-            <h2>Bring Speechomania to your child or centre.</h2>
-            <p>
-              Play our free games, no account needed. Families get a full account from their centre.
-            </p>
-            <div className={styles.ctas}>
-              <Link className={cx(styles.btn, styles.primary)} to="/try">
-                Try for free
-              </Link>
-              <Link className={cx(styles.btn, styles.ghost)} to="/login">
-                Sign in
-              </Link>
+          <div className={styles.wrap}>
+            <div className={cx(styles.feature, styles.cta)} style={{ '--tone': '#eedab7' }}>
+              <div className={styles.featureCopy}>
+                <h2>Bring Speechomania to your child or centre.</h2>
+                <p>
+                  Play our free games, no account needed. Families get a full account from their
+                  centre.
+                </p>
+                <div className={styles.ctas}>
+                  <Link className={cx(styles.btn, styles.primary)} to="/try">
+                    Try for free
+                  </Link>
+                  <Link className={cx(styles.btn, styles.ghost)} to="/login">
+                    Sign in
+                  </Link>
+                </div>
+              </div>
+              <img className={styles.featurePicture} src={ctaHug} alt="" loading="lazy" />
             </div>
           </div>
         </section>

@@ -1,3 +1,44 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.aside {
+  display: none;
+}
+
+.banner {
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 16 / 10;
+  border-radius: 24px;
+  object-fit: cover;
+  object-position: 75% 60%;
+}
+
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    gap: 24px;
+    padding: 24px 24px 48px;
+  }
+
+  .aside {
+    display: block;
+  }
+
+  .main {
+    justify-content: center;
+  }
+
+  .main .banner {
+    display: none;
+  }
+}
+
 .main {
   display: flex;
   flex-direction: column;

@@ -1,3 +1,4 @@
+import { photoUrl } from '../../children/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { valkey } from '../../../../../common-service/cache/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
@@ -66,6 +67,7 @@ async function findLearner(tx, user, id) {
     select: {
       id: true,
       display_name: true,
+      avatar_key: true,
       timezone: true,
       sensory_settings: true,
       pin_hash: true,
@@ -116,6 +118,7 @@ export async function getLearner(user, id) {
   return {
     id: child.id,
     display_name: child.display_name,
+    photo_url: photoUrl(child.avatar_key),
     timezone: child.timezone,
     sensory_settings: child.sensory_settings,
     has_pin: Boolean(child.pin_hash),

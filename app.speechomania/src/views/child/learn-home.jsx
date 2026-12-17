@@ -1,6 +1,7 @@
 import { useDeferredValue, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router'
-import { ART, GAME_ART, avatarFor } from '@/components/child/art.jsx'
+import { ART, GAME_ART } from '@/components/child/art.jsx'
+import { LearnerFace } from '@/components/child/learner-face.jsx'
 import {
   BackIcon,
   BreakIcon,
@@ -242,7 +243,7 @@ export function LearnHomeView() {
         <div className={styles.unit}>
           <section className={styles.head}>
             <div className={styles.hello}>
-              <img src={ART[avatarFor(learner.id)]} alt="" draggable="false" />
+              <LearnerFace learner={learner} className={styles.face} />
               <div>
                 <h1>Hi, {learner.display_name}!</h1>
                 <p>

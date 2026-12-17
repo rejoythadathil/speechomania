@@ -2,7 +2,7 @@ export const SIGNATURE_ALGORITHM = 'AWS4-HMAC-SHA256'
 
 export const BUCKET_EXISTS_STATUS = 409
 
-export const SIGNABLE_KEY = /^(?:audio|lessons|library)\/(?:[\w-]+\/)*[\w-][\w.-]*$/
+export const SIGNABLE_KEY = /^(?:audio|children|lessons|library)\/(?:[\w-]+\/)*[\w-][\w.-]*$/
 
 export const PUBLIC_PREFIX = 'library/voices/'
 

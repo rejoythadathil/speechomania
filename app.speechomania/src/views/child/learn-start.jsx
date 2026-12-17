@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
-import { ART, avatarFor } from '@/components/child/art.jsx'
+import { LearnerFace } from '@/components/child/learner-face.jsx'
 import child from '@/components/child/child.module.css'
 import { useResource } from '@/hooks/use-resource.js'
 import layout from '@/layout/learning-layout/learning-layout.module.css'
@@ -32,7 +32,7 @@ export function LearnStartView() {
                       className={styles.kid}
                       onClick={() => navigate(`/learn/${kid.id}`)}
                     >
-                      <img src={ART[avatarFor(kid.id)]} alt="" draggable="false" />
+                      <LearnerFace learner={kid} className={styles.face} />
                       <span>{kid.display_name}</span>
                     </button>
                   </li>

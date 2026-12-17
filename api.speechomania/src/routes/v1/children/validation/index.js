@@ -1,6 +1,6 @@
 import Joi from 'joi'
 import { pageQuery } from '../../../../../common-service/http/validation/index.js'
-import { CHILD_STATUSES, LATEST_UTC_OFFSET_MS } from '../constants/index.js'
+import { CHILD_STATUSES, LATEST_UTC_OFFSET_MS, PHOTO_MAX_BYTES } from '../constants/index.js'
 
 const sensorySettings = Joi.object({
   motion: Joi.string().valid('normal', 'reduced'),
@@ -69,4 +69,12 @@ export const mentorBody = Joi.object({ mentor_id: Joi.string().uuid().allow(null
 
 export const lessonsBody = Joi.object({
   slugs: Joi.array().items(slug).unique().max(200).required()
+})
+
+export const photoBody = Joi.object({
+  image_base64: Joi.string()
+    .base64()
+    .max(Math.ceil(PHOTO_MAX_BYTES / 3) * 4)
+    .required()
+    .messages({ 'string.max': 'Choose a smaller photo' })
 })

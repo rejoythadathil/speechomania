@@ -3,14 +3,17 @@ import { audit } from '../../../../../common-service/audit/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { forbidden } from '../../../../../common-service/http/exception/index.js'
 import { containsText, pageOf } from '../../../../../common-service/http/utils/index.js'
-import { CONSENT_VERSION } from '../constants/index.js'
+import { media } from '../../../../../common-service/storage/service/index.js'
+import { CONSENT_VERSION, PHOTO_TYPE } from '../constants/index.js'
 import {
   childNotFound,
   chooseActive,
   chooseParent,
-  lessonsNotPublished
+  lessonsNotPublished,
+  notAPhoto,
+  photosUnavailable
 } from '../exception/index.js'
-import { assignedLessonView, childView } from '../utils/index.js'
+import { assignedLessonView, childView, isJpeg, photoKey } from '../utils/index.js'
 import { childScope } from '../../../../../common-service/scope/utils/index.js'
 
 const fields = {
@@ -30,6 +33,7 @@ const fields = {
   parent_id: true,
   mentor_id: true,
   pin_hash: true,
+  avatar_key: true,
   parent: { select: { full_name: true, email: true } },
   mentor: { select: { full_name: true } }
 }
@@ -219,3 +223,36 @@ export async function deleteChild(user, id, ctx) {
     })
   })
 }
+
+async function swapPhoto(user, id, key, ctx) {
+  const previous = await serial(async (tx) => {
+    await findScopedChild(tx, user, id)
+    const { avatar_key: old } = await tx.children.findUniqueOrThrow({
+      where: { id },
+      select: { avatar_key: true }
+    })
+    await tx.children.update({ where: { id }, data: { avatar_key: key, updated_at: new Date() } })
+    await audit(tx, {
+      actor: user,
+      action: key ? 'child.photo_set' : 'child.photo_removed',
+      entityType: 'child',
+      entityId: id,
+      ctx
+    })
+    return old
+  })
+  if (previous && previous !== key) await media.delete(previous).catch(() => null)
+  return db.$transaction((tx) => findScopedChild(tx, user, id))
+}
+
+export async function setPhoto(user, id, imageBase64, ctx) {
+  await db.$transaction((tx) => findScopedChild(tx, user, id))
+  const bytes = Buffer.from(imageBase64, 'base64')
+  if (!isJpeg(bytes)) throw notAPhoto()
+  if (!media) throw photosUnavailable()
+  const key = photoKey(id, bytes)
+  await media.write(key, bytes, { type: PHOTO_TYPE })
+  return swapPhoto(user, id, key, ctx)
+}
+
+export const removePhoto = (user, id, ctx) => swapPhoto(user, id, null, ctx)

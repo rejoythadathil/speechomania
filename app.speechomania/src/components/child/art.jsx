@@ -80,25 +80,6 @@ export function Art({ name, className, alt = '', style }) {
   ) : null
 }
 
-export const AVATARS = [
-  'lion',
-  'rabbit',
-  'panda',
-  'fox',
-  'koala',
-  'penguin',
-  'owl',
-  'frog',
-  'bear',
-  'unicorn'
-]
-
-export function avatarFor(id) {
-  let sum = 0
-  for (const char of id) sum = (sum + char.charCodeAt(0)) % 997
-  return AVATARS[sum % AVATARS.length]
-}
-
 export function StepArt({ step, className, artClassName }) {
   if (step.art?.length) {
     return (

@@ -2,7 +2,14 @@ import { Hono } from 'hono'
 import { allow } from '../../../../middleware/rbac.js'
 import { validate } from '../../../../middleware/validate.js'
 import * as controller from '../controller/index.js'
-import { createBody, lessonsBody, listQuery, mentorBody, updateBody } from '../validation/index.js'
+import {
+  createBody,
+  lessonsBody,
+  listQuery,
+  mentorBody,
+  photoBody,
+  updateBody
+} from '../validation/index.js'
 import { idParams } from '../../../../../common-service/http/validation/index.js'
 
 export const childrenRoute = new Hono()
@@ -26,5 +33,17 @@ export const childrenRoute = new Hono()
     allow('admin', 'mentor'),
     validate({ params: idParams, body: lessonsBody }),
     controller.setLessons
+  )
+  .put(
+    '/:id/photo',
+    allow('admin', 'parent'),
+    validate({ params: idParams, body: photoBody }),
+    controller.setPhoto
+  )
+  .delete(
+    '/:id/photo',
+    allow('admin', 'parent'),
+    validate({ params: idParams }),
+    controller.removePhoto
   )
   .delete('/:id', allow('admin'), validate({ params: idParams }), controller.remove)
