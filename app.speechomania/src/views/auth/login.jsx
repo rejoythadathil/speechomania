@@ -8,7 +8,9 @@ import { FormAlert } from '@/components/shared/form-alert.jsx'
 import { homeFor, useAuth } from '@/hooks/use-auth.jsx'
 import { useSubmit } from '@/hooks/use-submit.js'
 import googleLogo from '@/assets/brands/google.svg'
+import heroTogether from '@/assets/people/hero-together.webp'
 import styles from './login.module.css'
+import { PicturePanel } from './picture-panel.jsx'
 
 const NO_MATCH =
   'That email and password do not match. If you usually use Google, choose Continue with Google. Otherwise try again or reset your password.'
@@ -67,74 +69,92 @@ export function LoginView() {
 
   return (
     <div className={styles.page}>
-      <main className={styles.main}>
-        <div className={styles.brand}>
-          <BrandMark size={40} />
+      <div className={styles.side}>
+        <Link to="/" className={styles.brand}>
+          <BrandMark size={36} />
           <span className="font-display text-headline-semibold text-text-primary">
             Speechomania
           </span>
-        </div>
-        <form className={styles.form} onSubmit={submit} noValidate>
-          <div className="flex flex-col items-center gap-1 text-center">
-            <h1 className="font-display text-title-1-semibold text-text-primary">Welcome back</h1>
-            <p className="text-body-regular text-text-secondary">
-              Use the email Speechomania invited you with.
-            </p>
-          </div>
-          <FormAlert error={signIn.error ?? (auth.error ? { message: auth.error } : null)} />
-          {notice ? (
-            <p
-              role="status"
-              className="rounded-2xl bg-brand-teal-soft px-3 py-2.5 text-body-2-medium text-brand-teal"
+        </Link>
+        <main className={styles.main}>
+          <form className={styles.form} onSubmit={submit} noValidate>
+            <div className="flex flex-col gap-1">
+              <h1 className="font-display text-display-4-semibold text-text-primary">
+                Welcome back
+              </h1>
+              <p className="text-body-regular text-text-secondary">
+                Use the email Speechomania invited you with.
+              </p>
+            </div>
+            <FormAlert error={signIn.error ?? (auth.error ? { message: auth.error } : null)} />
+            {notice ? (
+              <p
+                role="status"
+                className="rounded-2xl bg-brand-teal-soft px-3 py-2.5 text-body-2-medium text-brand-teal"
+              >
+                {notice}
+              </p>
+            ) : null}
+            <Button
+              variant="secondary"
+              onClick={() => signIn.run(() => auth.signInWithGoogle())}
+              disabled={signIn.pending}
             >
-              {notice}
+              <img src={googleLogo} alt="" width={18} height={18} className="mr-2" />
+              Continue with Google
+            </Button>
+            <div className={styles.or}>
+              <span>or</span>
+            </div>
+            <Input
+              label="Email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={setEmail}
+              isRequired
+            />
+            <Input
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={setPassword}
+              isRequired
+            />
+            <Button type="submit" disabled={signIn.pending || !email || !password}>
+              {signIn.pending ? 'Signing in…' : 'Sign in'}
+            </Button>
+            <LinkButton
+              variant="secondary"
+              size="small"
+              type="button"
+              onClick={reset}
+              className="self-center"
+            >
+              Forgot password
+            </LinkButton>
+            <p className="text-center text-body-2-regular text-text-secondary">
+              New to Speechomania?{' '}
+              <Link to="/start" className="font-semibold text-text-primary underline">
+                Try it free
+              </Link>
             </p>
-          ) : null}
-          <Button
-            variant="secondary"
-            onClick={() => signIn.run(() => auth.signInWithGoogle())}
-            disabled={signIn.pending}
-          >
-            <img src={googleLogo} alt="" width={18} height={18} className="mr-2" />
-            Continue with Google
-          </Button>
-          <div className={styles.or}>
-            <span>or</span>
-          </div>
-          <Input
-            label="Email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={setEmail}
-            isRequired
-          />
-          <Input
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={setPassword}
-            isRequired
-          />
-          <Button type="submit" disabled={signIn.pending || !email || !password}>
-            {signIn.pending ? 'Signing in…' : 'Sign in'}
-          </Button>
-          <LinkButton
-            variant="secondary"
-            size="small"
-            type="button"
-            onClick={reset}
-            className="self-center"
-          >
-            Forgot password
-          </LinkButton>
-        </form>
-      </main>
-      <footer className={styles.footer}>
-        A product of Autism Synergies · <Link to="/privacy">Privacy</Link> ·{' '}
-        <Link to="/terms">Terms</Link>
-      </footer>
+          </form>
+        </main>
+        <footer className={styles.footer}>
+          A product of Autism Synergies · <Link to="/privacy">Privacy</Link> ·{' '}
+          <Link to="/terms">Terms</Link>
+        </footer>
+      </div>
+      <div className={styles.aside}>
+        <PicturePanel
+          picture={heroTogether}
+          tone="#f5ead4"
+          title="Speech games for autistic children"
+          text="Flashcards first, then a game with the same words."
+        />
+      </div>
     </div>
   )
 }

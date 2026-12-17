@@ -52,8 +52,9 @@
   transform: translateY(-6px);
 }
 
-.kid img {
+.face {
   width: 72%;
+  font-size: clamp(56px, 8vw, 84px);
 }
 
 .empty,

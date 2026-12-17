@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { call, makeChild, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
-import { childView } from '../utils/index.js'
+import { childView, isJpeg, photoKey } from '../utils/index.js'
 
 let admin, mentor, otherMentor, parent, otherParent, child
 
@@ -144,6 +144,44 @@ describe('children', () => {
       `/audit?entity_type=child&entity_id=${child.id}&action=child.viewed&actor_id=${mentor.id}`
     )
     expect(log.body.total).toBeGreaterThan(0)
+  })
+})
+
+describe('child photo', () => {
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]).toString('base64')
+
+  test('a parent adds, replaces and removes their child photo', async () => {
+    expect((await call(parent, 'GET', `/children/${child.id}`)).body.photo_url).toBeNull()
+    const added = await call(parent, 'PUT', `/children/${child.id}/photo`, { image_base64: jpeg })
+    expect(added.status).toBe(200)
+    expect(added.body.photo_url).toContain(`children/${child.id}/photo-`)
+    expect(added.body.avatar_key).toBeUndefined()
+    const learner = await call(parent, 'GET', `/learning/children/${child.id}`)
+    expect(learner.body.photo_url).toContain(`children/${child.id}/photo-`)
+    const removed = await call(parent, 'DELETE', `/children/${child.id}/photo`)
+    expect(removed.status).toBe(200)
+    expect(removed.body.photo_url).toBeNull()
+  })
+
+  test('only JPEG photos are kept', async () => {
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]).toString('base64')
+    const response = await call(parent, 'PUT', `/children/${child.id}/photo`, { image_base64: png })
+    expect(response.status).toBe(400)
+  })
+
+  test('mentors and other parents cannot change a photo', async () => {
+    const body = { image_base64: jpeg }
+    expect((await call(mentor, 'PUT', `/children/${child.id}/photo`, body)).status).toBe(403)
+    expect((await call(otherParent, 'PUT', `/children/${child.id}/photo`, body)).status).toBe(404)
+    expect((await call(otherParent, 'DELETE', `/children/${child.id}/photo`)).status).toBe(404)
+  })
+
+  test('the photo key belongs to the child and changes with the picture', () => {
+    const a = photoKey('c1', Buffer.from('a'))
+    expect(a).toMatch(/^children\/c1\/photo-[0-9a-f]{16}\.jpg$/)
+    expect(photoKey('c1', Buffer.from('b'))).not.toBe(a)
+    expect(isJpeg(Buffer.from([0xff, 0xd8, 0xff]))).toBe(false)
+    expect(isJpeg(Buffer.from([0xff, 0xd8, 0xff, 0xdb]))).toBe(true)
   })
 })
 

@@ -81,8 +81,10 @@
   gap: 14px;
 }
 
-.hello img {
-  width: clamp(52px, 6vw, 66px);
+.face {
+  width: clamp(56px, 6.5vw, 72px);
+  border-width: 3px;
+  font-size: clamp(26px, 3vw, 34px);
 }
 
 .hello h1 {

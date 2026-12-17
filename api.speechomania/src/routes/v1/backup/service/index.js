@@ -1,3 +1,4 @@
+import { media } from '../../../../../common-service/storage/service/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { valkey } from '../../../../../common-service/cache/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
@@ -260,6 +261,11 @@ async function expired(type, before) {
 const PURGE = {
   notes: (tx, ids) => tx.remarks.deleteMany({ where: { id: { in: ids } } }),
   async children(tx, ids) {
+    const photos = await tx.children.findMany({
+      where: { id: { in: ids }, avatar_key: { not: null } },
+      select: { avatar_key: true }
+    })
+    await Promise.all(photos.map((row) => media?.delete(row.avatar_key).catch(() => null)))
     await tx.attempts.deleteMany({ where: { child_id: { in: ids } } })
     await tx.remarks.deleteMany({ where: { child_id: { in: ids } } })
     return tx.children.deleteMany({ where: { id: { in: ids } } })

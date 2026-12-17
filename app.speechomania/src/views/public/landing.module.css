@@ -154,18 +154,16 @@
 }
 
 .hero {
-  padding: 72px 0 48px;
-  text-align: center;
+  padding: 16px 0 56px;
 }
 
 .hero h1 {
-  max-width: 820px;
-  margin: 16px auto 0;
-  font-size: clamp(38px, 5.6vw, 64px);
+  margin-top: 14px;
+  font-size: clamp(34px, 4.2vw, 52px);
 }
 
-.hero .sub {
-  margin: 18px auto 0;
+.featureCopy .sub {
+  margin-top: 18px;
 }
 
 .ctas {
@@ -174,6 +172,33 @@
   justify-content: center;
   gap: 12px;
   margin-top: 30px;
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--tone);
+}
+
+.featureCopy {
+  position: relative;
+  z-index: 1;
+  padding: 32px 24px 8px;
+}
+
+.featureCopy .ctas {
+  justify-content: flex-start;
+  margin-top: 24px;
+}
+
+.featurePicture {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 86% 100%;
+  mask-image: linear-gradient(to bottom, transparent, #000 30%);
 }
 
 .games {
@@ -489,20 +514,27 @@
 }
 
 .role {
-  padding: 24px;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 
+.rolePicture {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
 .role h3 {
+  padding: 20px 24px 0;
   font-size: 20px;
 }
 
 .role ul {
   display: grid;
   gap: 10px;
-  margin: 14px 0 0;
-  padding: 0;
+  margin: 12px 0 0;
+  padding: 0 24px 24px;
   list-style: none;
 }
 
@@ -524,21 +556,8 @@
   content: '';
 }
 
-.cta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  text-align: center;
-}
-
-.cta h2 {
-  max-width: 640px;
-}
-
 .cta p {
-  max-width: 540px;
-  margin-bottom: 14px;
+  margin-top: 14px;
   font-size: 17px;
 }
 
@@ -610,6 +629,32 @@
 }
 
 @media (min-width: 900px) {
+  .feature {
+    position: relative;
+    justify-content: center;
+    min-height: 540px;
+  }
+
+  .cta {
+    min-height: 420px;
+  }
+
+  .featureCopy {
+    max-width: 580px;
+    padding: 56px;
+  }
+
+  .featurePicture {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 72%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-position: right bottom;
+    mask-image: linear-gradient(to right, transparent, #000 30%);
+  }
+
   .steps,
   .roles {
     grid-template-columns: repeat(3, minmax(0, 1fr));

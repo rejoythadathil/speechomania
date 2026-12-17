@@ -9,7 +9,6 @@ import {
 } from '@remixicon/react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { Avatar } from '@/components/base/avatar/avatar'
 import { Button } from '@/components/base/buttons/button'
 import { Checkbox } from '@/components/base/checkbox/checkbox'
 import { Chip } from '@/components/base/badges/chip'
@@ -32,8 +31,9 @@ import { useDebounced } from '@/hooks/use-debounced.js'
 import { useResource } from '@/hooks/use-resource.js'
 import { api } from '@/services/api.js'
 import { useSubmit } from '@/hooks/use-submit.js'
-import { age, formatDate, initials, titleCase } from '@/utils/format'
+import { age, formatDate, titleCase } from '@/utils/format'
 import { ChildFormModal } from './child-form.jsx'
+import { ChildPhoto, useChildPhoto } from './child-photo.jsx'
 import { ChildAssessmentsPanel } from './child-assessments.jsx'
 import { RemarksPanel } from './remarks-panel.jsx'
 import { GameTag } from './lesson-content.jsx'
@@ -268,6 +268,7 @@ export function ChildDetailView() {
   const titleFor = (slug) => lessonFor(slug)?.title ?? titleCase(slug.replaceAll('-', ' '))
   const data = child.data
   const canEditProfile = user.role === 'admin' || user.role === 'parent'
+  const photo = useChildPhoto({ id }, child.reload)
   const canAssignLessons = user.role === 'admin' || user.role === 'mentor'
 
   function saved(message) {
@@ -285,12 +286,7 @@ export function ChildDetailView() {
           <>
             <header className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <Avatar
-                  size="lg"
-                  color="blue"
-                  initials={initials(data.display_name)}
-                  className="size-12 text-title-3-semibold"
-                />
+                <ChildPhoto child={data} photo={canEditProfile ? photo : null} />
                 <div className="flex flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h1 className="font-display text-title-1-semibold text-text-primary">
@@ -303,6 +299,19 @@ export function ChildDetailView() {
                       ? `${age(data.date_of_birth)} years old`
                       : 'Age not recorded'}
                     {data.mentor_name ? ` · Mentor ${data.mentor_name}` : ' · No mentor yet'}
+                    {canEditProfile && data.photo_url ? (
+                      <>
+                        {' · '}
+                        <button
+                          type="button"
+                          onClick={photo.remove}
+                          disabled={photo.busy}
+                          className="underline-offset-2 hover:underline"
+                        >
+                          Remove photo
+                        </button>
+                      </>
+                    ) : null}
                   </span>
                 </div>
               </div>

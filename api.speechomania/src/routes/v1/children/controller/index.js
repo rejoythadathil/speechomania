@@ -29,3 +29,11 @@ export async function remove(c) {
   await service.deleteChild(c.get('user'), c.get('valid').params.id, requestCtx(c))
   return c.body(null, 204)
 }
+
+export async function setPhoto(c) {
+  const { params, body } = c.get('valid')
+  return c.json(await service.setPhoto(c.get('user'), params.id, body.image_base64, requestCtx(c)))
+}
+
+export const removePhoto = async (c) =>
+  c.json(await service.removePhoto(c.get('user'), c.get('valid').params.id, requestCtx(c)))
