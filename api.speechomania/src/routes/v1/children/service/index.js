@@ -246,10 +246,10 @@ async function swapPhoto(user, id, key, ctx) {
 }
 
 export async function setPhoto(user, id, imageBase64, ctx) {
-  if (!media) throw photosUnavailable()
+  await db.$transaction((tx) => findScopedChild(tx, user, id))
   const bytes = Buffer.from(imageBase64, 'base64')
   if (!isJpeg(bytes)) throw notAPhoto()
-  await db.$transaction((tx) => findScopedChild(tx, user, id))
+  if (!media) throw photosUnavailable()
   const key = photoKey(id, bytes)
   await media.write(key, bytes, { type: PHOTO_TYPE })
   return swapPhoto(user, id, key, ctx)

@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { call, makeChild, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
+import { mediaReady } from '../../../../../common-service/storage/service/index.js'
 import { childView, isJpeg, photoKey } from '../utils/index.js'
 
 let admin, mentor, otherMentor, parent, otherParent, child
@@ -150,7 +151,7 @@ describe('children', () => {
 describe('child photo', () => {
   const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]).toString('base64')
 
-  test('a parent adds, replaces and removes their child photo', async () => {
+  test.if(mediaReady)('a parent adds, replaces and removes their child photo', async () => {
     expect((await call(parent, 'GET', `/children/${child.id}`)).body.photo_url).toBeNull()
     const added = await call(parent, 'PUT', `/children/${child.id}/photo`, { image_base64: jpeg })
     expect(added.status).toBe(200)
