@@ -422,18 +422,52 @@
   left: 36%;
 }
 
-.pair {
+.levels {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 300px;
+  padding: 0 16px;
+}
+
+.levels span {
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
-.pair img {
-  height: 92px;
+.levels span::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--level);
+  content: '';
 }
 
-.pair img + img {
-  height: 56px;
+.points {
+  display: grid;
+  gap: 16px;
+}
+
+.point {
+  padding: 22px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.point h3 {
+  font-size: 19px;
+}
+
+.point p {
+  margin-top: 8px;
+  font-size: 15px;
 }
 
 .prizes {
@@ -448,27 +482,6 @@
 
 .prizes img:last-child {
   height: 88px;
-}
-
-.rules {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rules li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.rules b {
-  color: var(--ink);
-  font-weight: 700;
 }
 
 .friends {
@@ -619,6 +632,10 @@
   .page {
     --pad: 32px;
   }
+
+  .points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 820px) {
@@ -658,6 +675,11 @@
   .steps,
   .roles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .points {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
   }
 

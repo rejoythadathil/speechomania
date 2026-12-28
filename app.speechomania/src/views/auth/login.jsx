@@ -151,8 +151,8 @@ export function LoginView() {
         <PicturePanel
           picture={heroTogether}
           tone="#f5ead4"
-          title="Speech games for autistic children"
-          text="Flashcards first, then a game with the same words."
+          title="Every little word is a big step"
+          text="Picture cards first, then a game with the same words."
         />
       </div>
     </div>

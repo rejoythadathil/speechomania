@@ -43,7 +43,7 @@ One repo (github.com/rejoythadathil/speechomania) with three apps: `api.speechom
 - Never hand-draw art: no hand-written SVG paths, CSS-drawn characters, shapes posing as illustrations, or canvas-drawn graphics. This covers characters, animals, scenes, backgrounds, icons, stickers and decorations.
 - Use downloaded assets only: openly licensed packs (for example Kenney CC0, OpenMoji) and the lesson material in `lessons/`. Effects such as confetti come from a library (`canvas-confetti`), not custom code.
 - Record each asset's source, licence and download URL in `.notes/assets.md` when it is added. No licence, no use.
-- Missing an asset? Find and download one, or ask. Never draw a stand-in.
+- Missing an asset? Say so before building and ask the user for it with complete, paste-ready generation prompts (they generate the pictures). Never draw a stand-in, and never compose one from existing stickers, icons or scenes (a "thumbnail" built from a sticker on a blank background is a stand-in).
 
 ## Investigation scripts
 - One-off questions about the code or data are answered with checks in `api.speechomania/doctor/`, following the rules in its README: read-only, no personal data or secrets in the output, one question per file. Throwaway queries and any output (exports, screenshots, browser traces) go in `api.speechomania/doctor/out/` (ignored) or the system temp folder, never next to app code, and are deleted afterwards.

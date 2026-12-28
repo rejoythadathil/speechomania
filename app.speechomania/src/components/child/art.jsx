@@ -31,6 +31,17 @@ export const GAME_SCENES = Object.fromEntries(
   Object.entries(sceneFiles).map(([path, url]) => [path.split('/').pop().replace('.webp', ''), url])
 )
 
+const thumbFiles = import.meta.glob('../../assets/thumbs/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default'
+})
+
+export const LESSON_THUMBS = Object.fromEntries(byName(thumbFiles))
+
+export const lessonPicture = (slug, player) =>
+  LESSON_THUMBS[slug] ?? GAME_SCENES[player] ?? GAME_SCENES.story
+
 export const GAME_ART = {
   story: ['book'],
   pick: ['lion', 'snake'],

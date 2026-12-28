@@ -392,28 +392,6 @@
   object-fit: cover;
 }
 
-.thumbDecor {
-  position: absolute;
-  opacity: 0.95;
-}
-
-.thumbHero {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.thumbHero img {
-  width: 42%;
-}
-
-.thumbHero .thumbBuddy {
-  width: 24%;
-  margin: 18% 0 0 -6%;
-}
-
 .sheetActions {
   display: flex;
   flex-wrap: wrap;

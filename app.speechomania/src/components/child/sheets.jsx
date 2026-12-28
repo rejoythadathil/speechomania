@@ -171,7 +171,7 @@ function HoldButton({ onUnlock }) {
         onKeyUp={cancel}
       >
         <span className={styles.holdFill} />
-        Hold to leave
+        Hold to open
       </button>
       <span className={styles.error} role="alert">
         {error}
@@ -197,9 +197,13 @@ export function LeaveGameSheet({ onStay, onLeave }) {
   )
 }
 
-export function GrownUpSheet({ hasPin, onUnlock, onClose }) {
+export function GrownUpSheet({ name, hasPin, onUnlock, onClose }) {
   return (
-    <Sheet title="Leaving the lesson?" onClose={onClose}>
+    <Sheet title="Open the Parent area?" onClose={onClose}>
+      <p>
+        It shows {name ? `${name}’s` : 'your child’s'} lessons, notes and settings. You can come
+        back to the games any time.
+      </p>
       {hasPin ? <PinPad onUnlock={onUnlock} /> : <HoldButton onUnlock={onUnlock} />}
       <button type="button" className={styles.pill} onClick={onClose} autoFocus>
         Keep learning

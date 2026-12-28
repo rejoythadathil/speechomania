@@ -4,11 +4,12 @@ import ctaHug from '@/assets/people/cta-hug.webp'
 import families from '@/assets/people/families.webp'
 import heroTogether from '@/assets/people/hero-together.webp'
 import mentors from '@/assets/people/mentors.webp'
-import { ART, GAME_ART, GAME_SCENES } from '@/components/child/art.jsx'
+import { ART, GAME_SCENES } from '@/components/child/art.jsx'
 import { SCENES } from '@/components/child/scenes.js'
 import { NUDGE_EVERY, PLAY_LIMIT, REST } from '@/components/child/use-screen-time.js'
 import { useResource } from '@/hooks/use-resource.js'
 import { cx } from '@/utils/cx'
+import { LEVELS } from '@/utils/levels'
 import styles from './landing.module.css'
 import { PublicFooter } from './public-footer.jsx'
 import { PublicHeader } from './public-header.jsx'
@@ -25,7 +26,6 @@ const PLAYERS = [
 ].filter((player) => GAME_SCENES[player])
 const MINUTES = 60000
 const bare = (word) => word.toLowerCase().replace(/[^a-z’']/g, '')
-const percent = (share) => `${Math.round(share * 100)}%`
 
 function Sentence({ example }) {
   const keys = example.keys.map((key) => key.toLowerCase())
@@ -93,13 +93,6 @@ export function LandingView() {
   const list = games.data?.items ?? []
   const card = list.find((game) => game.example?.layout !== 'row')?.example ?? list[0]?.example
   const more = summary.data && games.data ? summary.data.games - list.length : 0
-  const rewards = summary.data
-    ? [
-        ['Star', 'each first-try answer'],
-        ['Medal', `${percent(summary.data.medal_share)} of the stars`],
-        ['Trophy', `${percent(summary.data.trophy_share)} of the stars`]
-      ]
-    : []
 
   return (
     <div className={styles.page}>
@@ -110,17 +103,15 @@ export function LandingView() {
           <div className={styles.wrap}>
             <div className={styles.feature} style={{ '--tone': '#f5ead4' }}>
               <div className={styles.featureCopy}>
-                <span className={styles.label}>
-                  Speech and language games for autistic children
-                </span>
-                <h1>Games that help children find their words.</h1>
+                <span className={styles.label}>Play. Learn. Communicate.</span>
+                <h1>Every little word is a big step.</h1>
                 <p className={styles.sub}>
-                  Picture flashcards read aloud, then a game that uses the same words. Played at
-                  home, followed by a mentor.
+                  Short picture games that help your child understand and use new words. A few calm
+                  minutes a day at home, with their therapist guiding each step.
                 </p>
                 <div className={styles.ctas}>
                   <a className={cx(styles.btn, styles.primary)} href="#games">
-                    Explore our Games
+                    Discover the games
                   </a>
                   <a className={cx(styles.btn, styles.ghost)} href="#how">
                     How it works
@@ -151,32 +142,40 @@ export function LandingView() {
           <div className={styles.wrap}>
             <div className={styles.head}>
               <span className={styles.label}>How it works</span>
-              <h2>Two parts and a reward, every time.</h2>
+              <h2>Know what to teach. Know what comes next.</h2>
               <p className={styles.sub}>
-                The same calm pattern in every lesson, so a child always knows what comes next.
+                Three simple steps, for parents at home and therapists at the centre.
               </p>
             </div>
             <div className={styles.steps}>
               <article className={styles.step}>
-                <div className={styles.vis}>{card ? <Flashcard example={card} /> : null}</div>
-                <div className={styles.stepBody}>
-                  <span className={styles.label}>Part 1</span>
-                  <h3>Flashcards</h3>
-                  <p>One picture and one short sentence on each card, read aloud word by word.</p>
-                </div>
-              </article>
-              <article className={styles.step}>
                 <div className={styles.vis}>
-                  <span className={styles.pair}>
-                    {GAME_ART.shark.map((name) => (
-                      <img key={name} src={ART[name]} alt="" />
+                  <span className={styles.levels}>
+                    {LEVELS.map((level) => (
+                      <span key={level.id} style={{ '--level': level.colour }}>
+                        {level.name}
+                      </span>
                     ))}
                   </span>
                 </div>
                 <div className={styles.stepBody}>
-                  <span className={styles.label}>Part 2</span>
-                  <h3>A game with the same words</h3>
-                  <p>A wrong tap gets gentle help and another try.</p>
+                  <span className={styles.label}>Step 1</span>
+                  <h3>Lessons that fit your child</h3>
+                  <p>
+                    The therapist picks lessons for what your child can do now. Seven colour levels,
+                    from Violet to Red, so every child starts in the right place.
+                  </p>
+                </div>
+              </article>
+              <article className={styles.step}>
+                <div className={styles.vis}>{card ? <Flashcard example={card} /> : null}</div>
+                <div className={styles.stepBody}>
+                  <span className={styles.label}>Step 2</span>
+                  <h3>Play at home, a few minutes a day</h3>
+                  <p>
+                    Picture cards read each word aloud. Then a game uses the same words. A wrong tap
+                    gets gentle help and another try.
+                  </p>
                 </div>
               </article>
               <article className={styles.step}>
@@ -188,27 +187,51 @@ export function LandingView() {
                   </span>
                 </div>
                 <div className={styles.stepBody}>
-                  <span className={styles.label}>The end</span>
-                  <h3>A reward that is earned</h3>
-                  <ul className={styles.rules}>
-                    {rewards.map(([name, rule]) => (
-                      <li key={name}>
-                        <b>{name}</b>
-                        <span>{rule}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <span className={styles.label}>Step 3</span>
+                  <h3>See how it went</h3>
+                  <p>
+                    Your child earns stars. The therapist sees every answer and sends you notes, and
+                    the next lesson opens.
+                  </p>
                 </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section} id="made">
+          <div className={styles.wrap}>
+            <div className={styles.head}>
+              <span className={styles.label}>Made for children</span>
+              <h2>Calm, predictable and fun.</h2>
+              <p className={styles.sub}>Designed with autistic children in mind.</p>
+            </div>
+            <div className={styles.points}>
+              <article className={styles.point}>
+                <h3>The same pattern every time</h3>
+                <p>Cards first, then a game, so your child always knows what comes next.</p>
+              </article>
+              <article className={styles.point}>
+                <h3>Gentle help</h3>
+                <p>A wrong tap gets a hint and another try, never a telling-off.</p>
+              </article>
+              <article className={styles.point}>
+                <h3>Breaks built in</h3>
+                <p>
+                  A check-in every {NUDGE_EVERY / MINUTES} minutes, and a {REST / MINUTES} minute
+                  rest after {PLAY_LIMIT / MINUTES} minutes of play.
+                </p>
+              </article>
+              <article className={styles.point}>
+                <h3>Rewards they earn</h3>
+                <p>A star for each first-try answer, then medals and trophies.</p>
               </article>
             </div>
             {summary.data ? (
               <div className={styles.friends}>
                 <div>
-                  <h3>A new friend every {summary.data.stars_per_friend} stars</h3>
-                  <p>
-                    Stars add up across every game. {summary.data.friends.length} animal friends to
-                    collect.
-                  </p>
+                  <h3>A new animal friend every {summary.data.stars_per_friend} stars</h3>
+                  <p>{summary.data.friends.length} friends to collect across every game.</p>
                 </div>
                 <div className={styles.friendRow}>
                   {summary.data.friends
@@ -234,37 +257,34 @@ export function LandingView() {
           <div className={styles.wrap}>
             <div className={styles.head}>
               <span className={styles.label}>Who it is for</span>
-              <h2>Everyone around the child, on one platform.</h2>
+              <h2>For every hand that helps a child grow.</h2>
             </div>
             <div className={styles.roles}>
               <article className={styles.role}>
                 <img className={styles.rolePicture} src={families} alt="" loading="lazy" />
-                <h3>Families</h3>
+                <h3>Parents and families</h3>
                 <ul>
-                  <li>The child’s learning path opens as soon as you sign in.</li>
-                  <li>
-                    A check-in every {NUDGE_EVERY / MINUTES} minutes, and a {REST / MINUTES} minute
-                    rest after {PLAY_LIMIT / MINUTES} minutes of play.
-                  </li>
-                  <li>Notes from the mentor.</li>
+                  <li>Your child’s games open as soon as you sign in.</li>
+                  <li>Play together at home, at your child’s own pace.</li>
+                  <li>Read notes from your child’s therapist.</li>
                 </ul>
               </article>
               <article className={styles.role}>
                 <img className={styles.rolePicture} src={mentors} alt="" loading="lazy" />
-                <h3>Mentors</h3>
+                <h3>Therapists and teachers</h3>
                 <ul>
-                  <li>Every game each child plays: right answers, tries and time.</li>
-                  <li>Notes for the family, or for the team.</li>
-                  <li>Assessments and lesson suggestions.</li>
+                  <li>See every game a child plays: right answers, tries and time.</li>
+                  <li>Write notes for the family or for your team.</li>
+                  <li>Give assessments and suggest new lessons.</li>
                 </ul>
               </article>
               <article className={styles.role}>
                 <img className={styles.rolePicture} src={centres} alt="" loading="lazy" />
-                <h3>Centres</h3>
+                <h3>Clinics and centres</h3>
                 <ul>
-                  <li>Enrol children and give each one a mentor.</li>
+                  <li>Enrol children and give each one a therapist.</li>
                   <li>Choose the lessons each child gets.</li>
-                  <li>Build assessments and preview any game.</li>
+                  <li>Build assessments and preview every game.</li>
                 </ul>
               </article>
             </div>

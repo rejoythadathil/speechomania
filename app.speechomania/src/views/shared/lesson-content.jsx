@@ -238,10 +238,7 @@ export function GamePanel({ lesson }) {
     <Panel title="Game" description={roundsLabel(lesson.content)}>
       <div className="flex flex-wrap items-start gap-4">
         <div className="w-48 shrink-0">
-          <GameThumb
-            player={player}
-            cover={player === 'pick' ? lesson.content.steps?.[0]?.choices : null}
-          />
+          <GameThumb player={player} slug={lesson.slug} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <span className="text-title-3-semibold text-text-primary">
@@ -360,11 +357,11 @@ export function StepsPanel({ lesson }) {
   )
 }
 
-export function GameTag({ player, cover, tag }) {
+export function GameTag({ player, slug, tag }) {
   return (
     <span className="flex shrink-0 items-center gap-2">
       <span className="w-14 shrink-0">
-        <GameThumb player={player ?? 'story'} cover={cover} />
+        <GameThumb player={player ?? 'story'} slug={slug} />
       </span>
       <span className="text-body-2-medium text-text-secondary">{tag ?? sceneFor(player).tag}</span>
     </span>
