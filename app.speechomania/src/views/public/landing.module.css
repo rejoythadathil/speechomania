@@ -669,7 +669,7 @@
     height: 100%;
     aspect-ratio: auto;
     object-position: right bottom;
-    mask-image: linear-gradient(to right, transparent, #000 30%);
+    mask-image: linear-gradient(to right, transparent 12%, #000 48%);
   }
 
   .steps,

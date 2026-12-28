@@ -1,9 +1,3 @@
-const files = import.meta.glob('../../assets/openmoji/*.svg', {
-  eager: true,
-  query: '?url',
-  import: 'default'
-})
-
 const spriteFiles = import.meta.glob('../../assets/sprites/*.webp', {
   eager: true,
   query: '?url',
@@ -19,7 +13,8 @@ const byName = (found) =>
     url
   ])
 
-export const ART = Object.fromEntries([...byName(files), ...byName(spriteFiles)])
+export const ART = Object.fromEntries(byName(spriteFiles))
+ART['raised-hand'] = ART['stop-hand']
 
 const sceneFiles = import.meta.glob('../../assets/scenes/*.webp', {
   eager: true,
@@ -46,12 +41,12 @@ export const GAME_ART = {
   story: ['book'],
   pick: ['lion', 'snake'],
   shark: ['shark', 'fish'],
-  balloons: ['balloon', 'smiling'],
+  balloons: ['balloon', 'happy'],
   bubbles: ['bubbles', 'octopus'],
   match: ['picture'],
   squish: ['clamp'],
   compare: ['scale', 'elephant'],
-  choose: ['eyes', 'raised-hand'],
+  choose: ['eye', 'hand'],
   place: ['box', 'cat'],
   train: ['engine', 'wagon'],
   yesno: ['thumbs-up', 'thumbs-down'],

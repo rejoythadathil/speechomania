@@ -13,9 +13,9 @@ export function assessmentCover(assessment) {
     art: ['clipboard'],
     intro: `${assessment.items.length} questions. Take your time.`,
     how: [
-      ['sound-on', 'Listen'],
-      ['eyes', 'Look'],
-      ['raised-hand', 'Tap your answer']
+      ['ear', 'Listen'],
+      ['eye', 'Look'],
+      ['hand', 'Tap your answer']
     ]
   }
 }
