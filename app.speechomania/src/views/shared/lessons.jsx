@@ -205,7 +205,7 @@ function LessonsList() {
                     <LevelTag id={lesson.level} />
                   </TableCell>
                   <TableCell>
-                    <GameTag player={lesson.player} tag={lesson.tag} />
+                    <GameTag player={lesson.player} slug={lesson.slug} tag={lesson.tag} />
                   </TableCell>
                   <TableCell>
                     <span className="flex flex-col">

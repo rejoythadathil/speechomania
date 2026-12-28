@@ -1,6 +1,6 @@
 import { useDeferredValue, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router'
-import { ART, GAME_ART } from '@/components/child/art.jsx'
+import { ART, lessonPicture } from '@/components/child/art.jsx'
 import { LearnerFace } from '@/components/child/learner-face.jsx'
 import {
   BackIcon,
@@ -35,11 +35,6 @@ function rating(lesson) {
   return share >= 0.9 ? 3 : share >= 0.6 ? 2 : 1
 }
 
-const gameArt = (game) =>
-  ['pick', 'cards'].includes(game.player) && game.cover
-    ? game.cover[0]
-    : (GAME_ART[game.player] ?? GAME_ART.story)[0]
-
 function Stat({ art, label, value, of }) {
   return (
     <li className={styles.stat}>
@@ -71,7 +66,7 @@ function GameCard({ lesson, next, onOpen }) {
       aria-label={locked ? `${lesson.title}. Finish ${locked.title} first.` : undefined}
     >
       <span className={styles.picture}>
-        <GameThumb player={lesson.player} cover={lesson.cover} />
+        <GameThumb player={lesson.player} slug={lesson.slug} />
         {locked ? (
           <span className={styles.lock}>
             <GrownUpIcon size={56} />
@@ -84,6 +79,12 @@ function GameCard({ lesson, next, onOpen }) {
       </span>
       <span className={styles.meta}>
         <span className={styles.title}>{lesson.title}</span>
+        {next ? (
+          <span className={styles.play}>
+            Play
+            <NextIcon size={26} />
+          </span>
+        ) : null}
         <span className={styles.foot}>
           <span className={styles.tag}>{lesson.tag ?? scene.tag}</span>
           {levelOf(lesson.level) ? (
@@ -197,6 +198,7 @@ export function LearnHomeView() {
   const filtered = Boolean(q) || show !== 'all' || Boolean(level)
   const games = shelf.data?.items ?? []
   const next = games.find((lesson) => !lesson.times_completed && !lesson.locked_after) ?? null
+  const shown = next ? [next, ...games.filter((lesson) => lesson !== next)] : games
   const toTry = learner.games_total - learner.games_played
   const won = learner.trophies.filter((game) => game.prize)
 
@@ -364,8 +366,8 @@ export function LearnHomeView() {
                 ) : null}
                 {games.length ? (
                   <ul className={styles.grid} aria-label="My games">
-                    {games.map((lesson) => (
-                      <li key={lesson.id}>
+                    {shown.map((lesson) => (
+                      <li key={lesson.id} className={cx(lesson === next && styles.featured)}>
                         <GameCard
                           lesson={lesson}
                           next={lesson === next}
@@ -389,11 +391,14 @@ export function LearnHomeView() {
                 <ul className={styles.shelf}>
                   {won.map((game) => (
                     <li key={game.slug} className={styles.shelfItem}>
-                      <span
-                        className={styles.shelfArt}
-                        style={{ background: sceneFor(game.player).background }}
-                      >
-                        <img src={ART[gameArt(game)]} alt="" draggable="false" loading="lazy" />
+                      <span className={styles.shelfArt}>
+                        <img
+                          className={styles.shelfPicture}
+                          src={lessonPicture(game.slug, game.player)}
+                          alt=""
+                          draggable="false"
+                          loading="lazy"
+                        />
                         <img
                           className={styles.shelfPrize}
                           src={ART[game.prize]}

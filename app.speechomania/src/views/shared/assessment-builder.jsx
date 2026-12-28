@@ -70,7 +70,7 @@ function LessonQuestions({ lessonId, taken, picked, onToggle }) {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-body-medium text-text-primary">{lesson.data.title}</span>
-            <GameTag player={player} tag={lesson.data.content.tag} />
+            <GameTag player={player} slug={lesson.data.slug} tag={lesson.data.content.tag} />
           </div>
           {ASSESSABLE_PLAYERS.includes(player) ? (
             <>
@@ -198,7 +198,7 @@ function QuestionPicker({ taken, onAdd, onClose }) {
                     )}
                   >
                     <span className="text-body-2-medium text-text-primary">{lesson.title}</span>
-                    <GameTag player={lesson.player} tag={lesson.tag} />
+                    <GameTag player={lesson.player} slug={lesson.slug} tag={lesson.tag} />
                   </button>
                 </li>
               ))}

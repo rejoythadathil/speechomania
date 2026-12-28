@@ -121,7 +121,12 @@ export function LearningLayout() {
         />
       ) : null}
       {sheet === 'grown-up' ? (
-        <GrownUpSheet hasPin={data?.has_pin} onUnlock={leave} onClose={closeSheet} />
+        <GrownUpSheet
+          name={data?.display_name}
+          hasPin={data?.has_pin}
+          onUnlock={leave}
+          onClose={closeSheet}
+        />
       ) : null}
     </div>
   )

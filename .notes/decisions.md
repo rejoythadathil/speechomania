@@ -329,3 +329,9 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - Parents and admins can add a photo of the child on the child page (`PUT/DELETE /children/:id/photo`). The app crops it to a 512×512 JPEG before upload, so the base64 body stays under the 1 MB API limit and nginx's 2 MB limit; the API refuses anything over 512 KB or not a JPEG.
 - Photos are private objects (`children/<id>/photo-<hash>.jpg`) served as short-lived signed URLs, never public like voice files. Replacing, removing, erasing the family or purging the child from Backup deletes the file.
 - Child mode shows the photo on the picker and the greeting, or the child's initial on a soft circle. Mentors cannot change it.
+
+## Homepage wording after the client review (2026-12-26)
+- The hero no longer says "autistic". Parents of a child who is learning to talk, with or without a diagnosis, should feel the page is for them; the autism focus is said once, in "Made for children".
+- "How it works" explains the service (the therapist picks lessons, the child plays at home, everyone sees how it went), not the mechanics of one lesson. Reward percentages stay inside the app.
+- The homepage calls mentors "therapists and teachers" and centres "clinics and centres", the words visitors use. The app keeps its own role names.
+- On the child home the next playable game is shown first and spans two columns and two rows, so a child sees at once what to play.
