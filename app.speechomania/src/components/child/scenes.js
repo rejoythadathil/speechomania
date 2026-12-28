@@ -5,7 +5,7 @@ export const SCENES = {
     background: 'linear-gradient(#eef6ff, #ffeccc)',
     decor: [['books', 78, 80, 100]],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['picture', 'Look at the card'],
       ['arrow-right', 'Next card']
     ]
@@ -16,7 +16,7 @@ export const SCENES = {
     background: 'linear-gradient(#fff0f0, #ffe2bd)',
     decor: [['books', 3, 82, 110]],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['book', 'Look at the page'],
       ['arrow-right', 'Next page']
     ]
@@ -27,9 +27,9 @@ export const SCENES = {
     background: 'linear-gradient(#e3f6d6, #b5dd94)',
     decor: [],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['lion', 'Look at both'],
-      ['raised-hand', 'Tap who can’t']
+      ['hand', 'Tap who can’t']
     ]
   },
   shark: {
@@ -42,7 +42,7 @@ export const SCENES = {
       ['coral', 90, 86, 90]
     ],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['fish', 'Find the fish'],
       ['shark', 'Feed the shark']
     ]
@@ -53,8 +53,8 @@ export const SCENES = {
     background: 'linear-gradient(#ffd9e6, #fff4f8)',
     decor: [['cloud', 4, 18, 130]],
     how: [
-      ['sound-on', 'Listen'],
-      ['smiling', 'Find the face'],
+      ['ear', 'Listen'],
+      ['happy', 'Find the face'],
       ['pop', 'Pop the balloon']
     ]
   },
@@ -64,7 +64,7 @@ export const SCENES = {
     background: 'linear-gradient(#d0f4ef, #8fd9d0)',
     decor: [['shell', 86, 84, 64]],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['lemon', 'Look at the picture'],
       ['bubbles', 'Pop the word']
     ]
@@ -75,8 +75,8 @@ export const SCENES = {
     background: 'linear-gradient(#24365f, #4f5fa8)',
     decor: [['moon', 4, 18, 100]],
     how: [
-      ['raised-hand', 'Turn two cards'],
-      ['eyes', 'Remember them'],
+      ['hand', 'Turn two cards'],
+      ['eye', 'Remember them'],
       ['check-mark', 'Match the opposites']
     ]
   },
@@ -86,9 +86,9 @@ export const SCENES = {
     background: 'linear-gradient(#fff3d6, #ffd98f)',
     decor: [],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['clamp', 'Squish two words'],
-      ['raised-hand', 'Tap the short word']
+      ['hand', 'Tap the short word']
     ]
   },
   choose: {
@@ -97,9 +97,9 @@ export const SCENES = {
     background: 'linear-gradient(#e3f1fc, #b5d8f5)',
     decor: [['magnifier', 78, 80, 110]],
     how: [
-      ['sound-on', 'Listen'],
-      ['eyes', 'Look at the pictures'],
-      ['raised-hand', 'Tap the right one']
+      ['ear', 'Listen'],
+      ['eye', 'Look at the pictures'],
+      ['hand', 'Tap the right one']
     ]
   },
   compare: {
@@ -108,9 +108,9 @@ export const SCENES = {
     background: 'linear-gradient(#e2f6e7, #a7dcb4)',
     decor: [],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['scale', 'Look at both'],
-      ['raised-hand', 'Tap the right one']
+      ['hand', 'Tap the right one']
     ]
   },
   place: {
@@ -122,7 +122,7 @@ export const SCENES = {
       ['flower', 6, 84, 64]
     ],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['box', 'Find the spot'],
       ['cat', 'Put it there']
     ]
@@ -133,7 +133,7 @@ export const SCENES = {
     background: 'linear-gradient(#fdeedd, #f3c79a)',
     decor: [],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['wagon', 'Pick a wagon'],
       ['engine', 'Fill the gap']
     ]
@@ -144,7 +144,7 @@ export const SCENES = {
     background: 'linear-gradient(#f0e6ff, #cdb9fb)',
     decor: [['teddy', 86, 76, 100]],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['thumbs-up', 'Yes'],
       ['thumbs-down', 'No']
     ]
@@ -155,7 +155,7 @@ export const SCENES = {
     background: 'linear-gradient(#e8f7ef, #bfe6d1)',
     decor: [],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['mouth', 'Say the word'],
       ['check-mark', 'Grown-up taps']
     ]
@@ -166,7 +166,7 @@ export const SCENES = {
     background: 'linear-gradient(#fbf4e6, #e6d3ad)',
     decor: [['books', 3, 80, 110]],
     how: [
-      ['sound-on', 'Listen'],
+      ['ear', 'Listen'],
       ['detective', 'Look closely'],
       ['magnifier', 'Find the reason']
     ]

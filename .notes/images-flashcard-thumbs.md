@@ -4,7 +4,7 @@ Every part 1 (flashcards) lesson shows a sticker on a blank background today bec
 
 Save each picture as `images-generated/thumbs/<name>.png` (the name in bold). The lock goes in `images-generated/thumbs/lock.png`. Each lands in the app as `app.speechomania/src/assets/thumbs/<name>.webp`; until then the lesson shows the Flashcards game scene.
 
-Done: lock, a-or-an-cards.
+Done: everything except sound-h-cards.
 
 ## Lock
 **lock**

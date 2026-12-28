@@ -1,6 +1,6 @@
 import { ART } from './art.jsx'
 
-function openmoji(name) {
+function picture(name) {
   return function Icon({ size = 24, className }) {
     return (
       <img
@@ -15,16 +15,16 @@ function openmoji(name) {
   }
 }
 
-export const GrownUpIcon = openmoji('locked')
+export const GrownUpIcon = picture('locked')
 
-export const SayAgainIcon = openmoji('sound-on')
+export const SayAgainIcon = picture('sound-on')
 
-export const MuteIcon = openmoji('sound-off')
+export const MuteIcon = picture('sound-off')
 
-export const BreakIcon = openmoji('pause')
+export const BreakIcon = picture('pause')
 
-export const NextIcon = openmoji('arrow-right')
+export const NextIcon = picture('arrow-right')
 
-export const BackIcon = openmoji('arrow-left')
+export const BackIcon = picture('arrow-left')
 
-export const SearchIcon = openmoji('magnifier')
+export const SearchIcon = picture('magnifier')
