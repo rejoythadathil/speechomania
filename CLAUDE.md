@@ -43,6 +43,7 @@ One repo (github.com/rejoythadathil/speechomania) with three apps: `api.speechom
 - Decoration in child mode belongs to the game's world and stays still: one to three pieces at the edges, no floating or drifting pictures, no random extras. Movement only where it is the game.
 - Never hand-draw art: no hand-written SVG paths, CSS-drawn characters, shapes posing as illustrations, or canvas-drawn graphics. This covers characters, animals, scenes, backgrounds, icons, stickers and decorations.
 - Use downloaded assets only: openly licensed packs (for example Kenney CC0, OpenMoji) and the lesson material in `lessons/`. Effects such as confetti come from a library (`canvas-confetti`), not custom code.
+- Pictures are added to `app.speechomania/src/assets/{sprites,thumbs,scenes,people}/` as `.webp`. A deploy uploads them to `asset/pictures/` in the bucket and the live site loads them from the CDN; never upload one by hand.
 - Record each asset's source, licence and download URL in `.notes/assets.md` when it is added. No licence, no use.
 - Missing an asset? Say so before building and ask the user for it with complete, paste-ready generation prompts (they generate the pictures). Never draw a stand-in, and never compose one from existing stickers, icons or scenes (a "thumbnail" built from a sticker on a blank background is a stand-in).
 

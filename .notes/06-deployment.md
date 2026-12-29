@@ -72,6 +72,8 @@ Prod runs on one DigitalOcean Droplet (`speechomania-prod`, BLR1, 2 vCPU, 2 GB, 
   - The webhook address is a password: anyone who has it can write in the channel. It live only in the server's `.env`.
 - Every file the app serves is in the DigitalOcean Space under `asset/` (layout: `api.speechomania/common-service/storage/docs/index.md`). Browsers load voices from its CDN and photos through signed links, so files never pass through the server. The API's settings are `S3_ENDPOINT`, `S3_REGION`, `S3_MEDIA_BUCKET`, `S3_CDN_URL` and a key for that Space. The RustFS stack and its nginx paths stay until they are removed in their own change.
 
+**Pictures.** The app's pictures live in the repo (`app.speechomania/src/assets/{sprites,thumbs,scenes,people}`) and are served from the CDN. A production build links them as `$VITE_PICTURES_URL/<folder>/<name>.webp?v=<hash of the picture>`, so a changed picture is fetched again. `scripts/deploy-app.sh` uploads the build's `pictures/` folder to `asset/pictures/` before the new release goes live, then removes it from the server. If the upload fails, the deploy fails and the old release stays live. Local development (`bun run dev`) uses the files in the repo.
+
 **Demo data on prod** (until real families join). The seed is not in the image, so it is mounted:
 ```bash
 cd /opt/speechomania/api.speechomania

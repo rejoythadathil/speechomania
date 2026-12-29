@@ -366,3 +366,9 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - Lessons are still read from the database, which decides who may see them. `asset/lessons/<slug>.json` is a copy for people opening the bucket.
 - The paths changed in a migration, not a script: it is one step, and it also fixes local databases.
 - The old flat `audio/` folder was not copied. No row on production pointed at it.
+
+## The app's pictures are served from the CDN (2026-12-29)
+- 25 MB of a 27 MB release was pictures, sent by the server. They now come from `asset/pictures/` in the Space.
+- The repo stays the source, so a picture is reviewed with the code that uses it, and local development needs no bucket.
+- The server uploads them, not GitHub, so the bucket key stays out of GitHub.
+- File names carry no hash (the folder stays readable); the version is in the link. An old release shows the newest version of a picture.
