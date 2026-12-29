@@ -41,6 +41,7 @@ jobs:
           file: app.speechomania/Dockerfile.release
           platforms: linux/amd64
           push: true
+          labels: speechomania.commit=${{ github.event.workflow_run.head_sha }}
           tags: |
             ghcr.io/${{ github.repository_owner }}/speechomania-app:${{ steps.meta.outputs.tag }}
             ghcr.io/${{ github.repository_owner }}/speechomania-app:prod

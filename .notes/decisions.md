@@ -341,3 +341,8 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - Each part 2 game has its own thumbnail; 53 of them had shared seven game scenes.
 - The public pages use realistic photos; the illustrations are gone. Only the wide versions are used, because the pages crop them for phones.
 - `raised-hand` still points to `stop-hand` in `art.jsx`, because older lesson versions and a draft assessment name it.
+
+## Production speaks up over a webhook (2026-12-29)
+- The server posts its alerts out over HTTPS. The other way round, a bot that logs in over SSH, would give a home server a way into production. The webhook can only write in one channel.
+- A shell script from cron, like the auto-deploy, instead of a container: a container would need the Docker socket, which is as good as root.
+- The deploy script no longer announces an API update. The watch script tells it for the API and the app alike.

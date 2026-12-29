@@ -32,6 +32,7 @@ jobs:
           context: api.speechomania
           platforms: linux/amd64
           push: true
+          labels: speechomania.commit=${{ github.event.workflow_run.head_sha }}
           tags: |
             ghcr.io/${{ github.repository_owner }}/speechomania-api:${{ steps.meta.outputs.tag }}
             ghcr.io/${{ github.repository_owner }}/speechomania-api:prod

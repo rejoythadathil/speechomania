@@ -2,6 +2,7 @@ BACKUP_SCRIPTS=$(cd "$(dirname "$0")" && pwd)
 DEPLOY_DIR=$(cd "$BACKUP_SCRIPTS/../.." && pwd)
 . "$DEPLOY_DIR/scripts/lib/common.sh"
 load_env
+. "$DEPLOY_DIR/scripts/lib/alerts.sh"
 pgbackrest() { docker exec -u postgres speechomania-db pgbackrest --stanza=speechomania "$@"; }
 backup_configured() { [ -n "${BACKUP_S3_ACCESS_KEY_ID:-}" ] && [ -n "${BACKUP_S3_SECRET_ACCESS_KEY:-}" ]; }
 backup_s3() {
