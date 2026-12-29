@@ -133,7 +133,7 @@ function BackupSettings() {
         method: 'PUT',
         body: { retention_days: Number(value) }
       })
-      notify(`Deleted items are now kept for ${value} days`)
+      notify(`Deleted items are now in Backup for ${value} days`)
       setChoice(null)
       current.reload()
     } catch (error) {
@@ -144,11 +144,11 @@ function BackupSettings() {
   return (
     <Panel
       title="Backup"
-      description="How long deleted children, people, notes and drafts wait in Backup before they are deleted for good."
+      description="How long deleted children, people, notes and drafts are in Backup before their state becomes Deleted. Nothing is removed."
     >
       <div className="flex flex-wrap items-end gap-3">
         <SelectField
-          label="Keep deleted items for"
+          label="Time in Backup"
           className="flex w-52 flex-col gap-1"
           options={RETENTION_OPTIONS}
           value={value}
@@ -162,11 +162,6 @@ function BackupSettings() {
           {save.pending ? 'Saving…' : 'Save'}
         </Button>
       </div>
-      {value && saved && Number(value) < Number(saved) ? (
-        <p className="mt-2 text-body-2-medium text-text-secondary">
-          Items deleted more than {value} days ago will be deleted for good within the hour.
-        </p>
-      ) : null}
     </Panel>
   )
 }

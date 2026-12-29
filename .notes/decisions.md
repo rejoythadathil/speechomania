@@ -353,4 +353,10 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - Old builds are recognised by the repository Docker recorded when it pulled them (`.Identity`). A replaced image has no tag or digest left. Images from anywhere else are never touched.
 - The build before the live one is stored at once but stays on the server until the next update, so a rollback needs no download.
 - The restore check had a quoting mistake and had never passed. It now compares real row counts.
-- The pictures the app shows still ship inside the website build. Serving them from the bucket would add a second host to the security policy and gain nothing at this size.
+- Folders: `asset/` (what the app serves), `backup/database/` (database backups only), `original-pictures/`, `system/builds/`. A file never moves when something is deleted: the state is in the database.
+- The database log archive started again in its new folder with a full backup, because pgBackRest can't move one.
+
+## Deleting only changes a state (2026-12-29)
+- The hourly job that removed items 60 or 90 days after deletion is gone. The owner wants nothing removed: a deleted item is In Backup for that period, then Deleted, and an admin can restore it from either state. This replaces the 2026-11-25 decision.
+- The state comes from the deletion date, so there is no job and no new column.
+- Replaced and removed photos of a child keep their file. A family's erasure therefore deletes the whole `children/<id>/` folder, not only the current photo, and logs an error if it can't.

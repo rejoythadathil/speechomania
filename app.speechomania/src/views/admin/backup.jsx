@@ -28,7 +28,7 @@ const TYPES = [
   { id: 'assessments', label: 'Assessment drafts' }
 ]
 
-const countdown = (days) => (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`)
+const stateOf = (days) => (days === 0 ? 'Deleted' : 'In Backup')
 
 export function BackupView() {
   const notify = useToast()
@@ -60,15 +60,15 @@ export function BackupView() {
         description={
           days ? (
             <>
-              Everything deleted waits here for {days} days, then it is deleted for good. Change the
-              period in{' '}
+              Deleted items are in Backup for {days} days, then their state becomes Deleted. Nothing
+              is removed, and you can restore an item at any time. Change the period in{' '}
               <Link to="/settings" className="text-accent-700 underline">
                 Settings
               </Link>
               .
             </>
           ) : (
-            'Everything deleted waits here, then it is deleted for good.'
+            'Deleted items are kept here, and you can restore them at any time.'
           )
         }
       />
@@ -94,7 +94,7 @@ export function BackupView() {
             <TableHeader>
               <TableColumn isRowHeader>Item</TableColumn>
               <TableColumn>Deleted</TableColumn>
-              <TableColumn>Deleted for good</TableColumn>
+              <TableColumn>State</TableColumn>
               <TableColumn> </TableColumn>
             </TableHeader>
             <TableBody items={items.data.items}>
@@ -118,11 +118,9 @@ export function BackupView() {
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     <span className="flex flex-col">
-                      <span className={item.days_left <= 7 ? 'text-[#c8483d]' : undefined}>
-                        {countdown(item.days_left)}
-                      </span>
+                      {stateOf(item.days_left)}
                       <span className="text-caption-1-medium text-text-tertiary">
-                        {formatDate(item.purge_on)}
+                        {item.days_left === 0 ? 'since' : 'until'} {formatDate(item.purge_on)}
                       </span>
                     </span>
                   </TableCell>
@@ -145,7 +143,7 @@ export function BackupView() {
           <EmptyState
             icon={RiArchiveDrawerLine}
             title="Nothing here"
-            description="Deleted items of this kind will wait here until they can be restored or are deleted for good."
+            description="Deleted items of this kind are kept here, so they can be restored."
           />
         )}
       </ListPanel>

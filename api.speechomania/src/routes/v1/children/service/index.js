@@ -225,12 +225,8 @@ export async function deleteChild(user, id, ctx) {
 }
 
 async function swapPhoto(user, id, key, ctx) {
-  const previous = await serial(async (tx) => {
+  await serial(async (tx) => {
     await findScopedChild(tx, user, id)
-    const { avatar_key: old } = await tx.children.findUniqueOrThrow({
-      where: { id },
-      select: { avatar_key: true }
-    })
     await tx.children.update({ where: { id }, data: { avatar_key: key, updated_at: new Date() } })
     await audit(tx, {
       actor: user,
@@ -239,9 +235,7 @@ async function swapPhoto(user, id, key, ctx) {
       entityId: id,
       ctx
     })
-    return old
   })
-  if (previous && previous !== key) await media.delete(previous).catch(() => null)
   return db.$transaction((tx) => findScopedChild(tx, user, id))
 }
 

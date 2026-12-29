@@ -177,7 +177,7 @@ export function RemarksPanel({ childId }) {
         isOpen={Boolean(removing)}
         onOpenChange={(open) => !open && setRemoving(null)}
         title="Delete this remark?"
-        message="It will no longer be visible to anyone. It moves to Backup, where an admin can restore it until the backup period ends; then it is deleted for good."
+        message="It will no longer be visible to anyone. It moves to Backup, where an admin can restore it."
         confirmLabel="Delete remark"
         onConfirm={async () => {
           await api(`/remarks/${removing.id}`, { method: 'DELETE' })

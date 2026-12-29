@@ -11,7 +11,7 @@ moved=0
 deleted=0
 failed=""
 
-stored() { backup_s3 ls "s3://$BACKUP_S3_BUCKET/builds/$1/" 2>/dev/null | grep -q -- "$2"; }
+stored() { backup_s3 ls "s3://$BACKUP_S3_BUCKET/system/builds/$1/" 2>/dev/null | grep -q -- "$2"; }
 
 pack() {
   if [ "$1" = api ]; then
@@ -32,9 +32,9 @@ archive() {
   file="$(printf '%.10s' "$3")-$short.$end"
   pack "$1" "$2" "$WORK/$file" && [ -s "$WORK/$file" ] || return 1
   size=$(wc -c < "$WORK/$file" | tr -d ' ')
-  backup_s3 cp "$WORK/$file" "s3://$BACKUP_S3_BUCKET/builds/$1/$file" --only-show-errors || return 1
+  backup_s3 cp "$WORK/$file" "s3://$BACKUP_S3_BUCKET/system/builds/$1/$file" --only-show-errors || return 1
   rm -f "$WORK/$file"
-  [ "$(backup_s3 ls "s3://$BACKUP_S3_BUCKET/builds/$1/$file" | awk '{print $3}')" = "$size" ] || return 1
+  [ "$(backup_s3 ls "s3://$BACKUP_S3_BUCKET/system/builds/$1/$file" | awk '{print $3}')" = "$size" ] || return 1
   moved=$((moved + 1))
 }
 
@@ -63,7 +63,7 @@ for part in api app; do
   done < "$WORK/list"
 done
 
-expire builds/ "$KEEP_DAYS" || failed="$failed cleanup"
+expire system/builds/ "$KEEP_DAYS" || failed="$failed cleanup"
 
 if [ -n "$failed" ]; then
   backup_failed builds "Old build" "Not moved to the storage bucket:$failed. They stay on the server and are tried again tomorrow."

@@ -583,7 +583,7 @@ export function LessonDetailView() {
               isOpen={modal === 'delete'}
               onOpenChange={() => setModal(null)}
               title="Delete this draft?"
-              message="Published versions are not affected. It moves to Backup, where an admin can restore it until the backup period ends; then it is deleted for good."
+              message="Published versions are not affected. It moves to Backup, where an admin can restore it."
               confirmLabel="Delete draft"
               onConfirm={async () => {
                 await api(`/lessons/${data.id}`, { method: 'DELETE' })

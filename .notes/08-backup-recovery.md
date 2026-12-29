@@ -16,10 +16,10 @@ We run on a single VM, so it is a single point of failure. We accept that only w
 - Lesson audio is in RustFS on the Droplet (`MEDIA_BUCKET`). `backup/scripts/media-backup.sh` runs nightly at 04:15 UTC: it mirrors the bucket to `/var/backups/speechomania/media`, then copies the mirror to `s3://$BACKUP_S3_BUCKET/media/` with the same paths. It never deletes from the backup, and a failure posts to Discord.
 - `backup/scripts/media-restore.sh [bucket]` copies the backup back into RustFS. Steps are in [runbooks/restore.md](runbooks/restore.md).
 
-- The original generated pictures (not in git) are in `library/picture-originals/`, copied by hand on 2026-12-29. New originals are added the same way.
+- The original generated pictures (not in git) are in `original-pictures/`, copied by hand on 2026-12-29. New originals are added the same way.
 
 **Old builds**
-- `backup/scripts/archive-builds.sh` runs after every production update and at 04:45 UTC. It copies each replaced API image and website build to `builds/api/` and `builds/app/`, checks the size, then deletes the server's copy. The build just before the live one is copied but also stays on the server, for a quick rollback.
+- `backup/scripts/archive-builds.sh` runs after every production update and at 04:45 UTC. It copies each replaced API image and website build to `system/builds/api/` and `system/builds/app/`, checks the size, then deletes the server's copy. The build just before the live one is copied but also stays on the server, for a quick rollback.
 - A build leaves the bucket 15 days after it was stored (`BUILD_KEEP_DAYS`). A failed copy keeps the build on the server, alerts, and is tried again the next day. Bringing one back: [runbooks/rollback.md](runbooks/rollback.md).
 
 **Valkey**
@@ -29,7 +29,7 @@ We run on a single VM, so it is a single point of failure. We accept that only w
 - The VM is disposable: everything needed to rebuild it lives in `deploy.speechomania` (Docker Compose, provisioning script, config templates).
 - Production secrets are backed up separately in a secrets store.
 - Nightly VM disk snapshots are a convenience on top of this, not the recovery plan.
-- A nightly `pg_dump` to S3 is kept as a second, independent copy (as in xam). `pg-dump-fallback.sh` writes it to a temp file, checks the exit code and size, encrypts it with `BACKUP_ENCRYPTION_PASSPHRASE` (AES-256, PBKDF2) and keeps it in `/var/backups/speechomania/dumps` for 14 days (`DUMP_KEEP_DAYS`) and, when the backup bucket keys are set, also uploads `database/dumps/YYYY/MM/DD/<HHMMSS>.dump.enc`; a failure keeps and uploads nothing and sends an alert. The same script deletes dumps in the bucket after 30 days.
+- A nightly `pg_dump` to S3 is kept as a second, independent copy (as in xam). `pg-dump-fallback.sh` writes it to a temp file, checks the exit code and size, encrypts it with `BACKUP_ENCRYPTION_PASSPHRASE` (AES-256, PBKDF2) and keeps it in `/var/backups/speechomania/dumps` for 14 days (`DUMP_KEEP_DAYS`) and, when the backup bucket keys are set, also uploads `backup/database/dumps/YYYY/MM/DD/<HHMMSS>.dump.enc`; a failure keeps and uploads nothing and sends an alert. The same script deletes dumps in the bucket after 30 days.
 
 **Proof**
 - pgBackRest is installed inside the Postgres image (`deploy.speechomania/database/postgres/Dockerfile`), because Postgres itself runs `archive_command` to push WAL. There is no separate backup container.

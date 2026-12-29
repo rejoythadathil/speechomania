@@ -3,7 +3,7 @@
 [ -n "${BACKUP_ENCRYPTION_PASSPHRASE:-}" ] || { backup_failed database Database "BACKUP_ENCRYPTION_PASSPHRASE is not set"; fail "BACKUP_ENCRYPTION_PASSPHRASE is not set"; }
 DUMP_DIR="${DUMP_DIR:-/var/backups/speechomania/dumps}"
 NAME="$(date -u +%Y%m%d-%H%M%S).dump.enc"
-KEY="database/dumps/$(date -u +%Y/%m/%d)/$(date -u +%H%M%S).dump.enc"
+KEY="backup/database/dumps/$(date -u +%Y/%m/%d)/$(date -u +%H%M%S).dump.enc"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 if ! { docker exec speechomania-db pg_dump -U "$PG_ADMIN_USER" -d "$PG_DB_NAME" -Fc > "$WORK/db.dump" \
@@ -24,7 +24,7 @@ if ! backup_configured; then
   backed_up database Database "$SUMMARY on this server only"
   ok "pg_dump encrypted and kept on this server only: $DUMP_DIR/$NAME ($SIZE bytes); no backup bucket yet"
 elif backup_s3 cp "$DUMP_DIR/$NAME" "s3://$BACKUP_S3_BUCKET/$KEY" --only-show-errors; then
-  expire database/dumps/ 30 || true
+  expire backup/database/dumps/ 30 || true
   backed_up database Database "$SUMMARY, and copied to the backup bucket"
   ok "pg_dump encrypted, kept in $DUMP_DIR/$NAME and uploaded to $KEY ($SIZE bytes)"
 else

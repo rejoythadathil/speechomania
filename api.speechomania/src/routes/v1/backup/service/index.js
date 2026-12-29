@@ -1,20 +1,12 @@
-import { media } from '../../../../../common-service/storage/service/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
-import { valkey } from '../../../../../common-service/cache/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
-import {
-  deleteAuthUser,
-  setAuthUserDisabled
-} from '../../../../../common-service/firebase/service/index.js'
+import { setAuthUserDisabled } from '../../../../../common-service/firebase/service/index.js'
 import { pageOf } from '../../../../../common-service/http/utils/index.js'
-import { logger } from '../../../../../common-service/logger/service/index.js'
 import { wordsOf } from '../../../../../common-service/reports/utils/index.js'
 import {
   BACKUP_TYPES,
   DEFAULT_RETENTION_DAYS,
   ENTITY_TYPES,
-  PURGE_EVERY_MS,
-  PURGE_LOCK,
   SETTINGS_ENTITY,
   SETTINGS_ID
 } from '../constants/index.js'
@@ -29,7 +21,7 @@ import {
   restoreChildFirst,
   restoreParentFirst
 } from '../exception/index.js'
-import { cutoff, daysLeft, purgeOn, snippet } from '../utils/index.js'
+import { daysLeft, purgeOn, snippet } from '../utils/index.js'
 import { refreshLastRemark } from '../../remarks/service/index.js'
 
 const markedAt = (row) => row.metadata?.deleted?.at ?? row.deleted_at ?? row.created_at
@@ -242,99 +234,4 @@ export async function restore(user, type, id, ctx) {
   })
   await after?.()
   return { id, type, restored: true }
-}
-
-async function expired(type, before) {
-  const kind = TYPES[type]
-  if (kind.select.deleted_at)
-    return db[kind.model].findMany({
-      where: { ...kind.where, deleted_at: { lt: before } },
-      select: type === 'people' ? { id: true, firebase_uid: true } : { id: true }
-    })
-  const rows = await db[kind.model].findMany({
-    where: kind.where,
-    select: { id: true, created_at: true, metadata: true }
-  })
-  return rows.filter((row) => new Date(markedAt(row)) < before)
-}
-
-const PURGE = {
-  notes: (tx, ids) => tx.remarks.deleteMany({ where: { id: { in: ids } } }),
-  async children(tx, ids) {
-    const photos = await tx.children.findMany({
-      where: { id: { in: ids }, avatar_key: { not: null } },
-      select: { avatar_key: true }
-    })
-    await Promise.all(photos.map((row) => media?.delete(row.avatar_key).catch(() => null)))
-    await tx.attempts.deleteMany({ where: { child_id: { in: ids } } })
-    await tx.remarks.deleteMany({ where: { child_id: { in: ids } } })
-    return tx.children.deleteMany({ where: { id: { in: ids } } })
-  },
-  async people(tx, ids) {
-    for (const id of ids)
-      await tx.users.update({
-        where: { id },
-        data: {
-          firebase_uid: null,
-          email: `erased-${id}${ERASED_EMAIL}`,
-          full_name: 'Deleted account',
-          phone: null,
-          status: 'disabled',
-          metadata: { purged_at: new Date().toISOString() },
-          updated_at: new Date()
-        }
-      })
-    return { count: ids.length }
-  },
-  lessons: (tx, ids) => tx.lessons.deleteMany({ where: { id: { in: ids } } }),
-  assessments: (tx, ids) => tx.assessments.deleteMany({ where: { id: { in: ids } } })
-}
-
-export async function purgeExpired(now = new Date()) {
-  const before = cutoff(await retentionDays(), now)
-  const purged = {}
-  const logins = []
-  for (const type of ['notes', 'children', 'people', 'lessons', 'assessments']) {
-    const rows = await expired(type, before)
-    if (!rows.length) continue
-    const ids = rows.map((row) => row.id)
-    await serial(async (tx) => {
-      purged[type] = (await PURGE[type](tx, ids)).count
-      await audit(tx, {
-        actor: null,
-        action: 'backup.purged',
-        entityType: ENTITY_TYPES[type],
-        entityId: type,
-        diff: { type, ids },
-        ctx: {}
-      })
-    })
-    logins.push(...rows.map((row) => row.firebase_uid).filter(Boolean))
-  }
-  for (const uid of logins)
-    await deleteAuthUser(uid).catch((error) =>
-      logger.error({ err: error, uid }, 'backup purge could not delete a login')
-    )
-  return purged
-}
-
-export async function purgeOnce() {
-  const claimed = await valkey.send('SET', [
-    PURGE_LOCK,
-    '1',
-    'NX',
-    'PX',
-    String(PURGE_EVERY_MS - 60000)
-  ])
-  if (claimed !== 'OK') return null
-  const purged = await purgeExpired()
-  if (Object.keys(purged).length) logger.info({ purged }, 'backup purged expired items')
-  return purged
-}
-
-export function startPurgeSchedule() {
-  const run = () =>
-    purgeOnce().catch((error) => logger.error({ err: error }, 'backup purge failed'))
-  run()
-  return setInterval(run, PURGE_EVERY_MS)
 }

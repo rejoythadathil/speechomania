@@ -82,7 +82,7 @@ same 'every recent build is stored' 'cccccccccccc eeeeeeeeeeee ffffffffffff' "$(
 echo 'ok its unpacked files go too'
 run
 same 'nothing new says nothing' '' "$(cat "$T/said")"
-for f in "$T"/bucket/builds/app/*ffffffffffff*.when; do ago 16 | tr 'TZ' '  ' > "$f"; done
+for f in "$T"/bucket/system/builds/app/*ffffffffffff*.when; do ago 16 | tr 'TZ' '  ' > "$f"; done
 run
 same 'after 15 days it leaves the bucket' 'cccccccccccc eeeeeeeeeeee' "$(kept)"
 image 111111111111 60 api
