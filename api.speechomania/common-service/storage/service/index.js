@@ -27,17 +27,12 @@ export const mediaReady = Boolean(
   settings.endpoint && settings.accessKeyId && settings.secretAccessKey
 )
 export const media = mediaReady ? new S3Client(settings) : null
-const signer =
-  media && config.S3_PUBLIC_ENDPOINT
-    ? new S3Client({ ...settings, endpoint: config.S3_PUBLIC_ENDPOINT })
-    : media
 
 export function mediaUrl(key) {
-  if (!signer || !signableKey(key)) return null
+  if (!media || !signableKey(key)) return null
   if (publicKey(key) && config.S3_CDN_URL) return new URL(key, config.S3_CDN_URL).toString()
-  if (publicKey(key))
-    return publicUrl(config.S3_PUBLIC_ENDPOINT || settings.endpoint, settings.bucket, key)
-  return signer.presign(key, { expiresIn: config.MEDIA_URL_TTL_SECONDS })
+  if (publicKey(key)) return publicUrl(settings.endpoint, settings.bucket, key)
+  return media.presign(key, { expiresIn: config.MEDIA_URL_TTL_SECONDS })
 }
 
 export async function saveFile(key, body, type) {

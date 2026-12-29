@@ -23,7 +23,7 @@ Live: https://speechomania.deadendengineers.co.in
 |---|---|
 | `api.speechomania/` | API: Bun, Hono, Prisma Client on Postgres, Valkey, Firebase Admin, S3 storage, ElevenLabs voice |
 | `app.speechomania/` | Web app: React 19, Vite, Tailwind v4, BoardUI (free) for work views, its own components for child mode |
-| `deploy.speechomania/` | Docker stacks (Postgres with pgBackRest, PgBouncer, Valkey, RustFS storage, monitoring), host nginx, deploy and backup scripts, local dev stack |
+| `deploy.speechomania/` | Docker stacks (Postgres with pgBackRest, PgBouncer, Valkey, monitoring), host nginx, deploy and backup scripts, local dev stack |
 | `.notes/` | Product plan, architecture, decisions and runbooks. The code has no comments, so the reasons live here |
 | `.github/workflows/` | CI and release workflow for each app |
 | `.githooks/` | Pre-commit: env-file guard, comment check, gitleaks, lint |

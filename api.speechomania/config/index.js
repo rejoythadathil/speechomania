@@ -25,9 +25,6 @@ const schema = Joi.object({
     .valid('fatal', 'error', 'warn', 'info', 'debug', 'silent')
     .default('info'),
   S3_ENDPOINT: Joi.string().uri({ scheme: ['http', 'https'] }),
-  S3_PUBLIC_ENDPOINT: Joi.string()
-    .uri({ scheme: ['http', 'https'] })
-    .allow(''),
   S3_CDN_URL: Joi.string()
     .uri({ scheme: ['http', 'https'] })
     .allow(''),

@@ -16,7 +16,7 @@ fi
 [ -n "${DISCORD_WEBHOOK_URL:-}" ] || exit 0
 . "$(dirname "$0")/lib/alerts.sh"
 DEPLOYED="${WATCH_DEPLOYED:-/var/lib/speechomania}"
-SERVICES_EXPECTED="${WATCH_SERVICES:-db pgbouncer valkey storage api-1 api-2 autoheal dozzle beszel beszel-agent}"
+SERVICES_EXPECTED="${WATCH_SERVICES:-db pgbouncer valkey api-1 api-2 autoheal dozzle beszel beszel-agent}"
 REPO_URL="https://github.com/${GHCR_OWNER:-}/speechomania"
 level() {
   if [ "$2" -ge "$3" ]; then

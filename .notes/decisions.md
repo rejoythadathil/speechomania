@@ -372,3 +372,7 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - The repo stays the source, so a picture is reviewed with the code that uses it, and local development needs no bucket.
 - The server uploads them, not GitHub, so the bucket key stays out of GitHub.
 - File names carry no hash (the folder stays readable); the version is in the link. An old release shows the newest version of a picture.
+
+## The storage service on the server is gone (2026-12-29)
+- RustFS held the files before they moved to the Space. It used about 216 MB of a 2 GB server and nothing read it after the switch.
+- Its nginx paths, API user, public-voices script and `S3_PUBLIC_ENDPOINT` went with it. Local development still uses RustFS (`deploy.speechomania/dev`).

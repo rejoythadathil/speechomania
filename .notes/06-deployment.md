@@ -70,7 +70,7 @@ Prod runs on one DigitalOcean Droplet (`speechomania-prod`, BLR1, 2 vCPU, 2 GB, 
   - The team's own Discord bot (outside this repo) watches from outside: merges and pushes to `main` with build times, failed builds, the site and `/health`, the certificate. It is also what notices when the whole server is off.
   - Every backup job says how it ended: a small message when it worked, a red card when it failed, which turns green with the next good one (`scripts/lib/alerts.sh`). The nightly database dump is decrypted and listed again before it counts as good.
   - The webhook address is a password: anyone who has it can write in the channel. It live only in the server's `.env`.
-- Every file the app serves is in the DigitalOcean Space under `asset/` (layout: `api.speechomania/common-service/storage/docs/index.md`). Browsers load voices from its CDN and photos through signed links, so files never pass through the server. The API's settings are `S3_ENDPOINT`, `S3_REGION`, `S3_MEDIA_BUCKET`, `S3_CDN_URL` and a key for that Space. The RustFS stack and its nginx paths stay until they are removed in their own change.
+- Every file the app serves is in the DigitalOcean Space under `asset/` (layout: `api.speechomania/common-service/storage/docs/index.md`). Browsers load voices from its CDN and photos through signed links, so files never pass through the server. The API's settings are `S3_ENDPOINT`, `S3_REGION`, `S3_MEDIA_BUCKET`, `S3_CDN_URL` and a key for that Space. There is no storage service on the server.
 
 **Pictures.** The app's pictures live in the repo (`app.speechomania/src/assets/{sprites,thumbs,scenes,people}`) and are served from the CDN. A production build links them as `$VITE_PICTURES_URL/<folder>/<name>.webp?v=<hash of the picture>`, so a changed picture is fetched again. `scripts/deploy-app.sh` uploads the build's `pictures/` folder to `asset/pictures/` before the new release goes live, then removes it from the server. If the upload fails, the deploy fails and the old release stays live. Local development (`bun run dev`) uses the files in the repo.
 
@@ -95,4 +95,4 @@ The import refuses to run when the manifest's voice differs from the server's an
 **Moving files under `asset/`** (once, 2026-12-29). The files are copied first, then the migration `asset_paths` changes every saved path in one step.
 - Prod: copy the voices, lesson files and photos into the Space, point the API's `S3_*` settings at it, then deploy. `bun run lessons:files` writes the lesson files that publishing had not written yet.
 - Local: `bun run media:move` (copies inside your local RustFS, keeps the old files), then `bun run migrate`.
-- Going back: restore the old `S3_*` settings, and replace `"asset/voices/` with `"library/voices/` in `lessons.content` and `assessments.items`, and drop `asset/` from `children.avatar_key`. The old files are still in RustFS.
+- The old storage service (RustFS) was stopped and removed from the repo on 2026-12-29.
