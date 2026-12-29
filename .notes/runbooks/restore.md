@@ -27,7 +27,7 @@ Use when data is lost or corrupted, or the VM is gone.
 ## If pgBackRest is unusable
 Restore the nightly `pg_dump`. This loses everything since that dump (up to 24 hours), so it is the last resort.
 
-Dumps are in `s3://<backup bucket>/database/dumps/YYYY/MM/DD/<HHMMSS>.dump.enc`, encrypted with `BACKUP_ENCRYPTION_PASSPHRASE` (kept in the Droplet's `.env`; a lost Droplet needs that value from wherever it was saved). They expire after 30 days. Dumps from before 2026-12-11 are under `pg-dump/`, unencrypted.
+Dumps are in `s3://<backup bucket>/backup/database/dumps/YYYY/MM/DD/<HHMMSS>.dump.enc`, encrypted with `BACKUP_ENCRYPTION_PASSPHRASE` (kept in the Droplet's `.env`; a lost Droplet needs that value from wherever it was saved). They expire after 30 days. Dumps from before 2026-12-11 are under `pg-dump/`, unencrypted.
 
 1. Download and decrypt the newest dump (or pass a key, or a local `.dump.enc` file, to pick one). Without backup bucket keys it reads the newest file in `/var/backups/speechomania/dumps` on the server:
    ```bash

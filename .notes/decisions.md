@@ -347,6 +347,15 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - A shell script from cron, like the auto-deploy, instead of a container: a container would need the Docker socket, which is as good as root.
 - The deploy script no longer announces an API update. The watch script tells it for the API and the app alike.
 
+## Backups and old builds go to a bucket (2026-12-29)
+- The bucket is a DigitalOcean Space in Singapore, another city than the server. The first archive run cleared the 4.3 GB of database logs that had been waiting since November.
+- Its key can read, write and delete files but not change bucket settings, so the scripts delete expired files themselves instead of using lifecycle rules.
+- Old builds are recognised by the repository Docker recorded when it pulled them (`.Identity`). A replaced image has no tag or digest left. Images from anywhere else are never touched.
+- The build before the live one is stored at once but stays on the server until the next update, so a rollback needs no download.
+- The restore check had a quoting mistake and had never passed. It now compares real row counts.
+- Folders: `asset/` (what the app serves), `backup/database/` (database backups only), `original-pictures/`, `system/builds/`. A file never moves when something is deleted: the state is in the database.
+- The database log archive started again in its new folder with a full backup, because pgBackRest can't move one.
+
 ## Deleting only changes a state (2026-12-29)
 - The hourly job that removed items 60 or 90 days after deletion is gone. The owner wants nothing removed: a deleted item is In Backup for that period, then Deleted, and an admin can restore it from either state. This replaces the 2026-11-25 decision.
 - The state comes from the deletion date, so there is no job and no new column.

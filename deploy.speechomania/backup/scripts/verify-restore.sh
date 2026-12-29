@@ -17,7 +17,7 @@ if ! docker run --rm --name "$NAME" --network speechomania-network \
     mkdir -p /tmp/restore && chown postgres:postgres /tmp/restore && chmod 700 /tmp/restore
     su postgres -c "pgbackrest --stanza=speechomania --pg1-path=/tmp/restore --type=immediate --target-action=promote restore"
     su postgres -c "pg_ctl -D /tmp/restore -o \"-c archive_mode=off -c port=5433\" -w -t 600 start"
-    psql -h /var/run/postgresql -p 5433 -U '"$PG_ADMIN_USER"' -d '"$PG_DB_NAME"' -Atc "SELECT (SELECT count(*) FROM users) || \" users, \" || (SELECT count(*) FROM children) || \" children, \" || (SELECT count(*) FROM audit_logs) || \" audit rows\""
+    psql -h /var/run/postgresql -p 5433 -U '"$PG_ADMIN_USER"' -d '"$PG_DB_NAME"' -Atc "SELECT (SELECT count(*) FROM users) AS users, (SELECT count(*) FROM children) AS children, (SELECT count(*) FROM audit_logs) AS audit_rows"
   '; then
   notify "Monthly restore check FAILED. Treat backups as untrusted until it passes."
   fail "Restore check failed"
