@@ -346,3 +346,8 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - The server posts its alerts out over HTTPS. The other way round, a bot that logs in over SSH, would give a home server a way into production. The webhook can only write in one channel.
 - A shell script from cron, like the auto-deploy, instead of a container: a container would need the Docker socket, which is as good as root.
 - The deploy script no longer announces an API update. The watch script tells it for the API and the app alike.
+
+## Deleting only changes a state (2026-12-29)
+- The hourly job that removed items 60 or 90 days after deletion is gone. The owner wants nothing removed: a deleted item is In Backup for that period, then Deleted, and an admin can restore it from either state. This replaces the 2026-11-25 decision.
+- The state comes from the deletion date, so there is no job and no new column.
+- Replaced and removed photos of a child keep their file. A family's erasure therefore deletes the whole `children/<id>/` folder, not only the current photo, and logs an error if it can't.

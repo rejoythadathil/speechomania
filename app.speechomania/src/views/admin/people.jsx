@@ -440,8 +440,8 @@ function PeopleList({ role }) {
         title={`Remove ${modal?.person?.full_name}?`}
         message={
           role === 'mentor'
-            ? 'They can no longer sign in, and their children become unassigned. It moves to Backup, where an admin can restore it until the backup period ends; then it is deleted for good. Restoring them gives back the children who still have no mentor.'
-            : 'They can no longer sign in. It moves to Backup, where an admin can restore it until the backup period ends; then it is deleted for good.'
+            ? 'They can no longer sign in, and their children become unassigned. It moves to Backup, where an admin can restore it. Restoring them gives back the children who still have no mentor.'
+            : 'They can no longer sign in. It moves to Backup, where an admin can restore it.'
         }
         confirmLabel="Remove"
         onConfirm={async () => {

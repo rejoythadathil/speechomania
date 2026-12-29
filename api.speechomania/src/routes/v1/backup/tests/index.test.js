@@ -2,8 +2,7 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { db } from '../../../../../common-service/db/service/index.js'
 import { call, makeChild, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
 import { DAY_MS } from '../constants/index.js'
-import { purgeExpired } from '../service/index.js'
-import { cutoff, daysLeft, purgeOn, snippet } from '../utils/index.js'
+import { daysLeft, purgeOn, snippet } from '../utils/index.js'
 
 let admin, mentor, parent
 
@@ -128,45 +127,41 @@ describe('soft delete and restore', () => {
   })
 })
 
-describe('purge', () => {
-  test('items past the retention period leave the database; newer ones stay', async () => {
-    const old = await makeChild(parent, admin, mentor)
-    const fresh = await makeChild(parent, admin, mentor)
-    const note = await call(mentor, 'POST', `/children/${old.id}/remarks`, { body: 'Old note.' })
-    for (const child of [old, fresh]) await call(admin, 'DELETE', `/children/${child.id}`)
+describe('after the backup period', () => {
+  test('nothing is removed: the item counts as deleted and can still be restored', async () => {
+    const child = await makeChild(parent, admin, mentor)
+    const note = await call(mentor, 'POST', `/children/${child.id}/remarks`, { body: 'Old note.' })
     const gone = await makeUser('mentor')
-    await call(admin, 'DELETE', `/users/${gone.id}`)
     const draft = await call(admin, 'POST', '/assessments', { title: 'Old draft' })
+    await call(admin, 'DELETE', `/children/${child.id}`)
+    await call(admin, 'DELETE', `/users/${gone.id}`)
     await call(admin, 'DELETE', `/assessments/${draft.body.id}`)
-    await ageBy('children', old.id, 91)
-    await ageBy('users', gone.id, 91)
-    await ageBy('assessments', draft.body.id, 91)
-    const purged = await purgeExpired()
-    expect(purged.children).toBeGreaterThanOrEqual(1)
-    expect(await db.children.findUnique({ where: { id: old.id } })).toBeNull()
-    expect(await db.remarks.findUnique({ where: { id: note.body.id } })).toBeNull()
-    expect(await db.assessments.findUnique({ where: { id: draft.body.id } })).toBeNull()
-    expect(await db.children.findUnique({ where: { id: fresh.id } })).not.toBeNull()
-    const user = await db.users.findUnique({ where: { id: gone.id } })
-    expect(user).toMatchObject({ full_name: 'Deleted account', firebase_uid: null, phone: null })
-    expect(user.email).toEndWith('@erased.invalid')
-    expect(await inBackup('people', gone.id)).toBeUndefined()
-    const logged = await db.audit_logs.findFirst({
-      where: { action: 'backup.purged', entity_id: 'children' },
-      orderBy: { created_at: 'desc' }
-    })
-    expect(logged.diff.ids).toContain(old.id)
+    await ageBy('children', child.id, 400)
+    await ageBy('users', gone.id, 400)
+    await ageBy('assessments', draft.body.id, 400)
+    expect(await db.remarks.findUnique({ where: { id: note.body.id } })).not.toBeNull()
+    for (const [type, id] of [
+      ['children', child.id],
+      ['people', gone.id],
+      ['assessments', draft.body.id]
+    ]) {
+      const item = (
+        await call(admin, 'GET', `/backup/${type}`, undefined, { page: 1, page_size: 100 })
+      ).body
+      expect(item.total).toBeGreaterThanOrEqual(1)
+      expect((await call(admin, 'POST', `/backup/${type}/${id}/restore`)).status).toBe(200)
+    }
+    expect((await call(parent, 'GET', `/children/${child.id}`)).body.status).toBe('active')
   })
 })
 
 describe('backup helpers', () => {
-  test('countdown and cutoff', () => {
+  test('countdown', () => {
     const now = new Date('2026-11-25T10:00:00Z')
     const at = new Date('2026-11-20T10:00:00Z')
     expect(daysLeft(at, 60, now)).toBe(55)
     expect(daysLeft(new Date('2026-01-01'), 60, now)).toBe(0)
     expect(purgeOn(at, 90).toISOString()).toBe('2027-02-18T10:00:00.000Z')
-    expect(cutoff(60, now).toISOString()).toBe('2026-09-26T10:00:00.000Z')
     expect(snippet('a'.repeat(100), 10)).toBe(`${'a'.repeat(9)}…`)
   })
 })

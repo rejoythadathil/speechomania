@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { call, makeChild, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
-import { mediaReady } from '../../../../../common-service/storage/service/index.js'
+import { media, mediaReady } from '../../../../../common-service/storage/service/index.js'
 import { childView, isJpeg, photoKey } from '../utils/index.js'
 
 let admin, mentor, otherMentor, parent, otherParent, child
@@ -162,6 +162,7 @@ describe('child photo', () => {
     const removed = await call(parent, 'DELETE', `/children/${child.id}/photo`)
     expect(removed.status).toBe(200)
     expect(removed.body.photo_url).toBeNull()
+    expect((await media.list({ prefix: `children/${child.id}/` })).contents).toHaveLength(1)
   })
 
   test('only JPEG photos are kept', async () => {
