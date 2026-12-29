@@ -34,6 +34,15 @@ export function mediaUrl(key) {
   return signer.presign(key, { expiresIn: config.MEDIA_URL_TTL_SECONDS })
 }
 
+export async function deleteFolder(prefix) {
+  if (!media) return
+  let page
+  do {
+    page = await media.list({ prefix })
+    await Promise.all((page.contents ?? []).map((file) => media.delete(file.key)))
+  } while (page.isTruncated)
+}
+
 export async function ensureMediaBucket() {
   if (!mediaReady) throw storageNotConfigured()
   const { url, headers } = createBucketRequest(settings)

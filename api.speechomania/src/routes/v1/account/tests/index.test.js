@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { db } from '../../../../../common-service/db/service/index.js'
+import { media } from '../../../../../common-service/storage/service/index.js'
 import { call, makeChild, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
 import { deletionOf, isPending, withDeletion } from '../utils/index.js'
 
@@ -81,9 +82,12 @@ describe('account deletion', () => {
   })
 
   test('erasing removes the children, their progress and remarks, and the personal details', async () => {
+    const folder = `children/${child.id}/`
+    for (const name of ['old', 'new']) await media?.write(`${folder}photo-${name}.jpg`, 'x')
     const erased = await call(admin, 'POST', `/users/${parent.id}/erase`)
     expect(erased.status).toBe(204)
     expect(await db.children.count({ where: { parent_id: parent.id } })).toBe(0)
+    if (media) expect((await media.list({ prefix: folder })).contents ?? []).toHaveLength(0)
     expect(await db.attempts.count({ where: { child_id: child.id } })).toBe(0)
     expect(await db.remarks.count({ where: { child_id: child.id } })).toBe(0)
     const row = await db.users.findUnique({ where: { id: parent.id } })

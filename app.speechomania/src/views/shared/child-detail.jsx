@@ -502,7 +502,7 @@ export function ChildDetailView() {
               isOpen={modal === 'remove'}
               onOpenChange={() => setModal(null)}
               title={`Delete ${data.display_name}?`}
-              message="The child is hidden from mentors and the parent. It moves to Backup, where an admin can restore it until the backup period ends; then it is deleted for good. Their games and notes go with them."
+              message="The child is hidden from mentors and the parent. It moves to Backup, where an admin can restore it. Their games and notes go with them."
               confirmLabel="Delete child"
               onConfirm={async () => {
                 await api(`/children/${data.id}`, { method: 'DELETE' })

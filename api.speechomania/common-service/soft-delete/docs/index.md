@@ -7,4 +7,4 @@ How a deleted row is marked so Backup can list and restore it. Rows with a `dele
 | `constants/index.js` | `SOFT_DELETED` (the status), `ERASED_EMAIL` (suffix given to a person's email when they are erased for good) |
 | `utils/index.js` | `deletedMark(user, extra, now)`, `withoutMark(metadata)` |
 
-Retention, purge and restore live in the `backup` feature. Tests: `tests/index.test.js`.
+Retention and restore live in the `backup` feature. Tests: `tests/index.test.js`.

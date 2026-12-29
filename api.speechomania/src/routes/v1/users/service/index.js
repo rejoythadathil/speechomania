@@ -1,4 +1,4 @@
-import { media } from '../../../../../common-service/storage/service/index.js'
+import { deleteFolder } from '../../../../../common-service/storage/service/index.js'
 import { ERASED_EMAIL } from '../../../../../common-service/soft-delete/constants/index.js'
 import { deletedMark } from '../../../../../common-service/soft-delete/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
@@ -10,6 +10,7 @@ import {
   setAuthUserDisabled
 } from '../../../../../common-service/firebase/service/index.js'
 import { containsText, pageOf } from '../../../../../common-service/http/utils/index.js'
+import { logger } from '../../../../../common-service/logger/service/index.js'
 import {
   cannotDisableSelf,
   emailInBackup,
@@ -172,15 +173,13 @@ async function requestingParent(tx, id) {
 }
 
 export async function eraseParent(actor, id, ctx) {
-  const photos = []
-  const firebaseUid = await serial(async (tx) => {
+  const { firebaseUid, childIds } = await serial(async (tx) => {
     const current = await requestingParent(tx, id)
     const kids = await tx.children.findMany({
       where: { parent_id: id },
-      select: { id: true, avatar_key: true }
+      select: { id: true }
     })
     const childIds = kids.map((row) => row.id)
-    photos.splice(0, photos.length, ...kids.map((row) => row.avatar_key).filter(Boolean))
     const scope = { child_id: { in: childIds } }
     const attempts = await tx.attempts.deleteMany({ where: scope })
     const remarks = await tx.remarks.deleteMany({ where: scope })
@@ -206,9 +205,12 @@ export async function eraseParent(actor, id, ctx) {
       diff: { children: childIds.length, attempts: attempts.count, remarks: remarks.count },
       ctx
     })
-    return current.firebase_uid
+    return { firebaseUid: current.firebase_uid, childIds }
   })
-  await Promise.all(photos.map((key) => media?.delete(key).catch(() => null)))
+  for (const childId of childIds)
+    await deleteFolder(`children/${childId}/`).catch((error) =>
+      logger.error({ err: error, childId }, 'photos of an erased child could not be deleted')
+    )
   if (firebaseUid) await deleteAuthUser(firebaseUid)
 }
 

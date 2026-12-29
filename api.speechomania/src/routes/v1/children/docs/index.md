@@ -16,7 +16,7 @@ Child profiles. Scoped in the query: admins see every child, mentors their assig
 
 - Mentors never receive the parent's email or the consent record (`consent_version`, `consent_at`).
 - The learning PIN is hashed into `children.pin_hash`; responses only say `has_pin`.
-- A child's photo is stored privately in the media bucket at `children/<id>/photo-<hash>.jpg` (`children.avatar_key`). Responses carry a short-lived signed `photo_url`, or `null`; the key itself is never sent. Replacing or removing a photo deletes the old file, and erasing a family or purging a child from Backup deletes it too. Child mode (`/v1/learning/children/:id`) gets the same `photo_url`.
+- A child's photo is stored privately in the media bucket at `children/<id>/photo-<hash>.jpg` (`children.avatar_key`). Responses carry a short-lived signed `photo_url`, or `null`; the key itself is never sent. Replacing or removing a photo keeps the old file; only erasing a family deletes every photo of its children. Child mode (`/v1/learning/children/:id`) gets the same `photo_url`.
 - Consent version comes from `CONSENT_VERSION`.
 - `timezone` is where the child lives. It decides which week a play counts in (see `common-service/rollup`) and the dates printed on their reports. Any zone name the runtime knows is accepted (`Asia/Calcutta` as well as `Asia/Kolkata`).
 
