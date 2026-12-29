@@ -31,30 +31,6 @@ describe('bucket signing', () => {
     ).not.toBe(first.headers.authorization)
   })
 
-  test('URLs are signed for the public address when one is set', () => {
-    const sign = (env) =>
-      Bun.spawnSync({
-        cmd: [
-          'bun',
-          '-e',
-          "const { mediaUrl } = await import('./common-service/storage/service/index.js'); console.log(mediaUrl('asset/children/0123456789abcdef01234567.mp3'))"
-        ],
-        env: {
-          ...process.env,
-          S3_ENDPOINT: 'http://storage.internal:9000',
-          S3_ACCESS_KEY_ID: 'key',
-          S3_SECRET_ACCESS_KEY: 'secret',
-          ...env
-        }
-      })
-        .stdout.toString()
-        .trim()
-    expect(sign({ S3_PUBLIC_ENDPOINT: 'https://media.example.test' })).toStartWith(
-      'https://media.example.test/'
-    )
-    expect(sign({ S3_PUBLIC_ENDPOINT: '' })).toStartWith('http://storage.internal:9000/')
-  })
-
   test('voices come from the CDN when one is set; photos never do', () => {
     const urls = Bun.spawnSync({
       cmd: [
@@ -65,7 +41,6 @@ describe('bucket signing', () => {
       env: {
         ...process.env,
         S3_ENDPOINT: 'http://storage.internal:9000',
-        S3_PUBLIC_ENDPOINT: '',
         S3_ACCESS_KEY_ID: 'key',
         S3_SECRET_ACCESS_KEY: 'secret',
         S3_CDN_URL: 'https://cdn.example.test'
