@@ -1,9 +1,14 @@
 import { S3Client } from 'bun'
 import { config } from '../../../config/index.js'
-import { BUCKET_EXISTS_STATUS } from '../constants/index.js'
-import { bucketNotCreated, policyNotSet, storageNotConfigured } from '../exception/index.js'
+import { BUCKET_EXISTS_STATUS, PUBLIC_HEADERS } from '../constants/index.js'
 import {
-  createBucketRequest,
+  bucketNotCreated,
+  fileNotSaved,
+  policyNotSet,
+  storageNotConfigured
+} from '../exception/index.js'
+import {
+  createPutRequest,
   publicKey,
   publicUrl,
   publicVoicesPolicy,
@@ -29,9 +34,17 @@ const signer =
 
 export function mediaUrl(key) {
   if (!signer || !signableKey(key)) return null
+  if (publicKey(key) && config.S3_CDN_URL) return new URL(key, config.S3_CDN_URL).toString()
   if (publicKey(key))
     return publicUrl(config.S3_PUBLIC_ENDPOINT || settings.endpoint, settings.bucket, key)
   return signer.presign(key, { expiresIn: config.MEDIA_URL_TTL_SECONDS })
+}
+
+export async function saveFile(key, body, type) {
+  const headers = { 'content-type': type, ...(publicKey(key) ? PUBLIC_HEADERS : {}) }
+  const request = createPutRequest(settings, new Date(), { key, body, headers })
+  const response = await fetch(request.url, { method: 'PUT', headers: request.headers, body })
+  if (!response.ok) throw fileNotSaved(key, response.status)
 }
 
 export async function deleteFolder(prefix) {
@@ -45,12 +58,12 @@ export async function deleteFolder(prefix) {
 
 export async function ensureMediaBucket() {
   if (!mediaReady) throw storageNotConfigured()
-  const { url, headers } = createBucketRequest(settings)
+  const { url, headers } = createPutRequest(settings)
   const response = await fetch(url, { method: 'PUT', headers })
   if (!response.ok && response.status !== BUCKET_EXISTS_STATUS)
     throw bucketNotCreated(settings.bucket, response.status, await response.text())
   const body = publicVoicesPolicy(settings.bucket)
-  const policy = createBucketRequest(settings, new Date(), { query: 'policy', body })
+  const policy = createPutRequest(settings, new Date(), { query: 'policy', body })
   const set = await fetch(policy.url, { method: 'PUT', headers: policy.headers, body })
   if (!set.ok) throw policyNotSet(settings.bucket, set.status, await set.text())
 }

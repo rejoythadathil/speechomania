@@ -3,7 +3,7 @@ import { audit } from '../../../../../common-service/audit/service/index.js'
 import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { forbidden } from '../../../../../common-service/http/exception/index.js'
 import { containsText, pageOf } from '../../../../../common-service/http/utils/index.js'
-import { media } from '../../../../../common-service/storage/service/index.js'
+import { media, saveFile } from '../../../../../common-service/storage/service/index.js'
 import { CONSENT_VERSION, PHOTO_TYPE } from '../constants/index.js'
 import {
   childNotFound,
@@ -245,7 +245,7 @@ export async function setPhoto(user, id, imageBase64, ctx) {
   if (!isJpeg(bytes)) throw notAPhoto()
   if (!media) throw photosUnavailable()
   const key = photoKey(id, bytes)
-  await media.write(key, bytes, { type: PHOTO_TYPE })
+  await saveFile(key, bytes, PHOTO_TYPE)
   return swapPhoto(user, id, key, ctx)
 }
 

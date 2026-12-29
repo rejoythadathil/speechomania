@@ -1,12 +1,11 @@
 import { config } from '../../../config/index.js'
 import { audit } from '../../audit/service/index.js'
 import { db } from '../../db/service/index.js'
-import { media, mediaUrl } from '../../storage/service/index.js'
+import { media, mediaUrl, saveFile } from '../../storage/service/index.js'
 import { ELEVENLABS_URL, GENERATED_ACTION, OUTPUT_FORMAT, settingsFor } from '../constants/index.js'
 import { voiceBudgetSpent, voiceFailed, voiceNotConfigured } from '../exception/index.js'
 import {
   audioBase,
-  legacyAudioBase,
   creditsOf,
   estimateCredits,
   lessonLines,
@@ -26,13 +25,11 @@ export const audioKey = (text, style) => `${audioBase(text, voiceOf(style))}.mp3
 
 export async function storedSpeech(text, style) {
   if (!media) throw voiceNotConfigured()
-  for (const base of [audioBase(text, voiceOf(style)), legacyAudioBase(text, voiceOf(style))]) {
-    const timings = media.file(`${base}.json`)
-    if (!(await timings.exists())) continue
-    const { duration, words } = await timings.json()
-    return { key: `${base}.mp3`, duration, words }
-  }
-  return null
+  const base = audioBase(text, voiceOf(style))
+  const timings = media.file(`${base}.json`)
+  if (!(await timings.exists())) return null
+  const { duration, words } = await timings.json()
+  return { key: `${base}.mp3`, duration, words }
 }
 
 export async function creditsUsed(now = new Date()) {
@@ -76,8 +73,8 @@ export async function speechFor(text, style) {
     duration: alignment.character_end_times_seconds.at(-1),
     words: wordTimings(text, alignment)
   }
-  await media.write(`${base}.mp3`, Buffer.from(body.audio_base64, 'base64'), { type: 'audio/mpeg' })
-  await media.write(
+  await saveFile(`${base}.mp3`, Buffer.from(body.audio_base64, 'base64'), 'audio/mpeg')
+  await saveFile(
     `${base}.json`,
     JSON.stringify({
       ...result,
@@ -87,7 +84,7 @@ export async function speechFor(text, style) {
       settings: settingsFor(style),
       recorded_at: new Date().toISOString()
     }),
-    { type: 'application/json' }
+    'application/json'
   )
   await audit(db, {
     action: GENERATED_ACTION,

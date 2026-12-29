@@ -6,3 +6,5 @@ export const bucketNotCreated = (bucket, status, detail) =>
 
 export const policyNotSet = (bucket, status, detail) =>
   new Error(`Could not let anyone read the recorded voices in ${bucket}: ${status} ${detail}`)
+
+export const fileNotSaved = (key, status) => new Error(`Could not save ${key}: ${status}`)

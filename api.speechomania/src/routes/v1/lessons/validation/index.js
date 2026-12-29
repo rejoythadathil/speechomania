@@ -23,7 +23,7 @@ const text = Joi.string().trim().min(1).max(500)
 
 const audio = Joi.object({
   key: Joi.string()
-    .pattern(/^(?:audio|library\/voices\/[\w-]+\/[\w.-]+)\/[0-9a-f]{24}\.mp3$/)
+    .pattern(/^asset\/voices\/[\w-]+\/[\w.-]+\/[0-9a-f]{24}\.mp3$/)
     .required(),
   duration: Joi.number().min(0).max(600).required(),
   words: Joi.array()
@@ -49,7 +49,7 @@ const storyStep = Joi.object({
   art,
   image_key: Joi.string()
     .max(300)
-    .pattern(/^lessons\/[a-z0-9]+(?:-[a-z0-9]+)*\/[\w-][\w.-]*$/)
+    .pattern(/^asset\/pictures\/(?:[\w-]+\/)*[\w-][\w.-]*$/)
     .allow(null, ''),
   image_url: Joi.any().strip(),
   audio_key: Joi.any().strip(),

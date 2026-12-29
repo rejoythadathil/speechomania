@@ -70,7 +70,7 @@ Prod runs on one DigitalOcean Droplet (`speechomania-prod`, BLR1, 2 vCPU, 2 GB, 
   - The team's own Discord bot (outside this repo) watches from outside: merges and pushes to `main` with build times, failed builds, the site and `/health`, the certificate. It is also what notices when the whole server is off.
   - Every backup job says how it ended: a small message when it worked, a red card when it failed, which turns green with the next good one (`scripts/lib/alerts.sh`). The nightly database dump is decrypted and listed again before it counts as good.
   - The webhook address is a password: anyone who has it can write in the channel. It live only in the server's `.env`.
-- Media is stored on the Droplet in RustFS (`storage/` stack, S3 API on `127.0.0.1:9000` and on `speechomania-network` as `speechomania-storage:9000`, bucket `MEDIA_BUCKET`). The API reads and writes it on the Docker network (`S3_ENDPOINT=http://speechomania-storage:9000`) with its own user (`scripts/storage-api-user.sh`: get, put and list on that bucket only, no delete). It signs URLs for the browser with `S3_PUBLIC_ENDPOINT=https://<domain>`. nginx serves `/<bucket>/` read-only: GET and HEAD only, a 1 KB body limit, no listing of the bucket root, and its own rate limit (100 a second per address, burst 400, so a school on one address isn't cut off). The bucket stays private; only signed URLs read it. Backups off the box: [08-backup-recovery.md](08-backup-recovery.md).
+- Every file the app serves is in the DigitalOcean Space under `asset/` (layout: `api.speechomania/common-service/storage/docs/index.md`). Browsers load voices from its CDN and photos through signed links, so files never pass through the server. The API's settings are `S3_ENDPOINT`, `S3_REGION`, `S3_MEDIA_BUCKET`, `S3_CDN_URL` and a key for that Space. The RustFS stack and its nginx paths stay until they are removed in their own change.
 
 **Demo data on prod** (until real families join). The seed is not in the image, so it is mounted:
 ```bash
@@ -80,7 +80,7 @@ sudo docker compose run --rm --no-deps -T -v $PWD/seeds:/app/seeds:ro api-1 sh -
 ```
 Removal runs as the database owner because the app role cannot delete audit entries.
 
-**Lesson audio on prod.** Audio is stored by a hash of the text and voice (`library/voices/<voice id>/<model>/<hash>.mp3` plus a `.json` with the text and word timings; older recordings were `audio/<hash>`), so clips recorded locally are reused on prod at no ElevenLabs cost. The server's `ELEVENLABS_VOICE_ID` and `ELEVENLABS_MODEL` must match the machine that recorded them (default Jessica, `cgSgspJ2msm6clMCkdW9`, `eleven_multilingual_v2`); `grep ELEVENLABS .env` on the server shows any override.
+**Lesson audio on prod.** Audio is stored by a hash of the text and voice (`asset/voices/<voice id>/<model>/<hash>.mp3` plus a `.json` with the text and word timings), so clips recorded locally are reused on prod at no ElevenLabs cost. The server's `ELEVENLABS_VOICE_ID` and `ELEVENLABS_MODEL` must match the machine that recorded them (default Jessica, `cgSgspJ2msm6clMCkdW9`, `eleven_multilingual_v2`); `grep ELEVENLABS .env` on the server shows any override.
 1. Locally, after `bun run audio <slug>` for every changed lesson: `cd api.speechomania && bun run audio:export ~/voice` (every recording the published lessons use, plus `manifest.json` naming the voice).
 2. Copy it up: `rsync -a ~/voice/ <server>:/opt/speechomania/voice/`.
 3. On the server, from `/opt/speechomania/api.speechomania`:
@@ -90,9 +90,7 @@ sudo docker compose run --rm --no-deps -T -v $PWD/seeds:/app/seeds:ro -e ELEVENL
 ```
 The import refuses to run when the manifest's voice differs from the server's and skips files already in the bucket; it only creates the bucket locally (on prod the bucket exists and the storage key cannot create buckets). Take a database dump first (`docker exec speechomania-db pg_dump -Fc …` into `/opt/speechomania/backups/`), because nightly backups are not scheduled yet. Done on 2026-11-24: 1,326 files uploaded, 40 lessons published, all 1,293 lines voiced. `--voice` attaches stored recordings to every line missing them and never calls ElevenLabs (also on lessons the sync keeps because they were edited in the admin screens); a line with no recording stays on the device voice and the sync prints `(N lines without voice)`. Assignments are by slug, so children keep their lessons and progress. Assessments copy their questions when saved, so re-save any assessment built before the voice arrived.
 
-**Moving recordings into the library** (once, after the release that brings `audio:relocate`). From `/opt/speechomania/api.speechomania`, take a database dump first, then:
-```bash
-sudo docker compose run --rm --no-deps -T api-1 bun scripts/audio-relocate.js
-sudo docker compose run --rm --no-deps -T api-1 bun scripts/audio-relocate.js --apply
-```
-The first prints what would move; `--apply` copies each file to its library path, then updates every lesson and assessment row in `serial()` with a `*.media_moved` audit row, and writes the bucket's `README.txt`. It changes no row if a file is missing, and running it again does nothing. The old `audio/` files stay until a nightly media backup holds the new paths and they are pruned.
+**Moving files under `asset/`** (once, 2026-12-29). The files are copied first, then the migration `asset_paths` changes every saved path in one step.
+- Prod: copy the voices, lesson files and photos into the Space, point the API's `S3_*` settings at it, then deploy. `bun run lessons:files` writes the lesson files that publishing had not written yet.
+- Local: `bun run media:move` (copies inside your local RustFS, keeps the old files), then `bun run migrate`.
+- Going back: restore the old `S3_*` settings, and replace `"asset/voices/` with `"library/voices/` in `lessons.content` and `assessments.items`, and drop `asset/` from `children.avatar_key`. The old files are still in RustFS.

@@ -103,7 +103,7 @@ describe('free games', () => {
     if (!existing) {
       await lesson(free, 'Free words, part 2: Feed the shark', {
         player: 'shark',
-        lines: { intro: { text: 'Hello', audio: { key: 'audio/test.mp3' } } },
+        lines: { intro: { text: 'Hello', audio: { key: 'asset/voices/test.mp3' } } },
         steps: steps(15)
       })
     }

@@ -1,6 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
-import { ensureMediaBucket, media } from '../common-service/storage/service/index.js'
+import { ensureMediaBucket, media, saveFile } from '../common-service/storage/service/index.js'
 import { config } from '../config/index.js'
 
 const from = process.argv[2]
@@ -23,12 +22,9 @@ if (config.APP_ENV === 'local') await ensureMediaBucket()
 let uploaded = 0
 let present = 0
 const names = []
-for (const folder of ['audio', 'library']) {
-  if (!existsSync(`${from}/${folder}`)) continue
-  for (const entry of await readdir(`${from}/${folder}`, { recursive: true, withFileTypes: true }))
-    if (entry.isFile() && !entry.name.startsWith('.'))
-      names.push(`${entry.parentPath.slice(from.length + 1)}/${entry.name}`.replace(/^\/+/, ''))
-}
+for (const entry of await readdir(`${from}/asset`, { recursive: true, withFileTypes: true }))
+  if (entry.isFile() && !entry.name.startsWith('.'))
+    names.push(`${entry.parentPath.slice(from.length + 1)}/${entry.name}`.replace(/^\/+/, ''))
 for (const key of names) {
   const file = media.file(key)
   if (await file.exists()) {
@@ -36,7 +32,7 @@ for (const key of names) {
     continue
   }
   const type = key.endsWith('.json') ? 'application/json' : 'audio/mpeg'
-  await media.write(key, await readFile(`${from}/${key}`), { type })
+  await saveFile(key, await readFile(`${from}/${key}`), type)
   uploaded += 1
 }
 console.log(`${uploaded} files uploaded, ${present} already there`)

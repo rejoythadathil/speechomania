@@ -1,3 +1,4 @@
+import { CHILDREN_FOLDER } from '../../../../../common-service/storage/constants/index.js'
 import { deleteFolder } from '../../../../../common-service/storage/service/index.js'
 import { ERASED_EMAIL } from '../../../../../common-service/soft-delete/constants/index.js'
 import { deletedMark } from '../../../../../common-service/soft-delete/utils/index.js'
@@ -208,7 +209,7 @@ export async function eraseParent(actor, id, ctx) {
     return { firebaseUid: current.firebase_uid, childIds }
   })
   for (const childId of childIds)
-    await deleteFolder(`children/${childId}/`).catch((error) =>
+    await deleteFolder(`${CHILDREN_FOLDER}/${childId}/`).catch((error) =>
       logger.error({ err: error, childId }, 'photos of an erased child could not be deleted')
     )
   if (firebaseUid) await deleteAuthUser(firebaseUid)

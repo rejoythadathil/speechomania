@@ -1,4 +1,5 @@
 import { isoDate } from '../../../../../common-service/http/utils/index.js'
+import { CHILDREN_FOLDER } from '../../../../../common-service/storage/constants/index.js'
 import { mediaUrl } from '../../../../../common-service/storage/service/index.js'
 import { sha256Hex } from '../../../../../common-service/storage/utils/index.js'
 import { playerOf } from '../../../../../common-service/lesson-play/utils/index.js'
@@ -40,4 +41,4 @@ export const isJpeg = (bytes) =>
   bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
 
 export const photoKey = (childId, bytes) =>
-  `children/${childId}/photo-${sha256Hex(bytes).slice(0, 16)}.jpg`
+  `${CHILDREN_FOLDER}/${childId}/photo-${sha256Hex(bytes).slice(0, 16)}.jpg`

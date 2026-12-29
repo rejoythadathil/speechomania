@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { db } from '../common-service/db/service/index.js'
 import { media } from '../common-service/storage/service/index.js'
-import { signableKey } from '../common-service/storage/utils/index.js'
+import { publicKey } from '../common-service/storage/utils/index.js'
 import { config } from '../config/index.js'
 
 const out = process.argv[2]
@@ -15,8 +15,7 @@ const keys = new Set()
 const collect = (value) => {
   if (Array.isArray(value)) return value.forEach(collect)
   if (!value || typeof value !== 'object') return
-  if (signableKey(value.audio?.key) && /^(?:audio|library)\//.test(value.audio.key))
-    keys.add(value.audio.key)
+  if (publicKey(value.audio?.key)) keys.add(value.audio.key)
   Object.values(value).forEach(collect)
 }
 const lessons = await db.lessons.findMany({
