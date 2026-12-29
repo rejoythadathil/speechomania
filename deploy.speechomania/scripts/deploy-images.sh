@@ -51,5 +51,4 @@ for service in api-1 api-2; do
   ok "$service healthy"
 done
 
-notify "Deployed api $TAG"
 ok "Deployed $TAG"
