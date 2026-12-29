@@ -360,3 +360,9 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - The hourly job that removed items 60 or 90 days after deletion is gone. The owner wants nothing removed: a deleted item is In Backup for that period, then Deleted, and an admin can restore it from either state. This replaces the 2026-11-25 decision.
 - The state comes from the deletion date, so there is no job and no new column.
 - Replaced and removed photos of a child keep their file. A family's erasure therefore deletes the whole `children/<id>/` folder, not only the current photo, and logs an error if it can't.
+
+## The app's files are served from the bucket (2026-12-29)
+- Voices, lesson files and children's photos moved from RustFS on the server to `asset/` in the Space. The server is about to get smaller, and files no longer use its memory, disk or bandwidth. Browsers read voices from the CDN.
+- Lessons are still read from the database, which decides who may see them. `asset/lessons/<slug>.json` is a copy for people opening the bucket.
+- The paths changed in a migration, not a script: it is one step, and it also fixes local databases.
+- The old flat `audio/` folder was not copied. No row on production pointed at it.

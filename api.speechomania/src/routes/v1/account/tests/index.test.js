@@ -82,7 +82,7 @@ describe('account deletion', () => {
   })
 
   test('erasing removes the children, their progress and remarks, and the personal details', async () => {
-    const folder = `children/${child.id}/`
+    const folder = `asset/children/${child.id}/`
     for (const name of ['old', 'new']) await media?.write(`${folder}photo-${name}.jpg`, 'x')
     const erased = await call(admin, 'POST', `/users/${parent.id}/erase`)
     expect(erased.status).toBe(204)

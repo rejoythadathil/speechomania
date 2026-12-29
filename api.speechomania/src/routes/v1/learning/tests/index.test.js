@@ -60,7 +60,7 @@ const sharkContent = {
   steps: ['eating', 'running', 'jumping'].map((word) => ({
     text: `Feed me ${word}!`,
     word,
-    image_key: `lessons/test/${word}.jpg`
+    image_key: `asset/pictures/test/${word}.jpg`
   }))
 }
 
@@ -259,7 +259,9 @@ describe('game lessons', () => {
       (
         await create({
           player: 'yesno',
-          steps: [{ text: 'Is this a dog?', image_key: 'lessons/test/dog.jpg', answer: 'yes' }]
+          steps: [
+            { text: 'Is this a dog?', image_key: 'asset/pictures/test/dog.jpg', answer: 'yes' }
+          ]
         })
       ).status
     ).toBe(400)
@@ -279,7 +281,7 @@ describe('game lessons', () => {
           steps: [
             {
               text: 'Is this a dog?',
-              image_key: 'lessons/test/dog.jpg',
+              image_key: 'asset/pictures/test/dog.jpg',
               answer: false,
               sentence: line('No. This is a cat.')
             }

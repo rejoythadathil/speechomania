@@ -1,24 +1,25 @@
 # storage
 
-The private media bucket (`S3_MEDIA_BUCKET`) through Bun's S3 client. Locally it is RustFS on `S3_ENDPOINT`. In prod it is RustFS on the same VM: the API reads and writes it on the Docker network (`S3_ENDPOINT=http://speechomania-storage:9000`), and signs URLs for the browser with `S3_PUBLIC_ENDPOINT=https://<domain>`, where nginx serves `/<bucket>/` read-only. Without `S3_PUBLIC_ENDPOINT`, URLs are signed for `S3_ENDPOINT`.
+The bucket (`S3_MEDIA_BUCKET`) that holds every file the app serves. In prod it is a DigitalOcean Space with a CDN in front (`S3_CDN_URL`); browsers read from it directly, never through our server. Locally it is RustFS on `S3_ENDPOINT` (no CDN). The database stores only each file's path, and only the database says whether something is deleted: files never move.
 
 | File | Exports |
 |---|---|
-| `service/index.js` | `media` (S3 client, or `null` when S3 is not configured), `mediaReady`, `mediaUrl(key)` (a recorded voice under `library/voices/` gets a plain, unchanging URL on the public endpoint; other keys under `audio/`, `lessons/` or `library/`, with no `..`, get a signed GET URL valid for `MEDIA_URL_TTL_SECONDS`; anything else gives `null`), `deleteFolder(prefix)` (deletes every file under a prefix; only a family's erasure uses it), `ensureMediaBucket()` (local setup: creates the bucket and sets the read rule for voices) |
-| `utils/index.js` | `createBucketRequest(settings, now, { query, body })`: a SigV4-signed bucket `PUT` (create, or `?policy`); `signableKey(key)`, `publicKey(key)`, `publicUrl(endpoint, bucket, key)`, `publicVoicesPolicy(bucket)` |
-| `constants/index.js` | signature algorithm, the "bucket already exists" status, `SIGNABLE_KEY` (`audio/`, `lessons/` and `library/`), `CATALOG_FOLDER`, `MEDIA_README` (the bucket's `README.txt`) |
-| `exception/index.js` | `storageNotConfigured()`, `bucketNotCreated(bucket, status, detail)`, `policyNotSet(bucket, status, detail)` (the public read rule for recorded voices could not be set) |
+| `service/index.js` | `media` (S3 client, or `null` when S3 is not configured), `mediaReady`, `mediaUrl(key)` (a voice gets a plain, unchanging URL on the CDN, or on the bucket without one; any other file under `asset/` gets a signed GET URL valid for `MEDIA_URL_TTL_SECONDS`; anything else gives `null`), `saveFile(key, body, type)` (every write goes through it: voices are saved open to everyone and cacheable for a year, everything else private), `deleteFolder(prefix)` (deletes every file under a prefix; only a family's erasure uses it), `ensureMediaBucket()` (local setup: creates the bucket and sets the read rule for voices) |
+| `utils/index.js` | `createPutRequest(settings, now, { key, query, body, headers })`: a SigV4-signed `PUT` of a file, a bucket or its `?policy`; `signableKey(key)`, `publicKey(key)`, `publicUrl(endpoint, bucket, key)`, `publicVoicesPolicy(bucket)` |
+| `constants/index.js` | signature algorithm, the "bucket already exists" status, `SIGNABLE_KEY` (`asset/` folders only, so backups can never be signed), the public folder and its headers, `LESSONS_FOLDER`, `CHILDREN_FOLDER` |
+| `exception/index.js` | `storageNotConfigured()`, `bucketNotCreated(bucket, status, detail)`, `policyNotSet(bucket, status, detail)`, `fileNotSaved(key, status)` |
 
-Recorded voices are public by bucket policy so browsers can cache them (nginx sends `Cache-Control: public, max-age=31536000, immutable` on that path); everything else is signed. Prod sets the rule with `deploy.speechomania/scripts/storage-public-voices.sh`. `ensureMediaBucket` exists because Bun's client cannot create buckets; prod buckets are created by the first-setup runbook.
+`saveFile` signs its own request because Bun's client can't send `Cache-Control`, and a Space only honours the public setting as a signed header. RustFS ignores that header, so locally `ensureMediaBucket` sets a bucket policy.
 
-Tests: `tests/index.test.js` (signing is deterministic; with S3 configured, bucket creation is repeatable and signed URLs serve the file).
+Tests: `tests/index.test.js` (signing is deterministic; with S3 configured, private files need a signed URL and voices are open and cacheable).
 
 ## Layout
 ```
-library/voices/<voice id>/<model>/<hash>.mp3   one recorded line
-library/voices/<voice id>/<model>/<hash>.json  its text, voice, model, settings, timings, recorded_at
-catalog/lessons/<slug>.json                    written on publish: title, version, level, every line and its file
-README.txt                                     this layout, written by audio:relocate
-audio/                                         the old flat layout, kept until it is pruned
+asset/voices/<voice id>/<model>/<hash>.mp3    one recorded line
+asset/voices/<voice id>/<model>/<hash>.json   its text, voice, model, settings, timings, recorded_at
+asset/lessons/<slug>.json                     written on publish: title, version, level, every line and its file
+asset/children/<child id>/photo-<hash>.jpg    private
+backup/database/                              database backups, written by the server only
+original-pictures/                            full-size generated pictures
+system/builds/{api,app}/                      replaced builds, kept 15 days
 ```
-

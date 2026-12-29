@@ -1,7 +1,8 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { media } from '../common-service/storage/service/index.js'
+import { PUBLIC_PREFIX } from '../common-service/storage/constants/index.js'
+import { media, saveFile } from '../common-service/storage/service/index.js'
 import { SMALL_BITRATE } from '../common-service/voice/constants/index.js'
 import { shrinkPlan } from '../common-service/voice/utils/index.js'
 
@@ -46,14 +47,16 @@ async function probe(path) {
 }
 
 const keys = []
-for (const prefix of ['library/voices/', 'audio/']) {
-  let token
-  do {
-    const page = await media.list({ prefix, maxKeys: 1000, continuationToken: token })
-    for (const item of page.contents ?? []) if (item.key.endsWith('.mp3')) keys.push(item.key)
-    token = page.isTruncated ? page.nextContinuationToken : undefined
-  } while (token)
-}
+let token
+do {
+  const page = await media.list({
+    prefix: PUBLIC_PREFIX,
+    maxKeys: 1000,
+    continuationToken: token
+  })
+  for (const item of page.contents ?? []) if (item.key.endsWith('.mp3')) keys.push(item.key)
+  token = page.isTruncated ? page.nextContinuationToken : undefined
+} while (token)
 
 const totals = { files: keys.length, shrunk: 0, small: 0, skipped: 0, before: 0, after: 0 }
 for (const key of keys) {
@@ -94,7 +97,7 @@ for (const key of keys) {
     await mkdir(dirname(`${keep}/${key}`), { recursive: true })
     await Bun.write(`${keep}/${key}`, bytes)
   }
-  await media.write(key, smaller, { type: 'audio/mpeg' })
+  await saveFile(key, smaller, 'audio/mpeg')
 }
 
 await rm(work, { recursive: true, force: true })

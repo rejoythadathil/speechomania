@@ -112,7 +112,7 @@ describe('lessons', () => {
   })
 
   test('a draft opened with signed voice and picture links saves back without them', async () => {
-    const audio = { key: 'audio/0123456789abcdef01234567.mp3', duration: 1, words: [] }
+    const audio = { key: 'asset/voices/v/m/0123456789abcdef01234567.mp3', duration: 1, words: [] }
     const draft = await call(admin, 'POST', '/lessons', {
       slug: `signed-${crypto.randomUUID().slice(0, 8)}`,
       title: 'Signed',
@@ -200,10 +200,12 @@ describe('lessons', () => {
         title: 'Keys',
         content: { steps: [step] }
       })
-    expect((await create({ text: 'A', image_key: 'lessons/colours/red.jpg' })).status).toBe(201)
+    expect((await create({ text: 'A', image_key: 'asset/pictures/red.jpg' })).status).toBe(201)
     expect((await create({ text: 'A', image_key: 'pg-dump/latest.sql' })).status).toBe(400)
-    expect((await create({ text: 'A', image_key: 'lessons/../pg-dump/x' })).status).toBe(400)
-    const audio = { key: 'audio/../../x.mp3', duration: 1, words: [] }
+    expect((await create({ text: 'A', image_key: 'asset/pictures/../../backup/x' })).status).toBe(
+      400
+    )
+    const audio = { key: 'asset/voices/../../x.mp3', duration: 1, words: [] }
     expect((await create({ text: 'A', audio })).status).toBe(400)
   })
 
@@ -312,7 +314,7 @@ describe('lessons', () => {
   })
 
   test('the catalog lists each recorded line with its library file', () => {
-    const file = `library/voices/v/m/${'b'.repeat(24)}.mp3`
+    const file = `asset/voices/v/m/${'b'.repeat(24)}.mp3`
     const catalog = catalogOf(
       { slug: 's', title: 'T', version: 3, content: { level: 'red' }, published_at: null },
       [{ text: 'Hi', audio: { key: file } }, { text: 'Not yet recorded' }]

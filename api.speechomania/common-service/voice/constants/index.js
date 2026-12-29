@@ -28,13 +28,7 @@ export const SHRINK_ABOVE = 72000
 
 export const MAX_LENGTH_CHANGE = 0.06
 
-export const AUDIO_FOLDER = 'audio'
-
-export const LIBRARY_FOLDER = 'library/voices'
-
-export const UNKNOWN_VOICE = 'unknown'
-
-export const LEGACY_KEY = /^audio\/([0-9a-f]{24})\.mp3$/
+export const VOICES_FOLDER = 'asset/voices'
 
 export const CREDITS_PER_CHARACTER = 0.5
 

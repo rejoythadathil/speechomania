@@ -14,6 +14,7 @@ One repo (github.com/rejoythadathil/speechomania) with three apps: `api.speechom
 - The seed runs locally, and never contains real children's or parents' data. On prod only its demo mode may run (`bun seeds/dev.js --demo`): demo people get no sign-in, an existing admin owns the lessons and assessments, and every demo row is tagged `metadata.demo` so `seeds/demo-remove.js` deletes it all (lessons are kept). Remove the demo before real families join.
 
 ## Fixed rules
+- Files the app serves live in the bucket under `asset/` (`voices`, `lessons`, `pictures`, `children`); write them only with `saveFile` from `common-service/storage/service`. `backup/` is for database backups only. Deleting changes a state in the database: never move or delete a file for it (only a family's erasure deletes files).
 - JavaScript only, no TypeScript.
 - Zero comments in code, CSS and configs. Reasons go in `.notes/decisions.md`.
 - Prettier formats both apps (`.prettierrc.json`: no semicolons, single quotes, 100 columns). `bun run format` rewrites; `bun run lint` fails on unformatted files. Long calls and objects break onto indented lines, one argument or property per line.

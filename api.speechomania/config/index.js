@@ -28,6 +28,9 @@ const schema = Joi.object({
   S3_PUBLIC_ENDPOINT: Joi.string()
     .uri({ scheme: ['http', 'https'] })
     .allow(''),
+  S3_CDN_URL: Joi.string()
+    .uri({ scheme: ['http', 'https'] })
+    .allow(''),
   S3_REGION: Joi.string().default('us-east-1'),
   S3_ACCESS_KEY_ID: Joi.string(),
   S3_SECRET_ACCESS_KEY: Joi.string(),

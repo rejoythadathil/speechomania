@@ -10,8 +10,8 @@ import {
 } from '../../../../../common-service/voice/service/index.js'
 import { lessonLines } from '../../../../../common-service/voice/utils/index.js'
 import { logger } from '../../../../../common-service/logger/service/index.js'
-import { media } from '../../../../../common-service/storage/service/index.js'
-import { CATALOG_FOLDER } from '../../../../../common-service/storage/constants/index.js'
+import { media, saveFile } from '../../../../../common-service/storage/service/index.js'
+import { LESSONS_FOLDER } from '../../../../../common-service/storage/constants/index.js'
 import { containsText, pageOf } from '../../../../../common-service/http/utils/index.js'
 import {
   alreadyDraft,
@@ -256,15 +256,26 @@ export async function editedInAdmin(slug) {
 }
 
 async function writeCatalog(lesson) {
-  if (!media) return
+  if (!media) return false
   try {
     const catalog = catalogOf(lesson, lessonLines(lesson.content ?? {}))
-    await media.write(`${CATALOG_FOLDER}/${lesson.slug}.json`, JSON.stringify(catalog, null, 2), {
-      type: 'application/json'
-    })
+    await saveFile(
+      `${LESSONS_FOLDER}/${lesson.slug}.json`,
+      JSON.stringify(catalog, null, 2),
+      'application/json'
+    )
+    return true
   } catch (error) {
     logger.warn({ err: error, slug: lesson.slug }, 'lesson catalog not written')
+    return false
   }
+}
+
+export async function writeCatalogs() {
+  const lessons = await db.lessons.findMany({ where: { status: 'published' } })
+  let written = 0
+  for (const lesson of lessons) if (await writeCatalog(lesson)) written += 1
+  return { written, failed: lessons.length - written }
 }
 
 export async function publishLesson(user, id, ctx) {

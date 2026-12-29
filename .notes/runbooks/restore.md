@@ -37,16 +37,8 @@ Dumps are in `s3://<backup bucket>/backup/database/dumps/YYYY/MM/DD/<HHMMSS>.dum
 2. Check it: `docker cp /tmp/db.dump speechomania-db:/tmp/db.dump && docker exec speechomania-db pg_restore --list /tmp/db.dump | head`.
 3. Restore into an empty database with `pg_restore -U "$PG_ADMIN_USER" -d <database> /tmp/db.dump`, check row counts, then delete `/tmp/db.dump*`.
 
-## Restore lesson media
-Recorded lesson audio lives in RustFS on the Droplet. `media-backup.sh` copies it every night at 04:15 UTC to `s3://<backup bucket>/media/`, keeping the same paths, and never deletes anything there. It keeps a local mirror in `/var/backups/speechomania/media`.
-
-1. **Get a VM** with RustFS running ([prod-first-setup.md](prod-first-setup.md)).
-2. **Restore:**
-   ```bash
-   sudo sh /opt/speechomania/deploy.speechomania/backup/scripts/media-restore.sh
-   ```
-   It copies the backup's `media/` into `MEDIA_BUCKET`, creating the bucket if needed. Pass a bucket name to restore somewhere else first, for example `media-restore.sh speechomania-media-check`.
-3. **Verify:** the script prints the number of files; play one lesson in child mode and check its voice.
+## Lesson media
+The app's files are in the Space under `asset/`, so a new server needs only the same `S3_*` settings. Play one lesson in child mode and check its voice.
 
 ## Drills
 - Before launch: full restore on a fresh VM.

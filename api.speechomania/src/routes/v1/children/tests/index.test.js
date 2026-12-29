@@ -162,7 +162,7 @@ describe('child photo', () => {
     const removed = await call(parent, 'DELETE', `/children/${child.id}/photo`)
     expect(removed.status).toBe(200)
     expect(removed.body.photo_url).toBeNull()
-    expect((await media.list({ prefix: `children/${child.id}/` })).contents).toHaveLength(1)
+    expect((await media.list({ prefix: `asset/children/${child.id}/` })).contents).toHaveLength(1)
   })
 
   test('only JPEG photos are kept', async () => {
@@ -180,7 +180,7 @@ describe('child photo', () => {
 
   test('the photo key belongs to the child and changes with the picture', () => {
     const a = photoKey('c1', Buffer.from('a'))
-    expect(a).toMatch(/^children\/c1\/photo-[0-9a-f]{16}\.jpg$/)
+    expect(a).toMatch(/^asset\/children\/c1\/photo-[0-9a-f]{16}\.jpg$/)
     expect(photoKey('c1', Buffer.from('b'))).not.toBe(a)
     expect(isJpeg(Buffer.from([0xff, 0xd8, 0xff]))).toBe(false)
     expect(isJpeg(Buffer.from([0xff, 0xd8, 0xff, 0xdb]))).toBe(true)
