@@ -24,6 +24,7 @@ if ! backup_configured; then
   backed_up database Database "$SUMMARY on this server only"
   ok "pg_dump encrypted and kept on this server only: $DUMP_DIR/$NAME ($SIZE bytes); no backup bucket yet"
 elif backup_s3 cp "$DUMP_DIR/$NAME" "s3://$BACKUP_S3_BUCKET/$KEY" --only-show-errors; then
+  expire database/dumps/ 30 || true
   backed_up database Database "$SUMMARY, and copied to the backup bucket"
   ok "pg_dump encrypted, kept in $DUMP_DIR/$NAME and uploaded to $KEY ($SIZE bytes)"
 else

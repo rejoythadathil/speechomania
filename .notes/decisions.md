@@ -346,3 +346,11 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - The server posts its alerts out over HTTPS. The other way round, a bot that logs in over SSH, would give a home server a way into production. The webhook can only write in one channel.
 - A shell script from cron, like the auto-deploy, instead of a container: a container would need the Docker socket, which is as good as root.
 - The deploy script no longer announces an API update. The watch script tells it for the API and the app alike.
+
+## Backups and old builds go to a bucket (2026-12-29)
+- The bucket is a DigitalOcean Space in Singapore, another city than the server. The first archive run cleared the 4.3 GB of database logs that had been waiting since November.
+- Its key can read, write and delete files but not change bucket settings, so the scripts delete expired files themselves instead of using lifecycle rules.
+- Old builds are recognised by the repository Docker recorded when it pulled them (`.Identity`). A replaced image has no tag or digest left. Images from anywhere else are never touched.
+- The build before the live one is stored at once but stays on the server until the next update, so a rollback needs no download.
+- The restore check had a quoting mistake and had never passed. It now compares real row counts.
+- The pictures the app shows still ship inside the website build. Serving them from the bucket would add a second host to the security policy and gain nothing at this size.

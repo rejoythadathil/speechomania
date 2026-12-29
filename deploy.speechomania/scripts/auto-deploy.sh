@@ -20,17 +20,24 @@ changed() {
 }
 
 API_IMAGE="ghcr.io/$GHCR_OWNER/speechomania-api:prod"
+updated=0
 if changed "$API_IMAGE" api; then
+  updated=1
   info "$(date -u +%FT%TZ) new api image"
   sh "$DEPLOY_DIR/scripts/deploy-images.sh" --tag prod && echo "$id" > "$STATE/api"
 fi
 
 APP_IMAGE="ghcr.io/$GHCR_OWNER/speechomania-app:prod"
 if changed "$APP_IMAGE" app; then
+  updated=1
   info "$(date -u +%FT%TZ) new app image"
   container=$(docker create "$APP_IMAGE" none)
   docker cp "$container:/app-dist.tar.gz" /tmp/app-dist.tar.gz
   docker rm "$container" >/dev/null
   sh "$DEPLOY_DIR/scripts/deploy-app.sh" /tmp/app-dist.tar.gz "$(echo "$id" | cut -c8-19)" && echo "$id" > "$STATE/app"
   rm -f /tmp/app-dist.tar.gz
+fi
+
+if [ "$updated" = 1 ]; then
+  sh "$DEPLOY_DIR/backup/scripts/archive-builds.sh" || true
 fi

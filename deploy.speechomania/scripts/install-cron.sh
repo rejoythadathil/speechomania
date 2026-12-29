@@ -9,6 +9,7 @@ if [ -n "${BACKUP_S3_ACCESS_KEY_ID:-}" ] && [ -n "${BACKUP_S3_SECRET_ACCESS_KEY:
   BUCKET_JOBS="0 2 * * 0 root $DEPLOY_DIR/backup/scripts/backup.sh full >> /var/log/speechomania/backup.log 2>&1
 0 2 * * 1-6 root $DEPLOY_DIR/backup/scripts/backup.sh diff >> /var/log/speechomania/backup.log 2>&1
 15 4 * * * root $DEPLOY_DIR/backup/scripts/media-backup.sh >> /var/log/speechomania/media-backup.log 2>&1
+45 4 * * * root flock -n /run/speechomania-deploy.lock sh $DEPLOY_DIR/backup/scripts/archive-builds.sh >> /var/log/speechomania/builds.log 2>&1
 0 4 1 * * root $DEPLOY_DIR/backup/scripts/verify-restore.sh >> /var/log/speechomania/verify-restore.log 2>&1"
 fi
 
