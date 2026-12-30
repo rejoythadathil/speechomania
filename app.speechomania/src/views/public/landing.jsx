@@ -39,17 +39,13 @@ function Sentence({ example }) {
 
 function Flashcard({ example }) {
   const [thing, spot] = example.art
-  const placed = example.layout !== 'row' && spot
+  const position = styles[`at-${example.layout.replace(/\s+/g, '-')}`]
   return (
     <div className={styles.flashcard}>
-      {placed ? (
+      {position && spot ? (
         <span className={styles.place}>
           <img className={styles.spot} src={ART[spot]} alt="" />
-          <img
-            className={cx(styles.thing, styles[`at-${example.layout.replace(/\s+/g, '-')}`])}
-            src={ART[thing]}
-            alt=""
-          />
+          <img className={cx(styles.thing, position)} src={ART[thing]} alt="" />
         </span>
       ) : (
         <span className={styles.row}>
@@ -104,14 +100,14 @@ export function LandingView() {
             <div className={styles.feature} style={{ '--tone': '#f5ead4' }}>
               <div className={styles.featureCopy}>
                 <span className={styles.label}>Play. Learn. Communicate.</span>
-                <h1>Every little word is a big step.</h1>
+                <h1>Every little step opens a world of possibilities.</h1>
                 <p className={styles.sub}>
-                  Short picture games that help your child understand and use new words. A few calm
-                  minutes a day at home, with their therapist guiding each step.
+                  Help your child build language, communication and confidence through purposeful
+                  play. One activity, one discovery, one little achievement at a time.
                 </p>
                 <div className={styles.ctas}>
                   <a className={cx(styles.btn, styles.primary)} href="#games">
-                    Discover the games
+                    Start your child’s Journey
                   </a>
                   <a className={cx(styles.btn, styles.ghost)} href="#how">
                     How it works
@@ -144,7 +140,7 @@ export function LandingView() {
               <span className={styles.label}>How it works</span>
               <h2>Know what to teach. Know what comes next.</h2>
               <p className={styles.sub}>
-                Three simple steps, for parents at home and therapists at the centre.
+                Three simple steps you can follow, at home or at your centre.
               </p>
             </div>
             <div className={styles.steps}>
@@ -162,8 +158,8 @@ export function LandingView() {
                   <span className={styles.label}>Step 1</span>
                   <h3>Lessons that fit your child</h3>
                   <p>
-                    The therapist picks lessons for what your child can do now. Seven colour levels,
-                    from Violet to Red, so every child starts in the right place.
+                    You get lessons that match what your child can do now. Seven colour levels, from
+                    Violet to Red, so every child starts in the right place.
                   </p>
                 </div>
               </article>
@@ -190,8 +186,8 @@ export function LandingView() {
                   <span className={styles.label}>Step 3</span>
                   <h3>See how it went</h3>
                   <p>
-                    Your child earns stars. The therapist sees every answer and sends you notes, and
-                    the next lesson opens.
+                    Your child earns stars. You see how they are doing and read notes on their
+                    progress, and the next lesson opens.
                   </p>
                 </div>
               </article>
@@ -266,15 +262,15 @@ export function LandingView() {
                 <ul>
                   <li>Your child’s games open as soon as you sign in.</li>
                   <li>Play together at home, at your child’s own pace.</li>
-                  <li>Read notes from your child’s therapist.</li>
+                  <li>Read notes on how your child is doing.</li>
                 </ul>
               </article>
               <article className={styles.role}>
                 <img className={styles.rolePicture} src={mentors} alt="" loading="lazy" />
                 <h3>Therapists and teachers</h3>
                 <ul>
-                  <li>See every game a child plays: right answers, tries and time.</li>
-                  <li>Write notes for the family or for your team.</li>
+                  <li>See every game your children play: right answers, tries and time.</li>
+                  <li>Write notes for families or for your team.</li>
                   <li>Give assessments and suggest new lessons.</li>
                 </ul>
               </article>
@@ -282,8 +278,8 @@ export function LandingView() {
                 <img className={styles.rolePicture} src={centres} alt="" loading="lazy" />
                 <h3>Clinics and centres</h3>
                 <ul>
-                  <li>Enrol children and give each one a therapist.</li>
-                  <li>Choose the lessons each child gets.</li>
+                  <li>Enrol your children and choose who guides each one.</li>
+                  <li>Choose the lessons you want each child to play.</li>
                   <li>Build assessments and preview every game.</li>
                 </ul>
               </article>
@@ -297,8 +293,7 @@ export function LandingView() {
               <div className={styles.featureCopy}>
                 <h2>Bring Speechomania to your child or centre.</h2>
                 <p>
-                  Play our free games, no account needed. Families get a full account from their
-                  centre.
+                  Play our free games, no account needed. You get a full account from your centre.
                 </p>
                 <div className={styles.ctas}>
                   <Link className={cx(styles.btn, styles.primary)} to="/try">

@@ -211,8 +211,7 @@ export function LearnHomeView() {
             <span>Back</span>
           </button>
           <span className={styles.brand}>
-            <BrandMark size={30} />
-            <b>Speechomania</b>
+            <BrandMark height={40} compact />
           </span>
         </span>
         <span className={styles.actions}>

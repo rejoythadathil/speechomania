@@ -1,14 +1,16 @@
+import logo from '@/assets/logo.webp'
 import mark from '@/assets/mark.webp'
 
-export function BrandMark({ size = 32, className }) {
+export function BrandMark({ height = 36, compact = false }) {
   return (
-    <img
-      src={mark}
-      width={size}
-      height={size}
-      className={className}
-      alt="Speechomania"
-      draggable="false"
-    />
+    <picture className="flex shrink-0">
+      {compact ? <source media="(max-width: 440px)" srcSet={mark} /> : null}
+      <img
+        src={logo}
+        style={{ height, width: 'auto', maxWidth: 'none' }}
+        alt="Speechomania"
+        draggable="false"
+      />
+    </picture>
   )
 }

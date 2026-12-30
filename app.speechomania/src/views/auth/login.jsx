@@ -71,10 +71,7 @@ export function LoginView() {
     <div className={styles.page}>
       <div className={styles.side}>
         <Link to="/" className={styles.brand}>
-          <BrandMark size={36} />
-          <span className="font-display text-headline-semibold text-text-primary">
-            Speechomania
-          </span>
+          <BrandMark height={44} />
         </Link>
         <main className={styles.main}>
           <form className={styles.form} onSubmit={submit} noValidate>
@@ -151,7 +148,7 @@ export function LoginView() {
         <PicturePanel
           picture={heroTogether}
           tone="#f5ead4"
-          title="Every little word is a big step"
+          title="Every little step opens a world of possibilities"
           text="Picture cards first, then a game with the same words."
         />
       </div>

@@ -23,9 +23,6 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--child-ink);
-  font-size: 18px;
 }
 
 .actions {
@@ -485,12 +482,6 @@
 @media (max-width: 560px) {
   .grid {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 440px) {
-  .brand b {
-    display: none;
   }
 }
 
