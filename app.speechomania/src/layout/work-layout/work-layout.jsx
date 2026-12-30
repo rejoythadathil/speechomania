@@ -26,11 +26,7 @@ const LIQUID = [0.22, 1, 0.36, 1]
 function Brand() {
   return (
     <div className={styles.brand}>
-      <BrandMark size={30} />
-      <div className="flex flex-col leading-tight">
-        <span className="font-display text-headline-semibold text-brand-navy">Speechomania</span>
-        <span className="text-caption-1-medium text-text-tertiary">Learning platform</span>
-      </div>
+      <BrandMark height={40} />
     </div>
   )
 }

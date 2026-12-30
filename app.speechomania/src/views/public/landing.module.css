@@ -112,20 +112,14 @@
 .top .wrap {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: clamp(12px, 4vw, 28px);
   height: 64px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
   margin-right: auto;
-  color: var(--ink);
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  text-decoration: none;
 }
 
 .nav {
@@ -164,6 +158,7 @@
 
 .featureCopy .sub {
   margin-top: 18px;
+  text-wrap: balance;
 }
 
 .ctas {

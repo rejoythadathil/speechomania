@@ -8,8 +8,7 @@ export function PublicHeader({ nav = true, tryLink = true }) {
     <header className={styles.top}>
       <div className={styles.wrap}>
         <Link className={styles.brand} to="/">
-          <BrandMark size={32} />
-          Speechomania
+          <BrandMark height={40} />
         </Link>
         {nav ? (
           <nav className={styles.nav} aria-label="Main">
