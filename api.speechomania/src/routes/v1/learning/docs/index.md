@@ -27,7 +27,7 @@ Only completed PATCH requests enter the per-process FIFO in `service/completions
 ## Errors (`exception/index.js`)
 - `completionBusy` 503 (completion queue full, retry the same submission)
 - `learnerNotFound`, `lessonNotFound`, `attemptNotFound`, `assessmentNotFound` 404
-- `attemptFinished` 409 (progress on a finished attempt that is not a repeat of the finish), `alreadyDone` 409
+- `attemptFinished` 409 (progress on a finished attempt that is not a repeat of the finish), `alreadyDone` 409. Both carry `details: [{ field: 'attempt', message: 'finished' }]`, which tells the app to drop its saved copy. After any other 409 the app resends
 - `tooManyEvents` 422 (permanent, so clients do not retry it)
 - `lessonLocked` 403 (part 1 of this game is assigned and not finished yet)
 - `pinLocked` 429

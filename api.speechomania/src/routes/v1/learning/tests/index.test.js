@@ -1017,7 +1017,9 @@ describe('assessments in child mode', () => {
     const first = await start()
     const second = await start()
     expect((await send(first, [answer(0, 'yes')], true)).status).toBe(200)
-    expect((await send(second, [answer(0, 'yes')], true)).status).toBe(409)
+    const refused = await send(second, [answer(0, 'yes')], true)
+    expect(refused.status).toBe(409)
+    expect(refused.body.error.details).toEqual([{ field: 'attempt', message: 'finished' }])
   })
 
   test('progress is refused once the assessment is unassigned or the child is paused', async () => {

@@ -10,6 +10,7 @@ import {
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSessionTimeout } from '@/hooks/use-session-timeout.js'
 import { api, onSessionEnd } from '@/services/api.js'
+import { progress } from '@/services/game-sync.js'
 import { auth } from '@/services/firebase.js'
 
 const AuthContext = createContext(null)
@@ -82,6 +83,18 @@ export function AuthProvider({ children }) {
       }),
     [loadProfile]
   )
+
+  useEffect(() => {
+    if (state.status !== 'signed-in' || state.user?.role !== 'parent') return
+    const sync = () => progress.recover().catch(() => null)
+    sync()
+    window.addEventListener('online', sync)
+    window.addEventListener('focus', sync)
+    return () => {
+      window.removeEventListener('online', sync)
+      window.removeEventListener('focus', sync)
+    }
+  }, [state.status, state.user?.id, state.user?.role])
 
   const value = useMemo(
     () => ({

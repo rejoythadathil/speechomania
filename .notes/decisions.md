@@ -195,7 +195,7 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 
 ## 2026-12-08: Child mode survives a bad connection and crashes
 - A round's own praise timer used to call back after the child pressed Previous or left the game, which skipped them forward or saved the play as finished behind their back. `PlaySession` now ignores a round's callback once the page it belongs to has changed, and `finish` runs once per play: while the last save is going, Skip, Next and Previous are hidden, so extra taps cannot queue more finishes.
-- Progress saves during a game are not retried; an answer that fails to save is carried into the next save. Only the final save retries (1 s, 3 s, 8 s, on network errors, 409 and 5xx). If it still fails the reward screen says the play was not saved. The API makes resending safe: answers it already has are dropped (`unseenEvents`), and finishing a finished attempt returns it instead of 409.
+- Progress saves during a game are not retried; an answer that fails to save is carried into the next save. (Extended on 2027-01-02: unsent answers are also kept on the device, see below.) Only the final save retries (1 s, 3 s, 8 s, on network errors, 409 and 5xx). If it still fails the reward screen says the play was not saved. The API makes resending safe: answers it already has are dropped (`unseenEvents`), and finishing a finished attempt returns it instead of 409.
 - Play and Play again ignore a second tap while the attempt is being created, so a double tap no longer starts two attempts.
 - A crash shows a calm card instead of a stack trace: in child mode "Back to my games" (or "Try again" on the games page) inside the learning layout; in work views a "Reload page" message inside the sidebar layout.
 - API requests time out after 30 s (downloads 120 s) with a plain message. When the learner cannot load, child mode offers "Try again" instead of a way out past the PIN.
@@ -376,3 +376,11 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 ## The storage service on the server is gone (2026-12-29)
 - RustFS held the files before they moved to the Space. It used about 216 MB of a 2 GB server and nothing read it after the switch.
 - Its nginx paths, API user, public-voices script and `S3_PUBLIC_ENDPOINT` went with it. Local development still uses RustFS (`deploy.speechomania/dev`).
+
+## Game answers are kept on the device until the server has them (2027-01-02)
+- A refresh or a lost connection used to lose the play. Each answer now goes to IndexedDB first, then to the API. A reload in the same tab resumes at the next page; a finished game is sent when the app regains focus, reconnects or opens.
+- Records are keyed by account, child and attempt, and only sent while that account is signed in. Lesson content, signed links and tokens are not stored.
+- Kept for 7 days, so a tablet left offline over a weekend does not lose a game. A late game counts in the week it reaches the server, because the server sets the finish time.
+- A 409 marked `attempt: finished` is permanent, so the copy is dropped. Any other 409 is a clash and is resent.
+- Without IndexedDB (some private windows) a game still saves online, as before.
+- `idb` was already installed through Firebase; it is now a direct dependency.

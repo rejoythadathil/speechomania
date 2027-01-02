@@ -58,7 +58,8 @@ const PRIVACY = [
   {
     title: 'On your device',
     body: [
-      'Speechomania keeps your sign-in and a child’s screen-time timer in your browser so the platform works. Nothing in your browser is used for tracking.'
+      'Speechomania keeps your sign-in and a child’s screen-time timer in your browser so the platform works. Nothing in your browser is used for tracking.',
+      'Your child’s answers in a game are also kept in your browser while they play, so a page refresh or a lost connection does not lose them. They are removed once the finished game reaches us, and are never used after 7 days.'
     ]
   },
   {

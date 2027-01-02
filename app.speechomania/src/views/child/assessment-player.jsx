@@ -2,7 +2,8 @@ import { useCallback } from 'react'
 import { useNavigate, useOutletContext, useParams } from 'react-router'
 import { useResource } from '@/hooks/use-resource.js'
 import { api } from '@/services/api.js'
-import { PlayLoading, useAttempt } from './lesson-player.jsx'
+import { useAttempt } from './use-attempt.js'
+import { PlayLoading } from './lesson-player.jsx'
 import { LINES, PlaySession, assessmentPages } from './play-session.jsx'
 
 export const ASSESSMENT_LINES = { ...LINES, outro: { text: 'All done. Great work!' }, reward: null }
@@ -30,7 +31,7 @@ function Player({ assessment, learner, voice, bar, celebrate }) {
       }),
     [assessment.id, learner.id]
   )
-  const attempt = useAttempt(start)
+  const attempt = useAttempt(start, learner.id, 'assessment-' + assessment.id)
   const summarise = useCallback(
     (saved) =>
       saved?.result
@@ -45,7 +46,7 @@ function Player({ assessment, learner, voice, bar, celebrate }) {
       kicker={assessment.title}
       cover={assessmentCover(assessment)}
       lines={ASSESSMENT_LINES}
-      plan={() => assessmentPages(assessment.items, assessment.settings)}
+      plan={(order) => assessmentPages(assessment.items, assessment.settings, order)}
       start={attempt.open}
       send={attempt.send}
       summarise={summarise}
