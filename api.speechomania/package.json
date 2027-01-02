@@ -26,6 +26,7 @@
     "audio:shrink": "bun scripts/audio-shrink.js",
     "voice:budget": "bun scripts/voice-budget.js",
     "rollup:rebuild": "bun scripts/rollup-rebuild.js",
+    "bench:writes": "bun scripts/bench-writes.js",
     "bench": "TEST_DB_NAME=speechomania_bench bun --preload ./test/setup.js scripts/bench.js"
   },
   "dependencies": {

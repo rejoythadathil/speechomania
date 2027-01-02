@@ -54,6 +54,22 @@ describe('db', () => {
 })
 
 describe('postgres error codes', () => {
+  test('direct adapter conflicts retry the whole transaction and map to 409', async () => {
+    const conflict = Object.assign(new Error('TransactionWriteConflict'), {
+      name: 'DriverAdapterError',
+      cause: { originalCode: '40001' }
+    })
+    expect(fromPostgres(conflict)).toMatchObject({ status: 409 })
+    let runs = 0
+    await serial(async (tx) => {
+      runs += 1
+      await tx.users.count()
+      if (runs === 1) throw conflict
+    })
+    expect(runs).toBe(2)
+    expect(isSerialClash({ cause: { originalCode: '23505' } })).toBe(false)
+  })
+
   test('the driver code wins, and Prisma codes map to the ones we handle', () => {
     expect(pgCode({ meta: { driverAdapterError: { cause: { originalCode: '23505' } } } })).toBe(
       '23505'
