@@ -867,6 +867,54 @@ describe('levels', () => {
     expect(listed.body.items.map((item) => item.level)).toEqual(['violet'])
   })
 
+  test('games come easiest level first, and the next one is the first unplayed open game', async () => {
+    const family = await makeUser('parent')
+    const learner = await makeChild(family, admin, mentor)
+    const steps = Array.from({ length: 15 }, (_, index) => ({ text: `Step ${index + 1}` }))
+    const make = async (title, content) => {
+      const created = await call(admin, 'POST', '/lessons', {
+        slug: `order-${crypto.randomUUID().slice(0, 8)}`,
+        title,
+        content: { steps, ...content }
+      })
+      expect(created.status).toBe(201)
+      return publishFixture(admin, created.body.id)
+    }
+    const green = await make('A green game', { level: 'green' })
+    const none = await make('A game without a level', {})
+    const part = await make('Z violet game, part 1', { level: 'violet' })
+    const after = await make('B violet game, part 2', { level: 'violet', after: part.slug })
+    await call(admin, 'PUT', `/children/${learner.id}/lessons`, {
+      slugs: [none.slug, green.slug, after.slug, part.slug]
+    })
+    const path = `/learning/children/${learner.id}`
+    const shelf = await call(family, 'GET', `${path}/lessons`)
+    expect(shelf.body.items.map((item) => item.slug)).toEqual([
+      after.slug,
+      part.slug,
+      green.slug,
+      none.slug
+    ])
+    const next = async () => (await call(family, 'GET', path)).body.next
+    const first = await next()
+    expect(first).toEqual(shelf.body.items[1])
+    expect(first).not.toHaveProperty('content')
+    for (const lesson of [part, after, green, none]) {
+      expect((await next()).slug).toBe(lesson.slug)
+      await db.attempts.create({
+        data: {
+          child_id: learner.id,
+          lesson_id: lesson.id,
+          status: 'completed',
+          steps_total: 1,
+          stars: 1,
+          completed_at: new Date()
+        }
+      })
+    }
+    expect(await next()).toBeNull()
+  })
+
   test('a lesson can name its own game label, shown on the shelf and the lesson list', async () => {
     const tagParent = await makeUser('parent')
     const learner = await makeChild(tagParent, admin, mentor)

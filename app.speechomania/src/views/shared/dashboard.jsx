@@ -260,6 +260,104 @@ function MyChildren() {
   )
 }
 
+function FamilyProgress() {
+  const [page, setPage] = useState(1)
+  const family = useResource('/dashboard/family', { page, page_size: 6 })
+  return (
+    <Panel
+      title="My children"
+      actions={
+        <RouterButton to="/children" variant="secondary" size="xs">
+          Add or manage
+        </RouterButton>
+      }
+      footer={
+        <ListFooter
+          data={family.data}
+          page={page}
+          onPage={setPage}
+          noun={family.data?.total === 1 ? 'child' : 'children'}
+        />
+      }
+      bodyClassName="p-0"
+    >
+      <DataState
+        loading={family.loading && !family.data}
+        error={family.error}
+        onRetry={family.reload}
+      >
+        {family.data?.items.length ? (
+          <ul className="hairlines flex flex-col">
+            {family.data.items.map((child) => (
+              <li key={child.id} className="flex flex-col gap-3 p-4">
+                <div className="flex items-center gap-3">
+                  <Avatar
+                    size="md"
+                    color="blue"
+                    src={child.photo_url ?? undefined}
+                    initials={initials(child.display_name)}
+                  />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-body-medium text-text-primary">
+                      {child.display_name}
+                    </span>
+                    <span className="truncate text-caption-1-medium text-text-tertiary">
+                      {age(child.date_of_birth) !== null
+                        ? `${age(child.date_of_birth)} years · `
+                        : ''}
+                      {child.mentor_name
+                        ? `Mentor: ${child.mentor_name}`
+                        : `${child.lessons} lessons ready`}
+                    </span>
+                  </span>
+                </div>
+                {child.plays ? (
+                  <dl className="grid grid-cols-3 gap-2">
+                    {[
+                      ['Games this week', child.plays_this_week],
+                      ['Stars this week', child.stars_this_week],
+                      ['Games so far', child.plays]
+                    ].map(([label, value]) => (
+                      <div key={label} className="flex flex-col">
+                        <dt className="text-caption-1-medium text-text-tertiary">{label}</dt>
+                        <dd className="font-display text-title-2-semibold text-text-primary tabular-nums">
+                          {value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p className="text-body-2-regular text-text-secondary">
+                    {child.lessons
+                      ? 'No games finished yet. Start with the first one together; it takes a few minutes.'
+                      : 'Lessons have not been chosen yet.'}
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-2">
+                  {child.lessons ? (
+                    <RouterButton to={`/learn/${child.id}`} size="small">
+                      {child.plays ? 'Keep learning' : 'Start learning'}
+                    </RouterButton>
+                  ) : null}
+                  <RouterButton to={`/children/${child.id}`} variant="secondary" size="small">
+                    Notes and report
+                  </RouterButton>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            icon={RiUserHeartLine}
+            title="No children yet"
+            description="Add your child to open their games."
+          />
+        )}
+      </DataState>
+    </Panel>
+  )
+}
+
 export function DashboardView() {
   const { user } = useAuth()
   const parent = user.role === 'parent'
@@ -305,7 +403,7 @@ export function DashboardView() {
           )}
         </>
       )}
-      {parent ? <MyChildren /> : null}
+      {parent ? <FamilyProgress /> : null}
     </>
   )
 }

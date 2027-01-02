@@ -42,7 +42,7 @@ export function LearnStartView() {
             </>
           ) : (
             <p className={cx(child.card, styles.empty)}>
-              No learners yet. Speechomania will add your child soon.
+              No learners yet. Open the Parent area to add your child.
             </p>
           )
         ) : (

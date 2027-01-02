@@ -51,6 +51,7 @@
   border-top: 1px solid var(--line);
 }
 
-.other a {
+.other a,
+.section a {
   color: var(--accent-ink);
 }

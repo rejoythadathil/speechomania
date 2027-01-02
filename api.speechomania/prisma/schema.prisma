@@ -69,6 +69,7 @@ model lessons {
   version         Int
   title           String
   content         Json
+  level_order     Int?              @default(dbgenerated())
   status          String            @default("draft")
   created_by      String            @db.Uuid
   published_by    String?           @db.Uuid

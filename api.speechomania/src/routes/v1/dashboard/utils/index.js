@@ -1,3 +1,4 @@
+import { isoDate } from '../../../../../common-service/http/utils/index.js'
 import { weekKey } from '../../../../../common-service/rollup/utils/index.js'
 import { FOLLOW_UP_WEIGHT, STALE_DAYS } from '../constants/index.js'
 
@@ -43,3 +44,15 @@ export function caseload(rows, mentors) {
 const DAY = 86400000
 
 export const quietDays = (since, now) => Math.floor((now - since) / DAY)
+
+export function playTotals({ id, timezone }, totals, recent, now) {
+  const week = weekKey(now, timezone)
+  const all = totals.find((row) => row.child_id === id)?._sum
+  const current = recent.find((row) => row.child_id === id && isoDate(row.week) === week)
+  return {
+    plays: all?.plays ?? 0,
+    stars: all?.stars ?? 0,
+    plays_this_week: current?.plays ?? 0,
+    stars_this_week: current?.stars ?? 0
+  }
+}

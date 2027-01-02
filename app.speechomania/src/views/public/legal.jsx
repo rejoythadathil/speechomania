@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
+import { SupportLink, hasSupport } from '@/components/shared/support-link.jsx'
 import base from './landing.module.css'
 import styles from './legal.module.css'
 import { PublicFooter } from './public-footer.jsx'
 import { PublicHeader } from './public-header.jsx'
 
-const UPDATED = '19 November 2026'
+const UPDATED = '2 January 2027'
 
 const PRIVACY = [
   {
@@ -18,7 +19,7 @@ const PRIVACY = [
     title: 'What we keep',
     list: [
       'About the parent or guardian: name and email address (from your Google account or the invitation we sent you), and a phone number if you or our team add one.',
-      'About your child: the first name or nickname you give us, a picture choice, sound and motion settings, and which lessons and checks are given to them.',
+      'About your child: the first name or nickname you give us, a photo and date of birth only if you choose to add them, sound and motion settings, and which lessons and checks are given to them.',
       'Learning progress: which games your child plays, their answers, stars and scores, and how long they take.',
       'Notes written by your child’s mentor. You see the notes the mentor shares with you.',
       'A record of important actions, such as signing up, changes to a child and deletion requests. It holds account ids and dates, not names.'
@@ -29,7 +30,7 @@ const PRIVACY = [
     list: [
       'We do not sell or rent anyone’s information.',
       'We do not show ads, and there are no tracking or advertising cookies.',
-      'We do not ask for a child’s surname, photo, school or address.',
+      'We do not ask for a child’s surname, school or address. A photo is always your choice, and you can remove it.',
       'Children never sign in on their own. A parent or guardian opens child mode.'
     ]
   },
@@ -51,7 +52,7 @@ const PRIVACY = [
     title: 'Services we use',
     list: [
       'Google Firebase handles sign-in. It keeps your email address and sign-in details.',
-      'DigitalOcean hosts the platform and its database on servers in Bengaluru, India.',
+      'DigitalOcean hosts the platform and its database on servers in Bengaluru, India, and keeps children’s photos and encrypted backups in Singapore.',
       'ElevenLabs makes the spoken voice for lesson words. It only ever receives lesson text, never anything about you or your child.'
     ]
   },
@@ -72,7 +73,7 @@ const PRIVACY = [
     title: 'Your choices',
     list: [
       'See and correct your children’s details in the Parent area.',
-      'Remove a child from the Parent area.',
+      'Remove a child from the Parent area. You and their mentor can no longer see the child. We keep their details and progress, in case you want them back, until we erase your account.',
       'Ask us to erase your account and everything about your children from Account in the Parent area. Our team checks the request and then erases it, or tells you why it cannot yet. You can cancel the request until then.'
     ]
   },
@@ -168,6 +169,15 @@ function LegalPage({ title, intro, sections, other }) {
           {sections.map((section) => (
             <Section key={section.title} section={section} />
           ))}
+          {hasSupport ? (
+            <section className={styles.section}>
+              <h2>Contact us</h2>
+              <p>
+                Write to <SupportLink /> with any question about your account, your child’s
+                information or Speechomania.
+              </p>
+            </section>
+          ) : null}
           <p className={styles.other}>
             See also the <Link to={other.to}>{other.label}</Link>.
           </p>

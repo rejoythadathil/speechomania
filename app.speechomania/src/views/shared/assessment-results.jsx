@@ -32,6 +32,7 @@ import { SelectField } from '@/components/shared/select-field.jsx'
 import { StatCard, StatStrip } from '@/components/shared/stat-card.jsx'
 import { StatusChip } from '@/components/shared/status-chip.jsx'
 import { useToast } from '@/components/shared/toast.jsx'
+import { useAuth } from '@/hooks/use-auth.jsx'
 import { useDebounced } from '@/hooks/use-debounced.js'
 import { useResource } from '@/hooks/use-resource.js'
 import { useSubmit } from '@/hooks/use-submit.js'
@@ -50,6 +51,7 @@ const QUESTIONS_PER_PAGE = 10
 const percentText = (value) => (value === null || value === undefined ? '—' : `${value}%`)
 
 export function ScoreText({ latest }) {
+  const parent = useAuth().user.role === 'parent'
   if (!latest) return <span className="text-text-tertiary">—</span>
   if (latest.score === undefined) return <span className="text-text-tertiary">Hidden</span>
   return (
@@ -64,8 +66,8 @@ export function ScoreText({ latest }) {
         </Chip>
       ) : null}
       {latest.passed === false ? (
-        <Chip variant="caption" color="rose">
-          Below pass mark
+        <Chip variant="caption" color={parent ? 'blue' : 'rose'}>
+          {parent ? 'Keep practising' : 'Below pass mark'}
         </Chip>
       ) : null}
     </span>

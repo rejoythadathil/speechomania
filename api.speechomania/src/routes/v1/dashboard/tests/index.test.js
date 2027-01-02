@@ -90,6 +90,42 @@ describe('dashboard', () => {
     expect(none.body).toEqual({})
   })
 
+  test('a parent sees how each of their own children is doing', async () => {
+    const family = await makeUser('parent')
+    const learner = await makeChild(family, admin, mentor)
+    await makeChild(family, admin, null)
+    const play = (completedAt, stars) =>
+      recordPlay(db, {
+        childId: learner.id,
+        timezone: 'Asia/Kolkata',
+        completedAt,
+        stars,
+        content: { level: 'violet' }
+      })
+    await play(new Date(), 4)
+    await play(new Date(), 3)
+    await play(new Date(Date.now() - 21 * 86400000), 5)
+    const { status, body } = await call(family, 'GET', '/dashboard/family', null, { page_size: 6 })
+    expect(status).toBe(200)
+    expect(body.total).toBe(2)
+    expect(body.items.find((item) => item.id === learner.id)).toMatchObject({
+      plays: 3,
+      stars: 12,
+      plays_this_week: 2,
+      stars_this_week: 7
+    })
+    expect(body.items.find((item) => item.id !== learner.id)).toMatchObject({
+      plays: 0,
+      stars: 0,
+      plays_this_week: 0,
+      lessons: 0
+    })
+    const other = await call(parent, 'GET', '/dashboard/family')
+    expect(JSON.stringify(other.body)).not.toContain(learner.id)
+    for (const staff of [mentor, admin])
+      expect((await call(staff, 'GET', '/dashboard/family')).status).toBe(403)
+  })
+
   test('parents get their own small summary', async () => {
     const { body } = await call(parent, 'GET', '/dashboard')
     expect(body.my_children).toBe(3)

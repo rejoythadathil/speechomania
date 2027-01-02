@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { call, makeChild, makePublishedLesson, makeUser } from '../../../../../test/helpers.js'
+import { db } from '../../../../../common-service/db/service/index.js'
 import { media, mediaReady } from '../../../../../common-service/storage/service/index.js'
 import { childView, isJpeg, photoKey } from '../utils/index.js'
 
@@ -15,6 +16,23 @@ beforeAll(async () => {
 })
 
 describe('children', () => {
+  test('a child of an invited family waits for the mentor to choose lessons', () => {
+    expect(child.assigned_lessons).toEqual([])
+  })
+
+  test('a parent removes only their own child, and a mentor removes none', async () => {
+    const leaving = await makeChild(parent, admin, mentor)
+    const path = `/children/${leaving.id}`
+    expect((await call(otherParent, 'DELETE', path)).status).toBe(404)
+    expect((await call(mentor, 'DELETE', path)).status).toBe(403)
+    expect((await call(parent, 'DELETE', path)).status).toBe(204)
+    expect((await call(parent, 'GET', path)).status).toBe(404)
+    expect((await call(parent, 'GET', `/learning${path}`)).status).toBe(404)
+    expect((await call(mentor, 'GET', path)).status).toBe(404)
+    const kept = await db.children.findUnique({ where: { id: leaving.id } })
+    expect(kept.deleted_at).not.toBeNull()
+  })
+
   test('consent is required to add a child', async () => {
     const response = await call(parent, 'POST', '/children', { display_name: 'No consent' })
     expect(response.status).toBe(400)

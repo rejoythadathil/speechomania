@@ -34,7 +34,7 @@ export function WelcomeView() {
           <h1>Welcome to Speechomania</h1>
           <p>
             Signed in as {auth.user.email}. Tell us your child’s name and their games will be ready
-            in a moment.
+            in a moment. You can add another child later.
           </p>
           <label className={styles.field}>
             Child’s name or nickname
@@ -68,7 +68,7 @@ export function WelcomeView() {
               <Link to="/privacy" target="_blank">
                 privacy policy
               </Link>{' '}
-              explains (consent v2).
+              explains.
             </span>
           </label>
           {error ? (

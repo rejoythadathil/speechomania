@@ -82,6 +82,36 @@ async function findLearner(tx, user, id) {
 
 const playable = (child) => ({ status: 'published', slug: { in: child.assigned_lessons ?? [] } })
 
+const byLevel = [{ level_order: { sort: 'asc', nulls: 'last' } }, { title: 'asc' }, { id: 'asc' }]
+
+const scoreOf = (best, slug) => best.get(slug.toLowerCase())
+
+function shelfCard({ content, ...lesson }, best, after = null) {
+  const score = scoreOf(best, lesson.slug)
+  return {
+    ...lesson,
+    locked_after: after,
+    player: playerOf(content),
+    level: content.level ?? null,
+    tag: content.tag ?? null,
+    contrast: content.contrast ?? null,
+    step_count: content.steps?.length ?? 0,
+    cover: coverOf(content),
+    max_stars: maxStars(content),
+    cover_art: firstStep(content, 'art'),
+    cover_url: mediaUrl(firstStep(content, 'image_key')),
+    times_completed: score?.times ?? 0,
+    best_stars: score?.stars ?? 0
+  }
+}
+
+function nextLesson(lessons, best) {
+  const open = lessons.map((lesson) => lesson.slug)
+  return lessons.find(
+    ({ slug, content }) => !scoreOf(best, slug)?.times && !lockedAfter(content, open, best, slug)
+  )
+}
+
 async function bestScores(childId) {
   const groups = await db.attempts.groupBy({
     by: ['lesson_id'],
@@ -102,11 +132,12 @@ export async function getLearner(user, id) {
     db.attempts.aggregate({ where: { child_id: id }, _sum: { stars: true } }),
     db.lessons.findMany({
       where: playable(child),
-      select: { slug: true, title: true, content: true },
-      orderBy: { title: 'asc' }
+      select: { id: true, slug: true, title: true, content: true },
+      orderBy: byLevel
     }),
     bestScores(id)
   ])
+  const next = nextLesson(lessons, best)
   const games = lessons.map((lesson) => ({
     slug: lesson.slug,
     title: lesson.title,
@@ -124,6 +155,7 @@ export async function getLearner(user, id) {
     sensory_settings: child.sensory_settings,
     has_pin: Boolean(child.pin_hash),
     stars: _sum.stars ?? 0,
+    next: next ? shelfCard(next, best) : null,
     games_total: games.length,
     games_played: games.filter((game) => game.best !== null).length,
     levels: levelsOf(games, LESSON_LEVELS),
@@ -169,7 +201,7 @@ export async function listShelf(user, id, window) {
         ...(window.level ? { content: { path: ['level'], equals: window.level } } : {})
       },
       select: { id: true, slug: true, title: true, content: true },
-      orderBy: [{ title: 'asc' }, { id: 'asc' }]
+      orderBy: byLevel
     },
     window
   )
@@ -185,24 +217,9 @@ export async function listShelf(user, id, window) {
   const open = assigned.filter((slug) => titles.has(slug))
   return {
     ...page,
-    items: page.items.map(({ content, ...lesson }) => {
-      const score = best.get(lesson.slug.toLowerCase())
-      const after = lockedAfter(content, open, best, lesson.slug)
-      return {
-        locked_after: after ? { slug: after, title: titles.get(after) } : null,
-        ...lesson,
-        player: playerOf(content),
-        level: content.level ?? null,
-        tag: content.tag ?? null,
-        contrast: content.contrast ?? null,
-        step_count: content.steps?.length ?? 0,
-        cover: coverOf(content),
-        max_stars: maxStars(content),
-        cover_art: firstStep(content, 'art'),
-        cover_url: mediaUrl(firstStep(content, 'image_key')),
-        times_completed: score?.times ?? 0,
-        best_stars: score?.stars ?? 0
-      }
+    items: page.items.map((lesson) => {
+      const after = lockedAfter(lesson.content, open, best, lesson.slug)
+      return shelfCard(lesson, best, after ? { slug: after, title: titles.get(after) } : null)
     })
   }
 }

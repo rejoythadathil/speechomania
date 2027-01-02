@@ -72,6 +72,23 @@ describe('signup', () => {
     expect((await call(google, 'POST', '/signup', body)).status).toBe(403)
   })
 
+  test('a second child of a self-signed-up family gets every published game too', async () => {
+    const google = await googleUser()
+    const { body: first } = await call(google, 'POST', '/signup', body)
+    const added = await call(google, 'POST', '/children', {
+      display_name: 'Ravi',
+      consent_given: true
+    })
+    expect(added.status).toBe(201)
+    const { assigned_lessons: lessons } = await db.children.findUnique({
+      where: { id: first.child.id }
+    })
+    expect(lessons.length).toBeGreaterThan(0)
+    expect(added.body.assigned_lessons).toEqual(lessons)
+    const learner = await call(google, 'GET', `/learning/children/${added.body.id}`)
+    expect(learner.body.games_total).toBe(lessons.length)
+  })
+
   test('the new family is private', async () => {
     const google = await googleUser()
     const { body: created } = await call(google, 'POST', '/signup', body)

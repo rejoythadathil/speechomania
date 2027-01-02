@@ -197,8 +197,7 @@ export function LearnHomeView() {
   })
   const filtered = Boolean(q) || show !== 'all' || Boolean(level)
   const games = shelf.data?.items ?? []
-  const next = games.find((lesson) => !lesson.times_completed && !lesson.locked_after) ?? null
-  const shown = next ? [next, ...games.filter((lesson) => lesson !== next)] : games
+  const { next } = learner
   const toTry = learner.games_total - learner.games_played
   const won = learner.trophies.filter((game) => game.prize)
 
@@ -248,9 +247,11 @@ export function LearnHomeView() {
               <div>
                 <h1>Hi, {learner.display_name}!</h1>
                 <p>
-                  {toTry
-                    ? `${toTry} new ${toTry === 1 ? 'game' : 'games'} to try`
-                    : 'Every game played. Go for more stars!'}
+                  {!learner.games_total
+                    ? 'Your games are on the way.'
+                    : toTry
+                      ? `${toTry} new ${toTry === 1 ? 'game' : 'games'} to try`
+                      : 'Every game played. Go for more stars!'}
                 </p>
               </div>
             </div>
@@ -273,6 +274,11 @@ export function LearnHomeView() {
 
           <div className={styles.body}>
             <div className={styles.games}>
+              {next ? (
+                <section className={styles.upNext} aria-label="Play next">
+                  <GameCard lesson={next} next onOpen={() => navigate(`lessons/${next.id}`)} />
+                </section>
+              ) : null}
               {checkins.data?.items.length ? (
                 <section className={styles.checkins} aria-labelledby="checkins-title">
                   <div className={styles.sectionHead}>
@@ -298,7 +304,7 @@ export function LearnHomeView() {
               ) : null}
               <section aria-labelledby="games-title">
                 <div className={styles.sectionHead}>
-                  <h2 id="games-title">Let’s play!</h2>
+                  <h2 id="games-title">All my games</h2>
                   <Pager data={shelf.data} page={page} setPage={setPage} label="More games" />
                 </div>
                 {shelf.error ? (
@@ -306,56 +312,62 @@ export function LearnHomeView() {
                     {shelf.error.message}
                   </p>
                 ) : null}
-                <div className={styles.filters}>
-                  <label className={styles.search}>
-                    <SearchIcon size={24} />
-                    <input
-                      type="search"
-                      value={search}
-                      onChange={(event) => {
-                        setSearch(event.target.value)
-                        setPage(1)
-                      }}
-                      placeholder="Find a game"
-                      aria-label="Find a game"
-                    />
-                  </label>
-                  {learner.levels?.length > 1 ? (
-                    <div className={styles.chips} role="group" aria-label="Colour level">
-                      {[null, ...learner.levels.map((row) => row.level)].map((value) => (
+                <details className={styles.finder}>
+                  <summary className={styles.chip}>
+                    <SearchIcon size={22} />
+                    Find a game
+                  </summary>
+                  <div className={styles.filters}>
+                    <label className={styles.search}>
+                      <SearchIcon size={24} />
+                      <input
+                        type="search"
+                        value={search}
+                        onChange={(event) => {
+                          setSearch(event.target.value)
+                          setPage(1)
+                        }}
+                        placeholder="Find a game"
+                        aria-label="Find a game"
+                      />
+                    </label>
+                    {learner.levels?.length > 1 ? (
+                      <div className={styles.chips} role="group" aria-label="Colour level">
+                        {[null, ...learner.levels.map((row) => row.level)].map((value) => (
+                          <button
+                            key={value ?? 'every'}
+                            type="button"
+                            className={cx(styles.chip, value && styles.levelChip)}
+                            style={value ? { '--level': levelOf(value).colour } : undefined}
+                            aria-pressed={level === value}
+                            onClick={() => {
+                              setLevel(value)
+                              setPage(1)
+                            }}
+                          >
+                            {value ? levelOf(value).name : 'Every colour'}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                    <div className={styles.chips} role="group" aria-label="Show">
+                      {SHOWS.map(([value, label]) => (
                         <button
-                          key={value ?? 'every'}
+                          key={value}
                           type="button"
-                          className={cx(styles.chip, value && styles.levelChip)}
-                          style={value ? { '--level': levelOf(value).colour } : undefined}
-                          aria-pressed={level === value}
+                          className={styles.chip}
+                          aria-pressed={show === value}
                           onClick={() => {
-                            setLevel(value)
+                            setShow(value)
                             setPage(1)
                           }}
                         >
-                          {value ? levelOf(value).name : 'Every colour'}
+                          {label}
                         </button>
                       ))}
                     </div>
-                  ) : null}
-                  <div className={styles.chips} role="group" aria-label="Show">
-                    {SHOWS.map(([value, label]) => (
-                      <button
-                        key={value}
-                        type="button"
-                        className={styles.chip}
-                        aria-pressed={show === value}
-                        onClick={() => {
-                          setShow(value)
-                          setPage(1)
-                        }}
-                      >
-                        {label}
-                      </button>
-                    ))}
                   </div>
-                </div>
+                </details>
                 {shelf.data && !games.length ? (
                   <p className={styles.note}>
                     {filtered
@@ -365,13 +377,9 @@ export function LearnHomeView() {
                 ) : null}
                 {games.length ? (
                   <ul className={styles.grid} aria-label="My games">
-                    {shown.map((lesson) => (
-                      <li key={lesson.id} className={cx(lesson === next && styles.featured)}>
-                        <GameCard
-                          lesson={lesson}
-                          next={lesson === next}
-                          onOpen={() => navigate(`lessons/${lesson.id}`)}
-                        />
+                    {games.map((lesson) => (
+                      <li key={lesson.id}>
+                        <GameCard lesson={lesson} onOpen={() => navigate(`lessons/${lesson.id}`)} />
                       </li>
                     ))}
                   </ul>

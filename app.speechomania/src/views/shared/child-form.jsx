@@ -102,8 +102,8 @@ export function ChildFormModal({ isOpen, onOpenChange, child, onSaved }) {
 
   const consentLabel =
     user.role === 'parent'
-      ? 'I am this child’s parent or guardian and I agree to Speechomania keeping their details and learning progress as the privacy policy explains (consent v2).'
-      : 'The parent has given written consent for Speechomania to store this child’s details and learning progress (consent v2).'
+      ? 'I am this child’s parent or guardian and I agree to Speechomania keeping their details and learning progress as the privacy policy explains.'
+      : 'The parent has given written consent for Speechomania to store this child’s details and learning progress.'
 
   return (
     <FormModal

@@ -269,6 +269,7 @@ export function ChildDetailView() {
   const data = child.data
   const canEditProfile = user.role === 'admin' || user.role === 'parent'
   const photo = useChildPhoto({ id }, child.reload)
+  const removeVerb = user.role === 'parent' ? 'Remove' : 'Delete'
   const canAssignLessons = user.role === 'admin' || user.role === 'mentor'
 
   function saved(message) {
@@ -352,15 +353,15 @@ export function ChildDetailView() {
                     {data.mentor_id ? 'Change mentor' : 'Assign mentor'}
                   </Button>
                 ) : null}
-                {user.role === 'admin' && data.status !== 'archived' ? (
+                {canEditProfile && data.status !== 'archived' ? (
                   <Button variant="secondary" onClick={() => setModal('remove')}>
-                    Delete
+                    {user.role === 'parent' ? 'Remove child' : 'Delete'}
                   </Button>
                 ) : null}
               </div>
             </header>
-            <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-              <div className="flex flex-col gap-2.5">
+            <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+              <div className="flex min-w-0 flex-col gap-2.5">
                 <Panel title="Profile">
                   <dl className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                     <Detail label="Date of birth">{formatDate(data.date_of_birth)}</Detail>
@@ -455,7 +456,9 @@ export function ChildDetailView() {
                       description={
                         canAssignLessons
                           ? 'Choose lessons for this child.'
-                          : 'Their mentor will assign lessons soon.'
+                          : data.mentor_name
+                            ? 'Their mentor will choose lessons soon.'
+                            : 'Our team will choose a mentor, who picks the lessons.'
                       }
                     />
                   )}
@@ -501,12 +504,20 @@ export function ChildDetailView() {
             <ConfirmDialog
               isOpen={modal === 'remove'}
               onOpenChange={() => setModal(null)}
-              title={`Delete ${data.display_name}?`}
-              message="The child is hidden from mentors and the parent. It moves to Backup, where an admin can restore it. Their games and notes go with them."
-              confirmLabel="Delete child"
+              title={`${removeVerb} ${data.display_name}?`}
+              message={
+                user.role === 'parent'
+                  ? 'You and their mentor will no longer see this child, their games or their notes. Our team can bring them back if you change your mind. To delete everything for good, ask us to erase your account.'
+                  : 'The child is hidden from mentors and the parent. It moves to Backup, where an admin can restore it. Their games and notes go with them.'
+              }
+              confirmLabel={`${removeVerb} child`}
               onConfirm={async () => {
                 await api(`/children/${data.id}`, { method: 'DELETE' })
-                notify(`${data.display_name} was moved to Backup`)
+                notify(
+                  user.role === 'parent'
+                    ? `${data.display_name} was removed`
+                    : `${data.display_name} was moved to Backup`
+                )
                 navigate('/children')
               }}
             />
