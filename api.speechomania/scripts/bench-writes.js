@@ -79,6 +79,10 @@ await measure('finish', started, 50, 200, (parent) =>
 const completed = await db.attempts.count({
   where: { status: 'completed', id: { in: started.map((p) => p.attempt) } }
 })
-console.log('completed', completed, 'of', parents.length)
+const audits = await db.audit_logs.count({ where: { action: 'attempt.completed' } })
+const totals = await db.play_weeks.aggregate({ where: { level: 'all' }, _sum: { plays: true } })
+const plays = totals._sum.plays ?? 0
+console.log('completed', completed, 'of', parents.length, 'audits', audits, 'plays', plays)
+if (audits !== completed || plays !== completed) throw new Error('Completion totals disagree')
 await db.$disconnect()
 process.exit(completed === parents.length && !unexpected ? 0 : 1)

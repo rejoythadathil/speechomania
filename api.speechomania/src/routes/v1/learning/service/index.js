@@ -1,3 +1,4 @@
+import { withCompletionSlot } from './completions.js'
 import { photoUrl } from '../../children/utils/index.js'
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { valkey } from '../../../../../common-service/cache/service/index.js'
@@ -362,7 +363,14 @@ function assessmentEvents(events, assessment, saved) {
 }
 
 export function recordProgress(user, attemptId, body, ctx) {
+  const save = (onContention) => saveProgress(user, attemptId, body, ctx, onContention)
+  return body.completed ? withCompletionSlot(save) : save()
+}
+
+function saveProgress(user, attemptId, body, ctx, onContention) {
+  let runs = 0
   return serial(async (tx) => {
+    if (++runs === 3) onContention?.()
     const attempt = await tx.attempts.findFirst({
       where: {
         id: attemptId,

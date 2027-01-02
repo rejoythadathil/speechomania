@@ -40,3 +40,6 @@ export const PIN_WINDOW_SECONDS = 900
 export const WORD_PLAYERS = ['shark', 'balloons']
 
 export const CHOICE_LENGTH = 60
+
+export const COMPLETION_SLOTS = 8
+export const COMPLETION_WAITERS = 512
