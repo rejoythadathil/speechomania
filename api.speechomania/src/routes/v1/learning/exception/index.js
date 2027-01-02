@@ -8,9 +8,12 @@ export const attemptNotFound = () => notFound('Attempt')
 
 export const assessmentNotFound = () => notFound('Assessment')
 
-export const alreadyDone = () => new HttpError(409, 'This assessment is already done')
+const FINISHED = [{ field: 'attempt', message: 'finished' }]
 
-export const attemptFinished = () => new HttpError(409, 'This attempt is already finished')
+export const alreadyDone = () => new HttpError(409, 'This assessment is already done', FINISHED)
+
+export const attemptFinished = () =>
+  new HttpError(409, 'This attempt is already finished', FINISHED)
 
 export const tooManyEvents = () => new HttpError(422, 'This attempt has too many events')
 

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useNavigate, useOutletContext, useParams } from 'react-router'
 import { GAME_ART, lessonPicture } from '@/components/child/art.jsx'
 import { NextIcon } from '@/components/child/child-icons.jsx'
@@ -7,7 +7,7 @@ import { sceneFor } from '@/components/child/scenes.js'
 import child from '@/components/child/child.module.css'
 import { useResource } from '@/hooks/use-resource.js'
 import { api } from '@/services/api.js'
-import { withRetry } from '@/services/retry.js'
+import { useAttempt } from './use-attempt.js'
 import { cx } from '@/utils/cx'
 import { LINES, PlaySession, lessonPages } from './play-session.jsx'
 import styles from './lesson-player.module.css'
@@ -35,41 +35,6 @@ export function lessonCover(lesson, lines) {
   }
 }
 
-const MAX_EVENTS = 50
-
-export function useAttempt(start) {
-  const attempt = useRef(null)
-  const queue = useRef(Promise.resolve())
-  const pending = useRef([])
-  const open = useCallback(async () => {
-    pending.current = []
-    attempt.current = (await start()).id
-  }, [start])
-  const send = useCallback((body) => {
-    const id = attempt.current
-    pending.current = [...pending.current, ...body.events]
-    queue.current = queue.current.then(async () => {
-      const patch = async (part) => {
-        const events = pending.current.slice(0, MAX_EVENTS)
-        const save = () =>
-          api(`/learning/attempts/${id}`, { method: 'PATCH', body: { ...part, events } })
-        const saved = await (body.completed ? withRetry(save) : save())
-        pending.current = pending.current.slice(events.length)
-        return saved
-      }
-      try {
-        while (body.completed && pending.current.length > MAX_EVENTS)
-          await patch({ ...body, completed: false })
-        return await patch(body)
-      } catch {
-        return false
-      }
-    })
-    return queue.current
-  }, [])
-  return { open, send }
-}
-
 function Player({ lesson, learner, voice, bar, celebrate, reloadLearner }) {
   const navigate = useNavigate()
   const lines = useMemo(() => ({ ...LINES, ...lesson.content.lines }), [lesson.content.lines])
@@ -81,7 +46,7 @@ function Player({ lesson, learner, voice, bar, celebrate, reloadLearner }) {
       }),
     [learner.id, lesson.id]
   )
-  const attempt = useAttempt(start)
+  const attempt = useAttempt(start, learner.id, 'lesson-' + lesson.id)
   const summarise = useCallback(
     (saved, answers) => {
       reloadLearner()
@@ -102,7 +67,9 @@ function Player({ lesson, learner, voice, bar, celebrate, reloadLearner }) {
       kicker={lesson.title}
       cover={lessonCover(lesson, lines)}
       lines={lines}
-      plan={() => lessonPages(lesson.content, lines, { cards: lesson.cards, check: lesson.check })}
+      plan={(order) =>
+        lessonPages(lesson.content, lines, { cards: lesson.cards, check: lesson.check }, order)
+      }
       start={attempt.open}
       send={attempt.send}
       summarise={summarise}

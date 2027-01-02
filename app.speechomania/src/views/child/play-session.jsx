@@ -13,6 +13,7 @@ import { GAMES, shuffle } from './games/index.js'
 import { sample, tallyOf } from './games/use-round.js'
 import styles from './lesson-player.module.css'
 import { RewardReveal } from './reward-reveal.jsx'
+import { checkpointOf, restoreLesson } from './checkpoint.js'
 import { inSets, upcoming } from './sets.js'
 
 const PAIRS_PER_BOARD = 3
@@ -65,7 +66,7 @@ function quizPages(content, check) {
   return picked.map((index, position) => ({ step: 'quiz', index, side: sides[position] }))
 }
 
-export function lessonPages(content, lines, { cards = [], check = null } = {}) {
+export function lessonPages(content, lines, { cards = [], check = null } = {}, order) {
   const player = content.player ?? 'story'
   const indexes = content.steps.map((_, index) => index)
   const data = (index) => ({
@@ -75,6 +76,22 @@ export function lessonPages(content, lines, { cards = [], check = null } = {}) {
     labels: content.labels,
     lines
   })
+  const cardIndexes = order
+    ? order.filter((page) => page.step === 'card').map((page) => page.index)
+    : sample(
+        cards.map((_, i) => i),
+        content.rounds,
+        true
+      )
+  const learning = cardIndexes.map((index) => ({
+    step: 'card',
+    index,
+    player: 'card',
+    step_data: cards[index],
+    steps: [],
+    lines
+  }))
+  if (order) return restoreLesson(order, inSets(learning), player, data, lines.intro)
   let pages
   if (player === 'cards') {
     pages = []
@@ -101,14 +118,6 @@ export function lessonPages(content, lines, { cards = [], check = null } = {}) {
     }))
   }
   if (pages.length && lines.intro) pages[0] = { ...pages[0], intro: lines.intro }
-  const learning = sample(cards, content.rounds, true).map((card, index) => ({
-    step: 'card',
-    index,
-    player: 'card',
-    step_data: card,
-    steps: [],
-    lines
-  }))
   const playing = [...inSets(pages), ...quizPages(content, check)].map((page) =>
     page.step === 'break' ? page : { ...page, player, ...data(page.index) }
   )
@@ -118,24 +127,26 @@ export function lessonPages(content, lines, { cards = [], check = null } = {}) {
 const kindOf = (page) => (['card', 'quiz', 'break'].includes(page.step) ? page.step : 'game')
 const answered = (pages) => pages.filter((page) => page.step !== 'break').length
 
-export function assessmentPages(items, settings) {
+export function assessmentPages(items, settings, saved) {
   const order = items.map((_, index) => index)
-  return (settings.shuffle ? shuffle(order) : order).map((index) => {
-    const item = items[index]
-    return {
-      step: 'assess',
-      index,
-      player: item.player,
-      side: Math.random() < 0.5 ? 'left' : 'right',
-      tries: settings.tries,
-      hints: settings.hints,
-      step_data: item.step,
-      steps: [item.step, ...(item.context ?? [])],
-      contrast: item.contrast,
-      labels: item.labels,
-      lines: { ...LINES, ...item.lines }
+  return (saved?.map((page) => page.index) ?? (settings.shuffle ? shuffle(order) : order)).map(
+    (index, i) => {
+      const item = items[index]
+      return {
+        step: 'assess',
+        index,
+        player: item.player,
+        side: saved?.[i].side ?? (Math.random() < 0.5 ? 'left' : 'right'),
+        tries: settings.tries,
+        hints: settings.hints,
+        step_data: item.step,
+        steps: [item.step, ...(item.context ?? [])],
+        contrast: item.contrast,
+        labels: item.labels,
+        lines: { ...LINES, ...item.lines }
+      }
     }
-  })
+  )
 }
 
 function Progress({ pages: all, at: position, answers }) {
@@ -258,7 +269,16 @@ export function PlaySession({
     setError(null)
     celebrate.reset()
     try {
-      await start()
+      const checkpoint = await start()
+      const restored = plan(checkpoint?.order)
+      answers.current = checkpoint?.answers ?? []
+      scored.current = new Set(checkpoint?.scored)
+      finishing.current = false
+      setResult(null)
+      setWaiting(false)
+      setSettled(-1)
+      setAt(checkpoint?.at ?? 0)
+      setPages(restored)
     } catch (caught) {
       setError(caught.message)
       return
@@ -266,14 +286,6 @@ export function PlaySession({
       opening.current = false
       setStarting(false)
     }
-    answers.current = []
-    scored.current = new Set()
-    finishing.current = false
-    setResult(null)
-    setWaiting(false)
-    setSettled(-1)
-    setAt(0)
-    setPages(plan())
   }
 
   const finish = useCallback(
@@ -286,7 +298,7 @@ export function PlaySession({
       if (gone()) return
       const summary = summarise(saved, answers.current)
       const prize = prizeOf(summary.got, summary.total)
-      setResult({ ...summary, prize, unsaved: saved === false })
+      setResult({ ...summary, prize, unsaved: saved === false, pending: saved?.pending })
       setSaving(false)
       setPages(null)
       if (lines.outro) await speak(lines.outro)
@@ -303,7 +315,10 @@ export function PlaySession({
       scored.current.add(at)
       const event = { step: page.step, index: page.index, ...outcome }
       answers.current = [...answers.current, event]
-      send({ events: [event], steps_completed: answers.current.length })
+      send(
+        { events: [event], steps_completed: answers.current.length },
+        checkpointOf(pages, at, answers.current, scored.current)
+      )
     },
     [at, pages, send]
   )
@@ -324,7 +339,14 @@ export function PlaySession({
   function next() {
     stop()
     setWaiting(false)
-    if (at + 1 < pages.length) return setAt(at + 1)
+    if (at + 1 < pages.length) {
+      if (pages[at].step === 'card')
+        send(
+          { events: [], steps_completed: answers.current.length },
+          checkpointOf(pages, at, answers.current, scored.current)
+        )
+      return setAt(at + 1)
+    }
     finish(answered(pages))
   }
 
@@ -445,6 +467,11 @@ export function PlaySession({
           {result.check ? (
             <p className={styles.check}>
               Quick check: {result.check.right} of {result.check.total}
+            </p>
+          ) : null}
+          {result.pending ? (
+            <p role="status">
+              Saved on this device. We’ll try to sync when you reconnect or reopen the app.
             </p>
           ) : null}
           {result.unsaved ? (
