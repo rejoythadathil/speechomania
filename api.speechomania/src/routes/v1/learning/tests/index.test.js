@@ -1,3 +1,4 @@
+import { completionQueue } from '../service/completions.js'
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { db } from '../../../../../common-service/db/service/index.js'
 import {
@@ -1060,4 +1061,82 @@ describe('answer helpers', () => {
       ])
     ).toEqual({ right: 1, total: 3 })
   })
+})
+
+describe('concurrent completions', () => {
+  test('a full queue rejects excess work and hands off on failure in order', async () => {
+    const queue = completionQueue(1, 2)
+    const order = []
+    let release
+    const held = queue(
+      () =>
+        new Promise((resolve) => {
+          release = resolve
+        })
+    )
+    const first = queue(() => {
+      order.push(1)
+      throw new Error('failed save')
+    })
+    const second = queue(() => order.push(2))
+    await expect(queue(() => order.push(3))).rejects.toMatchObject({ status: 503 })
+    expect(order).toEqual([])
+    release()
+    await held
+    await expect(first).rejects.toThrow('failed save')
+    await second
+    await queue(() => order.push(4))
+    expect(order).toEqual([1, 2, 4])
+  })
+
+  test('overlapping retries grant one reward, one audit entry and one play per level', async () => {
+    const learner = await makeChild(parent, admin)
+    await call(admin, 'PUT', `/children/${learner.id}/lessons`, { slugs: [pick.slug] })
+    const { body } = await call(parent, 'POST', `/learning/children/${learner.id}/attempts`, {
+      lesson_id: pick.id
+    })
+    const finish = () =>
+      call(parent, 'PATCH', `/learning/attempts/${body.id}`, {
+        events: [0, 1].map((index) => ({ step: 'check', index, correct: true, latency_ms: 500 })),
+        completed: true,
+        steps_completed: 2
+      })
+    const replies = await Promise.all(Array.from({ length: 12 }, finish))
+    expect(replies.every((r) => r.status === 200 && r.body.stars === 2)).toBe(true)
+    expect(replies.filter((r) => r.body.reward?.new_badge)).toHaveLength(1)
+    expect(
+      await db.audit_logs.count({ where: { entity_id: body.id, action: 'attempt.completed' } })
+    ).toBe(1)
+    const totals = await db.play_weeks.findMany({
+      where: { child_id: learner.id },
+      select: { plays: true, stars: true }
+    })
+    expect(totals).toEqual([
+      { plays: 1, stars: 2 },
+      { plays: 1, stars: 2 }
+    ])
+  })
+})
+
+test('completion admission slows on repeated conflicts and recovers after steady saves', async () => {
+  const queue = completionQueue(3, 0)
+  await queue((onContention) => onContention())
+  const hold = () => {
+    let release
+    const done = queue(
+      () =>
+        new Promise((resolve) => {
+          release = resolve
+        })
+    )
+    return { done, release }
+  }
+  const left = hold()
+  const right = hold()
+  await expect(queue(() => true)).rejects.toMatchObject({ status: 503 })
+  left.release()
+  right.release()
+  await Promise.all([left.done, right.done])
+  for (let i = 0; i < 62; i++) await queue(() => true)
+  await expect(Promise.all([1, 2, 3].map((i) => queue(() => i)))).resolves.toEqual([1, 2, 3])
 })

@@ -20,7 +20,12 @@ The API behind child mode. Parent only: the child has no login and plays inside 
 - Assessment events (`step: 'assess'`): only the first answer to each question is kept (`firstAnswers`), and later ones are ignored. The server sets `correct` by comparing `choice` with the question's answer (`answerOf`, `isRight`: the `word` for shark and balloons, `yes`/`no` for yes-or-no, else `answer`), whatever the client sent, and stores `first_try` (`correct` with no `wrongs`). Each event gets its `points` on arrival, then loses the data points the assessment does not collect (`keepCollected`). Assessment attempts never earn stars, so they never change stars or badges.
 - Starting and finishing an attempt are audited.
 
+## Completion pressure
+
+Only completed PATCH requests enter the per-process FIFO in `service/completions.js`. Up to eight saves run at once, including bounded serialization retries. A third transaction attempt signals repeated contention and reduces admission to two without cancelling active saves. Each 64 successful saves without another contention signal restores one slot. Up to 512 more wait outside Prisma, leaving connections available for reads and incremental progress. These limits bound pending work, not latency. Excess requests receive 503 before any transaction begins. Resend the same attempt ID and events. Waiting work is in memory and is not an acknowledgement. Each transaction still checks ownership, status and prior completion. PostgreSQL remains responsible for correctness across processes.
+
 ## Errors (`exception/index.js`)
+- `completionBusy` 503 (completion queue full, retry the same submission)
 - `learnerNotFound`, `lessonNotFound`, `attemptNotFound`, `assessmentNotFound` 404
 - `attemptFinished` 409 (progress on a finished attempt that is not a repeat of the finish), `alreadyDone` 409
 - `tooManyEvents` 422 (permanent, so clients do not retry it)

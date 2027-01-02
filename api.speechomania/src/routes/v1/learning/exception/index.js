@@ -20,3 +20,5 @@ export const wrongPin = () => new HttpError(400, 'That PIN is not right')
 
 export const pinLocked = () =>
   new HttpError(429, 'Too many wrong PINs. Wait 15 minutes and try again.')
+
+export const completionBusy = () => new HttpError(503, 'Saving is busy. Please try again.')
