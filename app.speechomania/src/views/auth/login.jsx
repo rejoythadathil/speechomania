@@ -5,27 +5,13 @@ import { LinkButton } from '@/components/base/buttons/link-button'
 import { Input } from '@/components/base/input/input'
 import { BrandMark } from '@/components/shared/brand-mark.jsx'
 import { FormAlert } from '@/components/shared/form-alert.jsx'
+import { SupportLink, hasSupport } from '@/components/shared/support-link.jsx'
 import { homeFor, useAuth } from '@/hooks/use-auth.jsx'
-import { useSubmit } from '@/hooks/use-submit.js'
 import googleLogo from '@/assets/brands/google.svg'
 import heroTogether from '@/assets/people/hero-together.webp'
 import styles from './login.module.css'
 import { PicturePanel } from './picture-panel.jsx'
-
-const NO_MATCH =
-  'That email and password do not match. If you usually use Google, choose Continue with Google. Otherwise try again or reset your password.'
-
-const SIGN_IN_ERRORS = {
-  'auth/invalid-credential': NO_MATCH,
-  'auth/wrong-password': NO_MATCH,
-  'auth/user-not-found': NO_MATCH,
-  'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
-  'auth/user-disabled': 'This account is not active. Contact Speechomania.',
-  'auth/account-exists-with-different-credential':
-    'This email already has a password. Sign in with it once below and Google will work from then on.',
-  'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups and try again.'
-}
-const QUIET = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request']
+import { useSignIn } from './use-sign-in.js'
 
 const sameApp = (from) =>
   from?.pathname?.startsWith('/') && !from.pathname.startsWith('//')
@@ -38,15 +24,7 @@ export function LoginView() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [notice, setNotice] = useState(null)
-  const signIn = useSubmit(async (attempt) => {
-    setNotice(null)
-    try {
-      await attempt()
-    } catch (caught) {
-      if (QUIET.includes(caught.code)) return
-      throw { message: SIGN_IN_ERRORS[caught.code] ?? 'We could not sign you in. Try again.' }
-    }
-  })
+  const signIn = useSignIn()
 
   if (auth.status === 'new') return <Navigate to={homeFor(auth)} replace />
   if (auth.status === 'signed-in')
@@ -54,6 +32,7 @@ export function LoginView() {
 
   function submit(event) {
     event.preventDefault()
+    setNotice(null)
     signIn.run(() => auth.signIn(email.trim(), password))
   }
 
@@ -80,7 +59,7 @@ export function LoginView() {
                 Welcome back
               </h1>
               <p className="text-body-regular text-text-secondary">
-                Use the email Speechomania invited you with.
+                Sign in with Google, or with your email and password.
               </p>
             </div>
             <FormAlert error={signIn.error ?? (auth.error ? { message: auth.error } : null)} />
@@ -92,11 +71,7 @@ export function LoginView() {
                 {notice}
               </p>
             ) : null}
-            <Button
-              variant="secondary"
-              onClick={() => signIn.run(() => auth.signInWithGoogle())}
-              disabled={signIn.pending}
-            >
+            <Button variant="secondary" onClick={signIn.google} disabled={signIn.pending}>
               <img src={googleLogo} alt="" width={18} height={18} className="mr-2" />
               Continue with Google
             </Button>
@@ -134,7 +109,7 @@ export function LoginView() {
             <p className="text-center text-body-2-regular text-text-secondary">
               New to Speechomania?{' '}
               <Link to="/start" className="font-semibold text-text-primary underline">
-                Try it free
+                Create a free account
               </Link>
             </p>
           </form>
@@ -142,6 +117,8 @@ export function LoginView() {
         <footer className={styles.footer}>
           A product of Autism Synergies · <Link to="/privacy">Privacy</Link> ·{' '}
           <Link to="/terms">Terms</Link>
+          {hasSupport ? ' · ' : null}
+          <SupportLink>Help</SupportLink>
         </footer>
       </div>
       <div className={styles.aside}>

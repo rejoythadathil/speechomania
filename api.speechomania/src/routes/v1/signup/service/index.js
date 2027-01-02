@@ -1,9 +1,9 @@
 import { audit } from '../../../../../common-service/audit/service/index.js'
 import { serial } from '../../../../../common-service/db/service/index.js'
-import { CONSENT_VERSION } from '../../children/constants/index.js'
+import { CONSENT_VERSION, SELF_SIGNUP } from '../../children/constants/index.js'
+import { everyLesson } from '../../children/service/index.js'
 import { emailTaken } from '../exception/index.js'
 
-const SOURCE = { source: 'google_signup' }
 const SENSORY = { motion: 'reduced', sound: 'normal', colour: 'low' }
 
 export function createFamily(google, body, ctx) {
@@ -18,23 +18,19 @@ export function createFamily(google, body, ctx) {
         full_name: google.name?.trim() || google.email.split('@')[0],
         role: 'parent',
         status: 'active',
-        metadata: SOURCE
+        metadata: SELF_SIGNUP
       },
       select: { id: true, role: true }
     })
-    const lessons = await tx.lessons.findMany({
-      where: { status: 'published' },
-      select: { slug: true },
-      orderBy: { slug: 'asc' }
-    })
+    const lessons = await everyLesson(tx)
     const child = await tx.children.create({
       data: {
         parent_id: parent.id,
         display_name: body.child_name,
         sensory_settings: SENSORY,
         consent_version: CONSENT_VERSION,
-        assigned_lessons: lessons.map((lesson) => lesson.slug),
-        metadata: SOURCE
+        assigned_lessons: lessons,
+        metadata: SELF_SIGNUP
       },
       select: { id: true, display_name: true }
     })

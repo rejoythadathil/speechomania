@@ -293,14 +293,14 @@ export function LandingView() {
               <div className={styles.featureCopy}>
                 <h2>Bring Speechomania to your child or centre.</h2>
                 <p>
-                  Play our free games, no account needed. You get a full account from your centre.
+                  Play our free games, no account needed. Create a free account to open every game.
                 </p>
                 <div className={styles.ctas}>
                   <Link className={cx(styles.btn, styles.primary)} to="/try">
                     Try for free
                   </Link>
-                  <Link className={cx(styles.btn, styles.ghost)} to="/login">
-                    Sign in
+                  <Link className={cx(styles.btn, styles.ghost)} to="/start">
+                    Create an account
                   </Link>
                 </div>
               </div>

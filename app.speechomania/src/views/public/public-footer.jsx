@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { SupportLink } from '@/components/shared/support-link.jsx'
 import styles from './landing.module.css'
 
 export function PublicFooter() {
@@ -9,6 +10,7 @@ export function PublicFooter() {
         <nav className={styles.footLinks} aria-label="Legal">
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
+          <SupportLink>Help</SupportLink>
           <span>Made in India</span>
         </nav>
       </div>

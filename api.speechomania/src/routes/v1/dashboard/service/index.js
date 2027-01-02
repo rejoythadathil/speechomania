@@ -1,10 +1,11 @@
 import { db } from '../../../../../common-service/db/service/index.js'
-import { pageArray } from '../../../../../common-service/http/utils/index.js'
+import { isoDate, pageArray, pageOf } from '../../../../../common-service/http/utils/index.js'
+import { photoUrl } from '../../children/utils/index.js'
 import { DELETION_REQUEST } from '../../account/constants/index.js'
 import { ALL_LEVELS } from '../../../../../common-service/rollup/constants/index.js'
 import { childScope, requestScope } from '../../../../../common-service/scope/utils/index.js'
-import { STALE_DAYS } from '../constants/index.js'
-import { caseload, quietDays, rank, reasons, weekKey } from '../utils/index.js'
+import { RECENT_MS, STALE_DAYS } from '../constants/index.js'
+import { caseload, playTotals, quietDays, rank, reasons, weekKey } from '../utils/index.js'
 
 async function careRows(user) {
   const where = { deleted_at: null, status: 'active', ...childScope(user) }
@@ -75,6 +76,51 @@ async function parentSummary(user) {
     })
   ])
   return { my_children: myChildren, shared_remarks: sharedRemarks }
+}
+
+export async function familyProgress(user, window) {
+  const page = await pageOf(
+    db.children,
+    {
+      where: { parent_id: user.id, deleted_at: null, status: 'active' },
+      select: {
+        id: true,
+        display_name: true,
+        date_of_birth: true,
+        timezone: true,
+        avatar_key: true,
+        assigned_lessons: true,
+        mentor: { select: { full_name: true } }
+      },
+      orderBy: [{ display_name: 'asc' }, { id: 'asc' }]
+    },
+    window
+  )
+  const inFamily = { child_id: { in: page.items.map((child) => child.id) }, level: ALL_LEVELS }
+  const now = new Date()
+  const [totals, recent] = await Promise.all([
+    db.play_weeks.groupBy({
+      by: ['child_id'],
+      where: inFamily,
+      _sum: { plays: true, stars: true }
+    }),
+    db.play_weeks.findMany({
+      where: { ...inFamily, week: { gte: new Date(now - RECENT_MS) } },
+      select: { child_id: true, week: true, plays: true, stars: true }
+    })
+  ])
+  return {
+    ...page,
+    items: page.items.map(({ avatar_key: photo, assigned_lessons: lessons, ...child }) => ({
+      id: child.id,
+      display_name: child.display_name,
+      date_of_birth: isoDate(child.date_of_birth),
+      photo_url: photoUrl(photo),
+      mentor_name: child.mentor?.full_name ?? null,
+      lessons: lessons.length,
+      ...playTotals(child, totals, recent, now)
+    }))
+  }
 }
 
 export async function summary(user) {

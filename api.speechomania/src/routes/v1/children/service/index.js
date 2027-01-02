@@ -4,7 +4,7 @@ import { db, serial } from '../../../../../common-service/db/service/index.js'
 import { forbidden } from '../../../../../common-service/http/exception/index.js'
 import { containsText, pageOf } from '../../../../../common-service/http/utils/index.js'
 import { media, saveFile } from '../../../../../common-service/storage/service/index.js'
-import { CONSENT_VERSION, PHOTO_TYPE } from '../constants/index.js'
+import { CONSENT_VERSION, PHOTO_TYPE, SELF_SIGNUP } from '../constants/index.js'
 import {
   childNotFound,
   chooseActive,
@@ -92,12 +92,29 @@ async function requireRole(tx, id, role, label) {
   if (!found) throw chooseActive(label)
 }
 
+export async function everyLesson(tx) {
+  const lessons = await tx.lessons.findMany({
+    where: { status: 'published' },
+    select: { slug: true },
+    orderBy: { slug: 'asc' }
+  })
+  return lessons.map((lesson) => lesson.slug)
+}
+
+async function firstLessons(tx, parentId) {
+  const selfSignedUp = await tx.users.count({
+    where: { id: parentId, metadata: { path: ['source'], equals: SELF_SIGNUP.source } }
+  })
+  return selfSignedUp ? everyLesson(tx) : []
+}
+
 export function createChild(user, body, ctx) {
   const parentId = user.role === 'parent' ? user.id : body.parent_id
   if (!parentId) throw chooseParent()
   if (user.role === 'parent' && body.parent_id && body.parent_id !== user.id) throw forbidden()
   return serial(async (tx) => {
     await requireRole(tx, parentId, 'parent', 'parent')
+    const lessons = await firstLessons(tx, parentId)
     const { id } = await tx.children.create({
       data: {
         parent_id: parentId,
@@ -105,7 +122,8 @@ export function createChild(user, body, ctx) {
         date_of_birth: body.date_of_birth ? new Date(body.date_of_birth) : null,
         timezone: body.timezone,
         sensory_settings: body.sensory_settings ?? {},
-        consent_version: CONSENT_VERSION
+        consent_version: CONSENT_VERSION,
+        assigned_lessons: lessons
       },
       select: { id: true }
     })
@@ -114,7 +132,7 @@ export function createChild(user, body, ctx) {
       action: 'child.created',
       entityType: 'child',
       entityId: id,
-      diff: { consent_version: CONSENT_VERSION },
+      diff: { consent_version: CONSENT_VERSION, lessons: lessons.length },
       ctx
     })
     return findScopedChild(tx, user, id)

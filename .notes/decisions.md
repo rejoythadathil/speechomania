@@ -384,3 +384,15 @@ The codebase has zero comments, so the reasons behind choices live here. Newest 
 - A 409 marked `attempt: finished` is permanent, so the copy is dropped. Any other 409 is a clash and is resent.
 - Without IndexedDB (some private windows) a game still saves online, as before.
 - `idb` was already installed through Firebase; it is now a direct dependency.
+
+## Parents can start without us (2027-01-02)
+- `/start` is now the real sign-up page. It replaces the preview of 2026-11-11, which asked eight questions and saved nothing. It uses the same Google sign-in as `/login`, then `/welcome`.
+- Sign-up stays Google only. Email sign-up needs a verification email and a provider setting in Firebase, so it waits for the email service.
+- A second child of a self-signed-up family gets every published lesson, like the first. These families have no mentor to choose lessons. In an invited family the mentor still chooses.
+- Games are shown easiest level first. `lessons.level_order` is a generated column, so the database can sort and page, and no code has to keep it in step with `content.level`. The list of colours is repeated in that migration: a new level needs a new migration.
+- Child mode shows one next game first, and search and filters are behind "Find a game". The next game comes with the child's profile, because that query already reads every assigned lesson.
+- Parents see this week's games and stars on the overview, from the `play_weeks` rollup.
+- Parents can remove a child, as the privacy page already said. It is the same soft delete an admin does: nothing is erased, and the privacy page now says so.
+- A parent sees "Keep practising", not "Below pass mark". Staff still see the pass mark.
+- The help address is `VITE_SUPPORT_EMAIL` at build time. Without it, no help link is shown. It is not set for production yet, because the owner has not given an address.
+- The privacy page now names Singapore for photos and backups, and says a photo is optional.

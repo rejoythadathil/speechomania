@@ -4,6 +4,7 @@ import { Button } from '@/components/base/buttons/button'
 import { Textarea } from '@/components/base/textarea/textarea'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog.jsx'
 import { DataState } from '@/components/shared/data-state.jsx'
+import { SupportLink, hasSupport } from '@/components/shared/support-link.jsx'
 import { PageHeader } from '@/components/shared/page-header.jsx'
 import { Panel } from '@/components/shared/panel.jsx'
 import { useToast } from '@/components/shared/toast.jsx'
@@ -102,6 +103,13 @@ export function AccountView() {
             <span className="text-body-2-regular text-text-secondary">{user.email}</span>
           </div>
         </Panel>
+        {hasSupport ? (
+          <Panel title="Help">
+            <p className="text-body-regular text-text-secondary">
+              Write to <SupportLink className="text-text-brand underline" /> and our team will help.
+            </p>
+          </Panel>
+        ) : null}
         <Panel title="Privacy">
           <p className="text-body-regular text-text-secondary">
             Read how we look after your family’s information in our{' '}

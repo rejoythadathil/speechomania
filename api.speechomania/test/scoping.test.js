@@ -117,7 +117,6 @@ describe('role matrix', () => {
       ['POST', `/lessons/${id}/draft`],
       ['DELETE', `/lessons/${id}`],
       ['PUT', `/children/${child.id}/mentor`, { mentor_id: null }],
-      ['DELETE', `/children/${child.id}`],
       ['GET', '/users'],
       ['POST', '/users', { email: 'x@example.com', full_name: 'X', role: 'mentor' }],
       ['PATCH', `/users/${id}`, { full_name: 'X' }],

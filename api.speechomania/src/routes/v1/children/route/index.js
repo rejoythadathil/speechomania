@@ -46,4 +46,4 @@ export const childrenRoute = new Hono()
     validate({ params: idParams }),
     controller.removePhoto
   )
-  .delete('/:id', allow('admin'), validate({ params: idParams }), controller.remove)
+  .delete('/:id', allow('admin', 'parent'), validate({ params: idParams }), controller.remove)
